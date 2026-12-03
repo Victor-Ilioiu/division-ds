@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axeClean } from '../../../test/axe'
-import { Sidebar, type SidebarGroup } from './Sidebar'
+import { Sidebar, type SidebarGroup, type SidebarItem } from './Sidebar'
 
 const GROUPS: SidebarGroup[] = [
   {
@@ -173,6 +173,238 @@ describe('Sidebar', () => {
 
     it('is axe clean with an action and a footer', async () => {
       const { container } = render(<Sidebar label="Dashboard" groups={projects()} />)
+      expect(await axeClean(container)).toHaveNoViolations()
+    })
+  })
+
+  describe('nested items and item actions', () => {
+    const projects = (spring: Partial<SidebarItem> = {}): SidebarGroup[] => [
+      {
+        title: 'Projects',
+        items: [
+          {
+            label: 'Spring restock',
+            href: '#spring',
+            children: [
+              { label: 'Count bay 4', href: '#bay-4' },
+              { label: 'Order labels', href: '#labels' },
+            ],
+            ...spring,
+          },
+          { label: 'Warehouse move', href: '#move' },
+        ],
+      },
+    ]
+
+    it('renders a child link after its parent and before the next item', () => {
+      render(<Sidebar label="Work" groups={projects({ defaultOpen: true })} />)
+      const names = screen.getAllByRole('link').map(link => link.textContent)
+      expect(names).toEqual(['Spring restock', 'Count bay 4', 'Order labels', 'Warehouse move'])
+      // The children sit in their own list, inside the parent's list item.
+      const parentItem = screen.getByRole('link', { name: 'Spring restock' }).closest('li')!
+      expect(within(parentItem).getByRole('link', { name: 'Count bay 4' })).toBeInTheDocument()
+    })
+
+    it('starts folded by default, and the toggle shows and hides the children, inert while hidden', async () => {
+      render(<Sidebar label="Work" groups={projects()} />)
+      const child = screen.getByRole('link', { name: 'Count bay 4' })
+      expect(child.closest('[inert]')).not.toBeNull()
+      // A fixed name and aria-expanded, like the group toggle: the state is not in the name.
+      const toggle = screen.getByRole('button', { name: 'Spring restock items' })
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      expect(toggle).toHaveAttribute('aria-controls', child.closest('ul')!.id)
+      await userEvent.click(toggle)
+      expect(toggle).toHaveAccessibleName('Spring restock items')
+      expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      expect(child.closest('[inert]')).toBeNull()
+      await userEvent.click(toggle)
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      expect(child.closest('[inert]')).not.toBeNull()
+    })
+
+    it('starts open when a child is the current page, and opens its group too', () => {
+      const groups: SidebarGroup[] = [{ ...projects()[0], defaultOpen: false }]
+      groups[0].items[0].children![1].current = true
+      render(<Sidebar label="Work" groups={groups} />)
+      expect(screen.getByRole('button', { name: 'Projects' })).toHaveAttribute('aria-expanded', 'true')
+      expect(screen.getByRole('button', { name: 'Spring restock items' })).toHaveAttribute('aria-expanded', 'true')
+      const current = screen.getByRole('link', { name: 'Order labels' })
+      expect(current).toHaveAttribute('aria-current', 'page')
+      expect(current.closest('[inert]')).toBeNull()
+    })
+
+    it('nests one level only: a child of a child is not drawn', () => {
+      const groups = projects({
+        defaultOpen: true,
+        children: [{ label: 'Count bay 4', href: '#bay-4', children: [{ label: 'Too deep', href: '#deep' }] }],
+      })
+      render(<Sidebar label="Work" groups={groups} />)
+      expect(screen.queryByRole('link', { name: 'Too deep' })).toBeNull()
+      expect(screen.queryByRole('button', { name: /Count bay 4 items/ })).toBeNull()
+    })
+
+    it('puts the item action in the row, after its link and before the toggle, reachable by Tab', async () => {
+      const onAction = vi.fn()
+      render(
+        <Sidebar
+          label="Work"
+          groups={projects({ action: <button type="button" aria-label="New task in Spring restock" onClick={onAction} /> })}
+        />
+      )
+      const link = screen.getByRole('link', { name: 'Spring restock' })
+      const action = screen.getByRole('button', { name: 'New task in Spring restock' })
+      expect(link.contains(action)).toBe(false)
+      link.focus()
+      await userEvent.tab()
+      expect(action).toHaveFocus()
+      await userEvent.tab()
+      expect(screen.getByRole('button', { name: 'Spring restock items' })).toHaveFocus()
+      await userEvent.click(action)
+      expect(onAction).toHaveBeenCalledTimes(1)
+    })
+
+    it('shows the action on hover and on focus, without taking it out of the tab order', () => {
+      render(<Sidebar label="Work" groups={projects({ action: <button type="button" aria-label="Rename" /> })} />)
+      const holder = screen.getByRole('button', { name: 'Rename' }).parentElement!
+      expect(holder.className).toContain('opacity-0')
+      expect(holder.className).toContain('group-hover/row:opacity-100')
+      expect(holder.className).toContain('group-focus-within/row:opacity-100')
+      expect(holder.className).not.toMatch(/\b(hidden|invisible)\b/)
+    })
+
+    it('keeps an open item open when the list reorders, because items are keyed by href', async () => {
+      const spring = projects()[0].items[0]
+      const move: SidebarItem = { label: 'Warehouse move', href: '#move', children: [{ label: 'Book trucks', href: '#trucks' }] }
+      const group = (items: SidebarItem[]): SidebarGroup[] => [{ title: 'Projects', items }]
+      const { rerender } = render(<Sidebar label="Work" groups={group([spring, move])} />)
+      await userEvent.click(screen.getByRole('button', { name: 'Spring restock items' }))
+      rerender(<Sidebar label="Work" groups={group([move, spring])} />)
+      expect(screen.getByRole('button', { name: 'Spring restock items' })).toHaveAttribute('aria-expanded', 'true')
+      expect(screen.getByRole('button', { name: 'Warehouse move items' })).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    it("renders items that share an href ('#' placeholders, two entries for one route) without a key warning", () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+      try {
+        const groups: SidebarGroup[] = [
+          {
+            title: 'Projects',
+            items: [
+              {
+                label: 'Spring restock',
+                href: '#',
+                defaultOpen: true,
+                children: [
+                  { label: 'Count bay 4', href: '#' },
+                  { label: 'Order labels', href: '#' },
+                ],
+              },
+              { label: 'Warehouse move', href: '#' },
+              { label: 'Orders', href: '/orders' },
+              { label: 'Open orders', href: '/orders' },
+            ],
+          },
+        ]
+        render(<Sidebar label="Work" groups={groups} />)
+        expect(screen.getAllByRole('link').map(link => link.textContent)).toEqual([
+          'Spring restock',
+          'Count bay 4',
+          'Order labels',
+          'Warehouse move',
+          'Orders',
+          'Open orders',
+        ])
+        expect(error).not.toHaveBeenCalled()
+      } finally {
+        error.mockRestore()
+      }
+    })
+
+    describe('slots that keep the counts in one column', () => {
+      const action = (name: string) => <button type="button" aria-label={name} />
+      /** The spacers in the row that holds this link: the link's own siblings. */
+      const spacers = (name: string) => {
+        const row = screen.getByRole('link', { name }).parentElement!
+        return {
+          toggle: row.querySelector(':scope > [data-toggle-spacer]'),
+          action: row.querySelector(':scope > [data-action-spacer]'),
+        }
+      }
+      const group = (items: SidebarItem[]): SidebarGroup[] => [{ title: 'Projects', items }]
+
+      it('gives a childless, actionless row both slots when its siblings have children and actions', () => {
+        render(
+          <Sidebar
+            label="Work"
+            groups={group([
+              {
+                label: 'Spring restock',
+                href: '#spring',
+                count: 2,
+                action: action('New task in Spring restock'),
+                children: [{ label: 'Count bay 4', href: '#bay-4' }],
+              },
+              { label: 'Returns audit', href: '#audit', count: 14 },
+            ])}
+          />
+        )
+        const audit = spacers('Returns audit 14')
+        for (const slot of [audit.toggle, audit.action]) {
+          expect(slot).not.toBeNull()
+          expect(slot).toHaveAttribute('aria-hidden', 'true')
+          expect(slot!.className).toContain('w-[var(--component-control-height-sm)]')
+        }
+        // The toggle slot comes last, after the action slot, as the toggle follows the action.
+        expect(audit.action!.compareDocumentPosition(audit.toggle!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+        // The row that has both carries them, not spacers.
+        expect(spacers('Spring restock 2')).toEqual({ toggle: null, action: null })
+      })
+
+      it('gives a nested child no toggle slot, and an action slot only beside a sibling child with an action', () => {
+        render(
+          <Sidebar
+            label="Work"
+            groups={group([
+              {
+                label: 'Spring restock',
+                href: '#spring',
+                defaultOpen: true,
+                children: [
+                  { label: 'Count bay 4', href: '#bay-4', action: action('Rename Count bay 4') },
+                  { label: 'Order labels', href: '#labels' },
+                ],
+              },
+              {
+                label: 'Warehouse move',
+                href: '#move',
+                defaultOpen: true,
+                children: [{ label: 'Book trucks', href: '#trucks' }],
+              },
+            ])}
+          />
+        )
+        expect(spacers('Order labels').toggle).toBeNull()
+        expect(spacers('Order labels').action).not.toBeNull()
+        expect(spacers('Count bay 4')).toEqual({ toggle: null, action: null })
+        // No sibling child has an action: a plain link, as before.
+        const trucks = screen.getByRole('link', { name: 'Book trucks' })
+        expect(trucks.parentElement!.tagName).toBe('LI')
+      })
+
+      it('leaves a group with no children and no actions unchanged: no row wrapper, no spacers', () => {
+        const { container } = render(
+          <Sidebar label="Work" groups={[{ title: 'Flat', items: [{ label: 'Orders', href: '#orders', count: 12 }, { label: 'Returns', href: '#returns' }] }]} />
+        )
+        expect(screen.getByRole('link', { name: 'Orders 12' }).parentElement!.tagName).toBe('LI')
+        expect(container.querySelector('[data-toggle-spacer], [data-action-spacer]')).toBeNull()
+      })
+    })
+
+    it('is axe clean with nested items and an action, folded and open', async () => {
+      const groups = projects({ action: <button type="button" aria-label="Rename Spring restock" /> })
+      const { container } = render(<Sidebar label="Work" groups={groups} />)
+      expect(await axeClean(container)).toHaveNoViolations()
+      await userEvent.click(screen.getByRole('button', { name: 'Spring restock items' }))
       expect(await axeClean(container)).toHaveNoViolations()
     })
   })

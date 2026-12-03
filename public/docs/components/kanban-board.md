@@ -25,7 +25,7 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `string` |  | Required. Names the board's region. |
-| `columns` | `readonly KanbanColumn[]` |  | Required. { id, title, meta?, color?, limit? }, in display order. color is a category colour (the same names as Badge color). limit is the most cards the column should hold. |
+| `columns` | `readonly KanbanColumn[]` |  | Required. { id, title, icon?, meta?, color?, limit? }, in display order. icon is drawn before the title, hidden from screen readers, in the title's colour. color is a category colour (the same names as Badge color). limit is the most cards the column should hold. |
 | `items` | `readonly T[]` |  | Required. Every card. A column shows its items in this array's order. |
 | `getItemId` | `(item: T) => string` |  | Required. |
 | `getColumnId` | `(item: T) => string` |  | Required. The id of the item's column. |
@@ -63,6 +63,9 @@ Exported beside the component, from the same file. Import a type with `import ty
 export type KanbanColumn = {
   id: string
   title: string
+  /** Drawn before the title, aria-hidden, in the title's colour: a status shape. The title alone
+   *  names the column. */
+  icon?: ReactNode
   /** Beside the title, in mono: a count, a total. */
   meta?: ReactNode
   /** A category colour (Badge's `color`). The title takes its text colour, the column a faint tint
@@ -481,6 +484,53 @@ function WorkOrdersWithMenu() {
 }
 
 <WorkOrdersWithMenu />
+```
+
+### Column icons: a status shape before each title
+
+```tsx
+const ISSUE_COLUMNS: KanbanColumn[] = [
+  { id: 'backlog', title: 'Backlog', icon: <CircleDashed /> },
+  { id: 'todo', title: 'To do', icon: <Circle /> },
+  { id: 'doing', title: 'In progress', icon: <CircleDot />, color: 'blue' },
+  { id: 'done', title: 'Done', icon: <CircleCheck />, color: 'green' },
+]
+
+type Issue = { id: string; title: string; status: string }
+
+const ISSUES: Issue[] = [
+  { id: 'i-12', title: 'Reprint pallet labels', status: 'backlog' },
+  { id: 'i-14', title: 'Move spare parts to bay 3', status: 'todo' },
+  { id: 'i-15', title: 'Check the dock door sensor', status: 'doing' },
+  { id: 'i-11', title: 'Count returns crate', status: 'done' },
+]
+
+const issueAccessors = {
+  getItemId: (issue: Issue) => issue.id,
+  getColumnId: (issue: Issue) => issue.status,
+  setColumnId: (issue: Issue, status: string) => ({ ...issue, status }),
+}
+
+function IssueBoard() {
+  const [issues, setIssues] = useState(ISSUES)
+  return (
+    <div className="w-full min-w-0">
+      <KanbanBoard
+        label="Depot issues"
+        columns={ISSUE_COLUMNS}
+        items={issues}
+        getItemId={issueAccessors.getItemId}
+        getColumnId={issueAccessors.getColumnId}
+        getItemLabel={issue => issue.title}
+        renderCard={issue => <p className="font-semibold">{issue.title}</p>}
+        onMove={(id, status, index) => setIssues(current => applyKanbanMove(current, id, status, index, issueAccessors))}
+        columnHeadingLevel={4}
+      />
+    </div>
+  )
+}
+
+<IssueBoard />
 ```
 
 ## Keyboard

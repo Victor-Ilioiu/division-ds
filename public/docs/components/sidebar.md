@@ -20,7 +20,7 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `string` |  | Required. The name screen readers give the navigation region. |
-| `groups` | `SidebarGroup[]` |  | Required. Each group has title, icon, items, collapsible and defaultOpen, and optionally action (a small icon button at the right end of the title row, beside the fold toggle, never inside it) footer (under the items, lined up with them, hidden while the group is folded), count (a short right-aligned readout in the data font, such as "2/2", read as part of the toggle’s name) onOpenChange (called with the new state when the reader folds or unfolds it) and open (controls the fold from outside, paired with onOpenChange, for a page that opens one group and folds the rest). Each item can carry count (a number in the data font) and bar (a 2px MeterBar under the item). Labels truncate in a narrow column instead of pushing the count out. |
+| `groups` | `SidebarGroup[]` |  | Required. Each group has title, icon, items, collapsible and defaultOpen, and optionally action (a small icon button at the right end of the title row, beside the fold toggle, never inside it) footer (under the items, lined up with them, hidden while the group is folded), count (a short right-aligned readout in the data font, such as "2/2", read as part of the toggle’s name) onOpenChange (called with the new state when the reader folds or unfolds it) and open (controls the fold from outside, paired with onOpenChange, for a page that opens one group and folds the rest). Each item can carry count (a number in the data font), bar (a 2px MeterBar under the item), children (pages under it, indented one level behind a fold toggle named "<label> items"; one level only), defaultOpen (whether those children start shown, false by default, always true when one of them is current) and action (a small icon button at the right of the row, shown on hover and on focus). Labels truncate in a narrow column instead of pushing the count out. |
 | `header` | `ReactNode` |  | Sits above the groups: a product name, a workspace switcher. |
 | `footer` | `ReactNode` |  | Pinned below the groups when the Sidebar has a height (h-full in a column layout): the signed-in account, a help link. |
 | `renderLink` | `(props: LinkRenderProps) => ReactNode` | `a plain anchor` | Pass your router's link component here. Map href to its own prop, and pass className, aria-current and onClick through. |
@@ -42,6 +42,18 @@ export type SidebarItem = {
   count?: number
   /** A 2px bar under the item (the MeterRow bar), inset to the item's padding. */
   bar?: Omit<MeterBarProps, 'className'>
+  /** Pages under this one (a project's tasks), indented one level and folded by a chevron button
+   *  beside the link, named "<label> items", with aria-expanded. One level only: a child's
+   *  own children are not drawn. */
+  children?: SidebarItem[]
+  /** Whether the children start shown. Ignored when a child is current: the item then starts open,
+   *  and opens again if the current page moves into it later. @default false */
+  defaultOpen?: boolean
+  /** A small icon button at the right of the row (a ghost size="sm" IconButton: "New task in
+   *  Spring restock"). It is a sibling of the link, never inside it, and shows on hover and while
+   *  anything in the row has focus; it stays in the tab order the whole time. A sibling row without
+   *  one keeps that width free, so the counts line up: keep it to one sm icon button. */
+  action?: ReactNode
 }
 ```
 
@@ -151,6 +163,51 @@ const PROJECT_GROUPS: SidebarGroup[] = [
 </div>
 ```
 
+### Projects that fold open to their tasks, with a New task action on hover and focus, and counts in one column
+
+```tsx
+const newTask = (project: string) => (
+  <IconButton label={`New task in ${project}`} variant="ghost" size="sm">
+    <Plus aria-hidden="true" />
+  </IconButton>
+)
+
+const NESTED_GROUPS: SidebarGroup[] = [
+  {
+    title: 'Projects',
+    icon: <FolderKanban />,
+    items: [
+      {
+        label: 'Spring restock',
+        href: '#spring-restock',
+        icon: <Folder />,
+        count: 2,
+        action: newTask('Spring restock'),
+        children: [
+          { label: 'Count bay 4', href: '#count-bay-4', icon: <Circle />, current: true },
+          { label: 'Order shelf labels', href: '#order-labels', icon: <CircleCheck /> },
+        ],
+      },
+      {
+        label: 'Warehouse move',
+        href: '#warehouse-move',
+        icon: <Folder />,
+        action: newTask('Warehouse move'),
+        children: [
+          { label: 'Book the trucks', href: '#book-trucks', icon: <Circle /> },
+          { label: 'Label the racks', href: '#label-racks', icon: <Circle /> },
+        ],
+      },
+      { label: 'Returns audit', href: '#returns-audit', icon: <Folder />, count: 14 },
+    ],
+  },
+]
+
+<div className="max-w-64">
+  <Sidebar label="Project tasks" groups={NESTED_GROUPS} />
+</div>
+```
+
 ### Group counts, item bars and a narrow column: labels truncate, counts stay
 
 ```tsx
@@ -236,9 +293,9 @@ const closeOnChoose = ({ onClick, ...props }: LinkRenderProps) => (
 
 | Keys | Result |
 |---|---|
-| `Tab` | Moves through each group title that can fold, then each visible item. |
-| `Enter` | Follows an item, or folds and unfolds a group. |
-| `Space` | Folds and unfolds a group. |
+| `Tab` | Moves through each group title that can fold, then each visible item, its action and its fold toggle ("<label> items", which reads as expanded or collapsed). Folded children are skipped. |
+| `Enter` | Follows an item, or folds and unfolds a group or an item's children. |
+| `Space` | Folds and unfolds a group or an item's children. |
 
 ## Do
 
@@ -248,7 +305,8 @@ const closeOnChoose = ({ onClick, ...props }: LinkRenderProps) => (
 
 ## Don't
 
-- Don't nest groups inside groups.
+- Don't nest groups inside groups, or items more than one level deep.
+- Don't give the action a second job. It does one thing to its item, such as New task.
 - Don't show a count of zero. Leave it off.
 - Don't rely on icons alone. Every item keeps its label.
 
@@ -257,6 +315,8 @@ const closeOnChoose = ({ onClick, ...props }: LinkRenderProps) => (
 - **nav**: The navigation region. Screen readers call it by the label prop.
 - **Group title**: A disclosure button (one that shows and hides the list) when the group can fold, plain text when it can't. It's text.secondary, so it still reads on a raised panel. Its list opens and closes by animating its height. Opening also fades and slides each item in, each one a little later than the one before (capped, so a long group never feels slow). Closing fades everything out together, all at once. If someone has asked their system for less motion (prefers-reduced-motion: reduce), both happen instantly.
 - **Item**: An icon, a label and an optional count. The current page gets the fill, plus aria-current, an ARIA attribute (Accessible Rich Internet Applications, the labels screen readers rely on) that tells screen readers this is the page you are on.
+- **Nested items**: Optional. Pages under an item, such as a project's tasks, indented one level. A chevron button beside the item's link, named "<label> items" with aria-expanded saying whether they show (as a group's title does), folds them with the same height animation as a group. Folded, they can't be reached by Tab. One level only. When any item in a group has children, every item without them keeps the chevron's width free at the end of its row, so the counts line up in one column. A child never does: it cannot fold.
+- **Item action**: Optional. A small icon button at the right of an item's row, such as New task. It sits beside the link, not inside it, and shows when the pointer is over the row or anything in the row has focus. It stays in the tab order while it is hidden, and on a touch screen it always shows. When one item has an action, the items beside it without one keep its width free, so the counts stay in one column; that slot is one sm icon button wide.
 - **Group action**: Optional. A small icon button at the right end of the title row, such as New project. It sits next to the fold toggle, not inside it, so pressing it never folds the group. A long title is cut short before it can push the action out.
 - **Group footer**: Optional. Under the group's items and lined up with them: an Add project button. It folds away with the items.
 - **Header**: Sits above the groups: a product name, a workspace switcher.

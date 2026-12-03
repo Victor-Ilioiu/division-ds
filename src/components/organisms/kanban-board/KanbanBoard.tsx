@@ -66,6 +66,9 @@ export type { KanbanColumnDraft } from './KanbanColumnDialogs'
 export type KanbanColumn = {
   id: string
   title: string
+  /** Drawn before the title, aria-hidden, in the title's colour: a status shape. The title alone
+   *  names the column. */
+  icon?: ReactNode
   /** Beside the title, in mono: a count, a total. */
   meta?: ReactNode
   /** A category colour (Badge's `color`). The title takes its text colour, the column a faint tint
@@ -380,6 +383,21 @@ function Tint({ color, opacity }: { color?: CategoryColor; opacity: number }) {
       className="absolute inset-0 pointer-events-none rounded-[inherit]"
       style={{ backgroundColor: `var(--color-category-${color}-fill)`, opacity }}
     />
+  )
+}
+
+/** A column's title with its icon, if any, as inline content: the heading's truncate still cuts the
+ *  text with an ellipsis, and the icon takes the title's colour through currentColor. */
+function ColumnTitle({ column }: { column: KanbanColumn }) {
+  return (
+    <>
+      {column.icon ? (
+        <span aria-hidden="true" className="inline-flex mr-1.5 align-[-2px] [&>svg]:w-3.5 [&>svg]:h-3.5">
+          {column.icon}
+        </span>
+      ) : null}
+      {column.title}
+    </>
   )
 }
 
@@ -1014,7 +1032,7 @@ export function KanbanBoard<T>({
                           )}
                         >
                           <span className={cn(TITLE, 'whitespace-nowrap leading-8')} style={titleStyle(draggedLane.color)}>
-                            {draggedLane.title}
+                            <ColumnTitle column={draggedLane} />
                           </span>
                           <span className={META}>
                             <MetaLine column={draggedLane} count={layout[draggedLane.id]?.length ?? 0} />
@@ -1165,7 +1183,7 @@ function KanbanColumnView({
           <>
             <div className="flex items-center justify-between gap-2">
               <Heading id={headingId} className={cn(TITLE, 'min-w-0 truncate')} style={titleStyle(column.color)}>
-                {column.title}
+                <ColumnTitle column={column} />
               </Heading>
               <div className="flex items-center shrink-0" onMouseDown={keepFromDrag} onTouchStart={keepFromDrag}>
                 {actions}
@@ -1180,7 +1198,7 @@ function KanbanColumnView({
         ) : (
           <>
             <Heading id={headingId} className={cn(TITLE, 'whitespace-nowrap')} style={titleStyle(column.color)}>
-              {column.title}
+              <ColumnTitle column={column} />
             </Heading>
             {column.meta === undefined && column.limit === undefined ? null : (
               <div className={META}>

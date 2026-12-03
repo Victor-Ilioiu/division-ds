@@ -970,6 +970,21 @@ import { LogFeed } from 'src/components/molecules/log-feed/LogFeed'
 
 Page: /docs/components/log-feed.md
 
+### Markdown
+
+Renders a markdown string in the system's type. Headings use the display font, code the mono font, tables DataTable's look and links Link's signal tone. It reads GitHub's flavour (tables, task lists, strikethrough). Raw HTML in the source is shown as text and never runs, and a javascript: link is not a link.
+
+```tsx
+import { Markdown } from 'src/components/molecules/markdown/Markdown'
+```
+
+- `children: string` Required. The markdown source.
+- `renderLink: (props: LinkRenderProps) => ReactNode = a plain a element` Renders a link that stays in the app (a relative or root path), for a router. In-page anchors (#...) and http or https links never go through it.
+- `className: string` Merged with the root's classes. When Tailwind utility classes clash, the later one wins.
+- `ref: Ref<HTMLDivElement>` The root div.
+
+Page: /docs/components/markdown.md
+
 ### MeterRow
 
 A ranked-list row: a label at the left, its value at the right in the data font, and a 2px bar under both showing the value against the list’s max. MeterBar is the bar on its own; MeterAxis puts tick labels under a list of rows.
@@ -1228,6 +1243,22 @@ import { SegmentedControl } from 'src/components/molecules/segmented-control/Seg
 - `icon (SegmentedControlOption): ReactNode` A lucide icon before the label, aria-hidden so screen readers skip it.
 
 Page: /docs/components/segmented-control.md
+
+### ShortcutList
+
+Keyboard shortcuts in named groups. Each row is a label and its keys as Kbd caps: "G then W" for keys pressed one after another, "Ctrl + K" for keys pressed together. With onEdit, every row gets an Edit button, for a settings page where shortcuts can be changed.
+
+```tsx
+import { ShortcutList } from 'src/components/molecules/shortcut-list/ShortcutList'
+```
+
+- `groups: ShortcutGroup[]` Required. The groups in order. Each group has title (its heading, unique within the list) and shortcuts. Each shortcut has id (unique across the list; onEdit gets it), label (what it does: "Go to Work"), keys and, optionally, description (one more line under the label). keys is a list of steps, each a chord of keys pressed together: [['G'], ['W']] is G then W, [['Ctrl', 'K']] is Ctrl + K, and an empty list shows 'Not set' in text.secondary.
+- `onEdit: (id: string) => void` Adds an Edit button to every row. Open your own key recorder from it, and pass back the new keys.
+- `headingLevel: 2 \| 3 \| 4 = 3` The level of the group titles: 3 under a dialog title, 2 under a page title.
+- `className: string` Merged with the root's classes. When Tailwind utility classes clash, the later one wins.
+- `ref: Ref<HTMLDivElement>` The root div.
+
+Page: /docs/components/shortcut-list.md
 
 ### Stat
 
@@ -1526,6 +1557,31 @@ import { ChartPanel } from 'src/components/organisms/chart-panel/ChartPanel'
 
 Page: /docs/components/chart-panel.md
 
+### ChatDock
+
+A small chat window that floats in the bottom-right corner over any page, so a person can talk to the assistant without leaving their work. Ctrl+J (Cmd+J on a Mac) opens and closes it from anywhere, a text field included. It is not modal: there is no scrim (the dimmed layer a Dialog puts over the page), and the page behind it keeps working.
+
+```tsx
+import { ChatDock } from 'src/components/organisms/chat-dock/ChatDock'
+```
+
+Requires: A parent that holds open (and minimized, if it can be minimized) in state, mounted once near the root of the app so Ctrl+J works on every page.
+
+Requires: A ChatThread with className="min-h-0 flex-1" as the child, so the thread scrolls and the dock keeps its size.
+
+- `open: boolean` Required. Whether the dock is shown. Closed, it renders nothing.
+- `onOpenChange: (open: boolean) => void` Required. Called with false by Close, Escape and Ctrl+J, and with true by Ctrl+J while the dock is closed.
+- `title: string` Required. The visible heading and the dock's accessible name: "Assistant", or the chat's own title.
+- `footer: ReactNode` Required. Pinned under the body: usually a PromptInput. Pass null for a dock with nothing to type in.
+- `actions: ReactNode` Controls in the header bar, before Minimize and Close: New chat, Open in window. Keep it to one or two icon buttons.
+- `minimized: boolean = false` Only the header bar shows. The body and the footer stay mounted and hidden, so a draft and the scroll position survive.
+- `onMinimizedChange: (minimized: boolean) => void` Shows the Minimize button, which turns into Restore. Ctrl+J on a minimized dock restores it, and a dock closed while minimized is called with false when it opens again, so it opens restored. Leave it out and the dock cannot be minimized.
+- `shortcut: boolean = true` Ctrl+J (Cmd+J on a Mac) opens and closes the dock from anywhere, a text field included. The key is left alone inside a modal dialog, and in a field whose own keydown handler called preventDefault (a terminal). Turn it off when a second dock or another feature on the page owns the key.
+- `className: string` Merged with the dock classes. When Tailwind utility classes clash, the later one wins: this is where a different size or offset goes.
+- `ref: Ref<HTMLElement>` The section element.
+
+Page: /docs/components/chat-dock.md
+
 ### ChatThread
 
 A scrolling log of ChatMessages. It follows new text only while the reader is at the end, and it announces each finished reply to screen readers once.
@@ -1704,7 +1760,7 @@ Requires: A parent that holds items in state and applies each onMove (applyKanba
 Requires: For column changes, a parent that holds columns in state too and saves each change (applyKanbanColumnMove, applyKanbanColumnAdd and applyKanbanColumnDelete do the updates).
 
 - `label: string` Required. Names the board's region.
-- `columns: readonly KanbanColumn[]` Required. { id, title, meta?, color?, limit? }, in display order. color is a category colour (the same names as Badge color). limit is the most cards the column should hold.
+- `columns: readonly KanbanColumn[]` Required. { id, title, icon?, meta?, color?, limit? }, in display order. icon is drawn before the title, hidden from screen readers, in the title's colour. color is a category colour (the same names as Badge color). limit is the most cards the column should hold.
 - `items: readonly T[]` Required. Every card. A column shows its items in this array's order.
 - `getItemId: (item: T) => string` Required.
 - `getColumnId: (item: T) => string` Required. The id of the item's column.
@@ -1762,6 +1818,26 @@ Requires: WebGL 2 for the map. Without it the component shows its note list as b
 - `ref: Ref<HTMLDivElement>` Passed through to the root div.
 
 Page: /docs/components/knowledge-graph.md
+
+### NavRail
+
+A narrow bar, 64px wide, down the far left of an app. It holds the few sections of the whole app, each an icon over a short label. Picking one usually swaps the Sidebar beside it for that section’s pages.
+
+```tsx
+import { NavRail } from 'src/components/organisms/nav-rail/NavRail'
+```
+
+Requires: The root TooltipProvider (AppShell and DemoLayout mount it).
+
+- `label: string` Required. The name screen readers give the navigation region.
+- `items: NavRailItem[]` Required. Each item has id (the key), label, icon, and either href (a link) or onSelect (a button), never both. Optionally current, count (a corner badge, capped at 99+, read as "<label>, <count>") and dot (a small signal square when there is no number, read as "<label>, new").
+- `footerItems: NavRailItem[]` Pinned to the bottom of the rail when it has a height (h-full in a row layout): settings, help. Same shape as items.
+- `header: ReactNode` Sits above the items: a product mark, a workspace avatar.
+- `renderLink: (props: LinkRenderProps) => ReactNode = a plain anchor` Pass your router's link component here. Map href to its own prop, and pass className, aria-current and onClick through. Return one element, or the item loses its tooltip.
+- `className: string` Added to the root classes. Where two Tailwind utility classes clash, the later one wins.
+- `ref: Ref<HTMLElement>` The nav element.
+
+Page: /docs/components/nav-rail.md
 
 ### Navbar
 
@@ -1898,7 +1974,7 @@ import { Sidebar } from 'src/components/organisms/sidebar/Sidebar'
 ```
 
 - `label: string` Required. The name screen readers give the navigation region.
-- `groups: SidebarGroup[]` Required. Each group has title, icon, items, collapsible and defaultOpen, and optionally action (a small icon button at the right end of the title row, beside the fold toggle, never inside it) footer (under the items, lined up with them, hidden while the group is folded), count (a short right-aligned readout in the data font, such as "2/2", read as part of the toggle’s name) onOpenChange (called with the new state when the reader folds or unfolds it) and open (controls the fold from outside, paired with onOpenChange, for a page that opens one group and folds the rest). Each item can carry count (a number in the data font) and bar (a 2px MeterBar under the item). Labels truncate in a narrow column instead of pushing the count out.
+- `groups: SidebarGroup[]` Required. Each group has title, icon, items, collapsible and defaultOpen, and optionally action (a small icon button at the right end of the title row, beside the fold toggle, never inside it) footer (under the items, lined up with them, hidden while the group is folded), count (a short right-aligned readout in the data font, such as "2/2", read as part of the toggle’s name) onOpenChange (called with the new state when the reader folds or unfolds it) and open (controls the fold from outside, paired with onOpenChange, for a page that opens one group and folds the rest). Each item can carry count (a number in the data font), bar (a 2px MeterBar under the item), children (pages under it, indented one level behind a fold toggle named "<label> items"; one level only), defaultOpen (whether those children start shown, false by default, always true when one of them is current) and action (a small icon button at the right of the row, shown on hover and on focus). Labels truncate in a narrow column instead of pushing the count out.
 - `header: ReactNode` Sits above the groups: a product name, a workspace switcher.
 - `footer: ReactNode` Pinned below the groups when the Sidebar has a height (h-full in a column layout): the signed-in account, a help link.
 - `renderLink: (props: LinkRenderProps) => ReactNode = a plain anchor` Pass your router's link component here. Map href to its own prop, and pass className, aria-current and onClick through.

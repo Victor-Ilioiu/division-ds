@@ -1,5 +1,5 @@
 // Division DS — organisms barrel. One export line per component folder, alphabetical, re-exporting
-// the component(s) and their exported types and helpers. Twenty-one folders under
+// the component(s) and their exported types and helpers. Twenty-three folders under
 // src/components/organisms/ — verify the folder count still matches before trusting either.
 // terminal/ is the one folder left out on purpose: exporting it here would put xterm in every
 // screen that imports this barrel. Import it from its own file.
@@ -29,6 +29,7 @@ export {
 export { Carousel, type CarouselProps } from './carousel/Carousel'
 export { Cart, type CartLine, type CartProps } from './cart/Cart'
 export { ChartPanel, type ChartPanelProps, type ChartSeries } from './chart-panel/ChartPanel'
+export { ChatDock, type ChatDockProps } from './chat-dock/ChatDock'
 export { ChatThread, type ChatThreadProps } from './chat-thread/ChatThread'
 export {
   CheckoutForm,
@@ -93,6 +94,7 @@ export {
   type GraphNode,
   type KnowledgeGraphProps,
 } from './knowledge-graph/KnowledgeGraph'
+export { NavRail, type NavRailItem, type NavRailProps } from './nav-rail/NavRail'
 export { Navbar, type NavbarItem, type NavbarProps } from './navbar/Navbar'
 export { NewsletterForm, type NewsletterFormProps } from './newsletter-form/NewsletterForm'
 export {

@@ -84,7 +84,7 @@ export const meta: ComponentMeta = {
     {
       name: 'columns',
       type: 'readonly KanbanColumn[]',
-      description: 'Required. { id, title, meta?, color?, limit? }, in display order. color is a category colour (the same names as Badge color). limit is the most cards the column should hold.',
+      description: "Required. { id, title, icon?, meta?, color?, limit? }, in display order. icon is drawn before the title, hidden from screen readers, in the title's colour. color is a category colour (the same names as Badge color). limit is the most cards the column should hold.",
     },
     { name: 'items', type: 'readonly T[]', description: "Required. Every card. A column shows its items in this array's order." },
     { name: 'getItemId', type: '(item: T) => string', description: 'Required.' },

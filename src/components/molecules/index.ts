@@ -1,5 +1,5 @@
 // Division DS — molecules barrel. One export line per component folder, alphabetical, re-exporting
-// the component(s) and their exported types and helpers. Thirty-seven folders under
+// the component(s) and their exported types and helpers. Thirty-nine folders under
 // src/components/molecules/ — verify the folder count still matches before trusting either.
 
 export {
@@ -48,6 +48,7 @@ export { FormField, type FieldControlProps, type FormFieldProps } from './form-f
 export { ErrorSummary, type ErrorSummaryProps, type FormError } from './form-field/ErrorSummary'
 export { List, ListItem, type ListItemProps, type ListProps } from './list-item/ListItem'
 export { LogFeed, type LogFeedEntry, type LogFeedProps } from './log-feed/LogFeed'
+export { Markdown, type MarkdownProps } from './markdown/Markdown'
 export { MeterAxis, MeterBar, MeterRow, type MeterAxisProps, type MeterBarProps, type MeterRowProps, type MeterScale } from './meter-row/MeterRow'
 export { MultiSelect, type MultiSelectProps } from './multi-select/MultiSelect'
 export { PageHeader, type PageHeaderProps } from './page-header/PageHeader'
@@ -68,6 +69,7 @@ export {
   type SegmentedControlOption,
   type SegmentedControlProps,
 } from './segmented-control/SegmentedControl'
+export { ShortcutList, type Shortcut, type ShortcutGroup, type ShortcutListProps } from './shortcut-list/ShortcutList'
 export { Stat, type StatDelta, type StatProps } from './stat/Stat'
 export {
   StatusTracker,

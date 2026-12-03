@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type ReactNode, type Ref } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { cn } from '../../../lib/cn'
 import { renderAnchor, type LinkRenderProps } from '../../../lib/render-link'
+import { IconButton } from '../../atoms/icon-button/IconButton'
 import { MeterBar, type MeterBarProps } from '../../molecules/meter-row/MeterRow'
 
 export type SidebarItem = {
@@ -14,6 +15,18 @@ export type SidebarItem = {
   count?: number
   /** A 2px bar under the item (the MeterRow bar), inset to the item's padding. */
   bar?: Omit<MeterBarProps, 'className'>
+  /** Pages under this one (a project's tasks), indented one level and folded by a chevron button
+   *  beside the link, named "<label> items", with aria-expanded. One level only: a child's
+   *  own children are not drawn. */
+  children?: SidebarItem[]
+  /** Whether the children start shown. Ignored when a child is current: the item then starts open,
+   *  and opens again if the current page moves into it later. @default false */
+  defaultOpen?: boolean
+  /** A small icon button at the right of the row (a ghost size="sm" IconButton: "New task in
+   *  Spring restock"). It is a sibling of the link, never inside it, and shows on hover and while
+   *  anything in the row has focus; it stays in the tab order the whole time. A sibling row without
+   *  one keeps that width free, so the counts line up: keep it to one sm icon button. */
+  action?: ReactNode
 }
 
 export type SidebarGroup = {
@@ -73,6 +86,18 @@ const ITEM_REST =
   'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-accent-signal-wash)]'
 const ITEM_CURRENT = 'font-semibold bg-[var(--color-accent-signal-indicator)] text-[var(--color-accent-signal-indicator-ink)]'
 const TITLE = 'font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-text-secondary)]'
+// Opacity, not hidden or visibility: the action stays in the tab order, and shows the moment focus
+// lands anywhere in its row. Tailwind's hover variants only apply where the device can hover, so a
+// touch screen, which never would, shows it all the time.
+const ROW_ACTION = cn(
+  'shrink-0 flex items-center opacity-0 transition-opacity [transition-duration:var(--duration-fast)] motion-reduce:transition-none',
+  'group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100'
+)
+// An empty slot the width of a ghost sm IconButton: the toggle, and the action an item is meant to
+// carry. A row without one keeps the slot when a sibling has one, so the counts form one column.
+const SLOT = 'shrink-0 w-[var(--component-control-height-sm)]'
+// The easing and reduced-motion half of the fold, shared by a group's list and an item's children.
+const FOLD = '[transition-timing-function:var(--ease-snap)] motion-reduce:transition-none'
 
 // The staggered reveal's per-item delay, capped so a group with many items never feels sluggish
 // to open, whatever consumes this component: 40ms/item up to 5 items, 200ms of total stagger.
@@ -85,12 +110,142 @@ const TITLE = 'font-mono text-[11px] font-semibold uppercase tracking-[0.16em] t
 const STAGGER_STEP_MS = 40
 const STAGGER_CAP = 5
 
+const holdsCurrentChild = (item: SidebarItem) => item.children?.some(child => child.current) ?? false
+// By href, so an item's fold state follows it when a dynamic list reorders. Hrefs repeat ('#'
+// placeholders, two entries for one route), so each repeat in a list takes the count of earlier
+// ones as a suffix: '#::0', '#::1'.
+const itemKeys = (items: SidebarItem[]) => {
+  const seen = new Map<string, number>()
+  return items.map(item => {
+    const n = seen.get(item.href) ?? 0
+    seen.set(item.href, n + 1)
+    return `${item.href}::${n}`
+  })
+}
+
+function Entry({
+  item,
+  renderLink,
+  nested = false,
+  toggleSlot = false,
+  actionSlot = false,
+}: {
+  item: SidebarItem
+  renderLink: (props: LinkRenderProps) => ReactNode
+  nested?: boolean
+  /** A sibling folds: without a toggle of its own, the row keeps an empty slot of the toggle's
+   *  width. Never set on a child, which cannot fold. */
+  toggleSlot?: boolean
+  /** A sibling has an action: without one of its own, the row keeps an empty slot of its width. */
+  actionSlot?: boolean
+}) {
+  const listId = `${useId()}-children`
+  // One level only: a child's own children are ignored.
+  const children = nested ? [] : (item.children ?? [])
+  const foldable = children.length > 0
+  const holdsCurrent = foldable && holdsCurrentChild(item)
+  const [open, setOpen] = useState(holdsCurrent || (item.defaultOpen ?? false))
+  // The same transition-only re-open as a group's, below.
+  useEffect(() => {
+    if (holdsCurrent) setOpen(true)
+  }, [holdsCurrent])
+  const inRow = foldable || item.action !== undefined || toggleSlot || actionSlot
+  const childActions = children.some(child => child.action !== undefined)
+  const childKeys = itemKeys(children)
+
+  const link = renderLink({
+    href: item.href,
+    className: cn(ITEM, item.current ? ITEM_CURRENT : ITEM_REST, inRow && 'flex-1 min-w-0'),
+    'aria-current': item.current ? 'page' : undefined,
+    children: (
+      <>
+        {item.icon ? (
+          <span aria-hidden="true" className="shrink-0 [&>svg]:w-4 [&>svg]:h-4">
+            {item.icon}
+          </span>
+        ) : null}
+        <span className="min-w-0 truncate">{item.label}</span>
+        {item.count !== undefined ? (
+          <>
+            {/* A real space, so the name reads "Orders 12", not "Orders12". */}{' '}
+            <span className="ml-auto shrink-0 font-data text-xs">{item.count}</span>
+          </>
+        ) : null}
+      </>
+    ),
+  })
+
+  return (
+    <>
+      {inRow ? (
+        // The link, the action and the toggle are siblings: no interactive element nests inside
+        // another, and the row's fill (hover, current) stays on the link alone.
+        <div className="group/row flex items-center gap-1 min-w-0">
+          {link}
+          {item.action !== undefined ? (
+            <div className={ROW_ACTION}>{item.action}</div>
+          ) : actionSlot ? (
+            <span data-action-spacer="" aria-hidden="true" className={SLOT} />
+          ) : null}
+          {foldable ? (
+            <IconButton
+              label={`${item.label} items`}
+              variant="ghost"
+              size="sm"
+              aria-expanded={open}
+              aria-controls={listId}
+              onClick={() => setOpen(!open)}
+            >
+              <ChevronDown
+                aria-hidden="true"
+                className={cn('transition-transform motion-reduce:transition-none', !open && '-rotate-90')}
+              />
+            </IconButton>
+          ) : toggleSlot ? (
+            <span data-toggle-spacer="" aria-hidden="true" className={SLOT} />
+          ) : null}
+        </div>
+      ) : (
+        link
+      )}
+      {item.bar ? <MeterBar {...item.bar} className="mx-3 w-auto" /> : null}
+      {foldable ? (
+        // The group's fold, one level down (see the long note in Section). -mx-1 and the list's p-1
+        // give each child's focus ring the same 4px the group's list gives its items; pl-8 then
+        // indents the children 28px, so a child without an icon lines up with the label of a parent
+        // that has one.
+        <div
+          inert={!open}
+          className={cn(
+            'grid min-w-0 grid-cols-[minmax(0,1fr)] transition-[grid-template-rows]',
+            open ? '[transition-duration:var(--duration-base)] grid-rows-[1fr]' : '[transition-duration:var(--duration-fast)] grid-rows-[0fr]',
+            FOLD
+          )}
+        >
+          <div className="overflow-clip min-h-0 min-w-0 -mx-1">
+            <ul id={listId} role="list" className="flex flex-col gap-1 list-none p-1 pl-8 min-w-0">
+              {children.map((child, index) => (
+                <li key={childKeys[index]} className="min-w-0">
+                  <Entry item={child} renderLink={renderLink} nested actionSlot={childActions} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : null}
+    </>
+  )
+}
+
 function Section({ group, renderLink }: { group: SidebarGroup; renderLink: (props: LinkRenderProps) => ReactNode }) {
   const id = useId()
   const titleId = `${id}-title`
   const listId = `${id}-list`
   const collapsible = group.collapsible ?? true
-  const holdsCurrent = group.items.some(item => item.current)
+  const holdsCurrent = group.items.some(item => item.current || holdsCurrentChild(item))
+  const anyFolds = group.items.some(item => (item.children?.length ?? 0) > 0)
+  const anyActions = group.items.some(item => item.action !== undefined)
+  const keys = itemKeys(group.items)
   const [ownOpen, setOpen] = useState(holdsCurrent || (group.defaultOpen ?? true))
   const open = group.open ?? ownOpen
   // Re-opens the group the moment holdsCurrent turns true (e.g. a router navigation moves the
@@ -200,7 +355,7 @@ function Section({ group, renderLink }: { group: SidebarGroup; renderLink: (prop
         className={cn(
           'grid min-w-0 grid-cols-[minmax(0,1fr)] transition-[grid-template-rows]',
           expanded ? '[transition-duration:var(--duration-base)]' : '[transition-duration:var(--duration-fast)]',
-          '[transition-timing-function:var(--ease-snap)] motion-reduce:transition-none',
+          FOLD,
           expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
         )}
       >
@@ -208,7 +363,7 @@ function Section({ group, renderLink }: { group: SidebarGroup; renderLink: (prop
           <ul id={listId} role="list" aria-labelledby={titleId} className="flex flex-col gap-1 list-none p-1 min-w-0">
             {group.items.map((item, index) => (
               <li
-                key={index}
+                key={keys[index]}
                 className={cn(
                   'min-w-0',
                   // `translate`, not `transform`: Tailwind's translate-y-* utilities set the CSS
@@ -230,28 +385,7 @@ function Section({ group, renderLink }: { group: SidebarGroup; renderLink: (prop
                 // already document for their own rules.
                 style={{ transitionDelay: expanded ? `${Math.min(index, STAGGER_CAP) * STAGGER_STEP_MS}ms` : '0ms' }}
               >
-                {renderLink({
-                  href: item.href,
-                  className: cn(ITEM, item.current ? ITEM_CURRENT : ITEM_REST),
-                  'aria-current': item.current ? 'page' : undefined,
-                  children: (
-                    <>
-                      {item.icon ? (
-                        <span aria-hidden="true" className="shrink-0 [&>svg]:w-4 [&>svg]:h-4">
-                          {item.icon}
-                        </span>
-                      ) : null}
-                      <span className="min-w-0 truncate">{item.label}</span>
-                      {item.count !== undefined ? (
-                        <>
-                          {/* A real space, so the name reads "Orders 12", not "Orders12". */}{' '}
-                          <span className="ml-auto shrink-0 font-data text-xs">{item.count}</span>
-                        </>
-                      ) : null}
-                    </>
-                  ),
-                })}
-                {item.bar ? <MeterBar {...item.bar} className="mx-3 w-auto" /> : null}
+                <Entry item={item} renderLink={renderLink} toggleSlot={anyFolds} actionSlot={anyActions} />
               </li>
             ))}
           </ul>

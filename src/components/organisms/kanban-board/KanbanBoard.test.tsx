@@ -93,6 +93,20 @@ describe('KanbanBoard', () => {
     expect(screen.getByText('2 people')).toBeInTheDocument()
   })
 
+  it('draws a column icon aria-hidden before the title, so the heading is still named by the title alone', () => {
+    const columns: KanbanColumn[] = COLUMNS.map(column => ({ ...column, icon: <svg data-testid={`icon-${column.id}`} /> }))
+    // Both header layouts: plain, and with header buttons (onColumnEdit turns on the More menu).
+    for (const props of [{}, { onColumnEdit: () => {} }]) {
+      const { unmount } = render(<Board columns={columns} {...props} />)
+      const heading = screen.getByRole('heading', { name: 'Applied' })
+      const icon = within(heading).getByTestId('icon-applied')
+      // The heading's first child is the hidden icon holder; the title text follows it.
+      expect(heading.firstChild).toBe(icon.closest('[aria-hidden="true"]'))
+      expect(heading.lastChild?.textContent).toBe('Applied')
+      unmount()
+    }
+  })
+
   it('takes the column heading level from columnHeadingLevel', () => {
     render(<Board columnHeadingLevel={4} />)
     expect(screen.getAllByRole('heading', { level: 4 })).toHaveLength(3)

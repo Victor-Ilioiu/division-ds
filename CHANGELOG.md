@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.17.0 — 2026-12-03
+
+### Added
+- **NavRail** (organism): a 64px bar down the far left of an app, for its few app-wide sections, each an icon over an 11px uppercase label. Picking one usually swaps the Sidebar beside it. An item is a link (`href`) or a button (`onSelect`), never both; `current` gives it the signal fill and `aria-current="page"`. `count` puts a badge on the icon (capped at 99+, read as "Work, 3" with the real number), and `dot` marks something new without a number. `footerItems` pin settings and help to the bottom when the rail has a height. A label of up to eight letters (Settings) fits whole; a longer one ends in an ellipsis, and the tooltip on hover and focus shows it whole. It needs the root `TooltipProvider`, and a `renderLink` that returns one element, or the item loses its tooltip.
+- **ChatDock** (organism): a chat window in the bottom-right corner over any page (full width along the bottom below 768px), so a person can talk to the assistant without leaving their work. It is a non-modal dialog: no scrim, no focus trap, and the page keeps working. Ctrl+J (Cmd+J) opens and closes it from anywhere, a text field included, so the browser's downloads list never opens instead; the key is left alone inside a modal dialog and in a field whose own handler called `preventDefault` (a terminal). Opening puts focus in the footer's text box; Escape, Close and Ctrl+J give it back to where it was. `minimized` with `onMinimizedChange` folds it to its header bar and keeps the draft and the scroll position. A dock closed while minimized opens restored, from Ctrl+J or the page's own button. It renders into `document.body` through a portal. Mount one near the root of the app. Toasts appear in the same corner and draw over it.
+- **ShortcutList** (molecule): keyboard shortcuts in named groups, one `dl` per group, each key a Kbd cap. A shortcut is a list of steps, each a chord: `[['G'], ['W']]` reads "G then W", `[['Ctrl', 'K']]` reads "Ctrl + K". A shortcut with no keys says "Not set". `onEdit` adds an Edit button to every row, for a settings page; `headingLevel` sets the group titles' level.
+- **Markdown** (molecule): a markdown string in the system's type: CommonMark plus GitHub's tables, task lists, strikethrough and autolinks. Code sits on `surface.sunken` in the mono font, tables take DataTable's cells, and links take Link's signal tone; an http or https link opens a new tab, and `renderLink` takes the rest. Raw HTML in the source is shown as text, and a `javascript:` link is not a link. A footnote keeps its visually hidden heading and a back-link named "Back to reference 1". Images load lazily with no referrer, but every image URL in the source is still fetched when the note renders. **New dependencies:** `react-markdown` (^10.1.0) and `remark-gfm` (^4.0.1). The registry item declares both, so `shadcn add` installs them.
+- **Sidebar nested items and row actions:** an item's `children` are pages under it (a project's tasks), indented one level behind a fold toggle named "<label> items" with `aria-expanded`, as a group's title has; one level only. `defaultOpen` sets whether they start shown, and a current child always opens them. `action` puts a small icon button at the right of the row, shown on hover and on focus and always in the tab order.
+- **KanbanBoard `KanbanColumn.icon`:** drawn before a column's title, in the title's colour, hidden from screen readers.
+
+### Changed
+- **Sidebar items are keyed by `href`, not by their index,** so an item's fold state follows it when a dynamic list reorders. Items that share an href (`'#'` placeholders, two entries for one route) take a numbered suffix, so they still render without a duplicate-key warning.
+- **Sidebar: a current child opens its group,** as a current item always has, including when the current page moves into a folded group later.
+- **Sidebar: the count column stays aligned when a group has actions or children.** A row without a fold toggle or an action keeps that width free when a sibling has one; a child row never keeps the toggle's width, since it cannot fold.
+
 ## 0.16.0 — 2026-11-25
 
 ### Added

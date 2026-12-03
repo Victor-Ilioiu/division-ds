@@ -1459,6 +1459,19 @@ test.describe('Footer: on the demo store', () => {
   })
 })
 
+// The rail's label is 11px mono with tight tracking; "SETTINGS", its longest, fits the 56px item
+// with under a pixel to spare, so a font or tracking change would quietly turn it into "SETTIN…".
+test('NavRail: the Settings label fits its item whole, with no ellipsis', async ({ page }) => {
+  await gotoDocs(page, '/components/nav-rail')
+  await page.evaluate(() => document.fonts.ready)
+  const settings = page.getByRole('navigation', { name: 'App sections' }).getByRole('link', { name: 'Settings' })
+  const label = settings.locator('span[aria-hidden="true"]', { hasText: /^Settings$/ })
+  await expect(label).toHaveCount(1)
+  const fit = await label.evaluate(node => ({ scroll: node.scrollWidth, client: node.clientWidth }))
+  expect(fit.client).toBeGreaterThan(0)
+  expect(fit.scroll).toBeLessThanOrEqual(fit.client)
+})
+
 test.describe('KanbanBoard', () => {
   const board = (page: Page) => page.getByRole('region', { name: 'Hiring board' })
   const column = (page: Page, title: string) => board(page).getByRole('list', { name: title })

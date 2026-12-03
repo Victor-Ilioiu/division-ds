@@ -1228,6 +1228,32 @@
       ]
     },
     {
+      "name": "markdown",
+      "type": "registry:item",
+      "title": "Markdown",
+      "description": "Markdown. Best for: Showing a markdown file or note: a README, a spec, a changelog.",
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "react@^19.2.8",
+        "react-markdown@^10.1.0",
+        "remark-gfm@^4.0.1"
+      ],
+      "devDependencies": [
+        "@types/react@^19.2.18"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/division-ds-base.json",
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/link.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/molecules/markdown/Markdown.tsx",
+          "type": "registry:file",
+          "target": "src/division-ds/components/molecules/markdown/Markdown.tsx"
+        }
+      ]
+    },
+    {
       "name": "meter-row",
       "type": "registry:item",
       "title": "Meter row",
@@ -1490,6 +1516,30 @@
           "path": "src/components/molecules/segmented-control/SegmentedControl.tsx",
           "type": "registry:file",
           "target": "src/division-ds/components/molecules/segmented-control/SegmentedControl.tsx"
+        }
+      ]
+    },
+    {
+      "name": "shortcut-list",
+      "type": "registry:item",
+      "title": "Shortcut list",
+      "description": "Shortcut list. Best for: Listing an app’s shortcuts, in a help overlay or on a settings page.",
+      "dependencies": [
+        "react@^19.2.8"
+      ],
+      "devDependencies": [
+        "@types/react@^19.2.18"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/division-ds-base.json",
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/button.json",
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/kbd.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/molecules/shortcut-list/ShortcutList.tsx",
+          "type": "registry:file",
+          "target": "src/division-ds/components/molecules/shortcut-list/ShortcutList.tsx"
         }
       ]
     },
@@ -1814,6 +1864,32 @@
       ]
     },
     {
+      "name": "chat-dock",
+      "type": "registry:item",
+      "title": "Chat dock",
+      "description": "Chat dock. Best for: A chat with the assistant, one keystroke away on every page of an app.",
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "react@^19.2.8",
+        "react-dom@^19.2.8"
+      ],
+      "devDependencies": [
+        "@types/react@^19.2.18",
+        "@types/react-dom@^19.2.7"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/division-ds-base.json",
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/icon-button.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/organisms/chat-dock/ChatDock.tsx",
+          "type": "registry:file",
+          "target": "src/division-ds/components/organisms/chat-dock/ChatDock.tsx"
+        }
+      ]
+    },
+    {
       "name": "chat-thread",
       "type": "registry:item",
       "title": "Chat thread",
@@ -2087,6 +2163,29 @@
       ]
     },
     {
+      "name": "nav-rail",
+      "type": "registry:item",
+      "title": "Nav rail",
+      "description": "Nav rail. Best for: A narrow app-wide bar of 4–8 sections that each swap a sidebar.",
+      "dependencies": [
+        "react@^19.2.8"
+      ],
+      "devDependencies": [
+        "@types/react@^19.2.18"
+      ],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/division-ds-base.json",
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/organisms/nav-rail/NavRail.tsx",
+          "type": "registry:file",
+          "target": "src/division-ds/components/organisms/nav-rail/NavRail.tsx"
+        }
+      ]
+    },
+    {
       "name": "navbar",
       "type": "registry:item",
       "title": "Navbar",
@@ -2227,6 +2326,7 @@
       ],
       "registryDependencies": [
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/division-ds-base.json",
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/icon-button.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/meter-row.json"
       ],
       "files": [
@@ -2317,6 +2417,7 @@
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/form-field.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/list-item.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/log-feed.json",
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/markdown.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/meter-row.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/multi-select.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/page-header.json",
@@ -2328,6 +2429,7 @@
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/search.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/section-heading.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/segmented-control.json",
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/shortcut-list.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/stat.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/status-tracker.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/stepper.json",
@@ -2341,6 +2443,7 @@
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/carousel.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/cart.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/chart-panel.json",
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/chat-dock.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/chat-thread.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/checkout-form.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/command-palette.json",
@@ -2350,6 +2453,7 @@
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/footer.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/kanban-board.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/knowledge-graph.json",
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/nav-rail.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/navbar.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/newsletter-form.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/product-card.json",

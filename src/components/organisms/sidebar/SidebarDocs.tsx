@@ -1,4 +1,4 @@
-import { Boxes, Folder, FolderKanban, Inbox, Plus, LayoutDashboard, Map, Package, Settings, Box, Truck, UserCog, Users, Warehouse } from 'lucide-react'
+import { Boxes, Circle, CircleCheck, Folder, FolderKanban, Inbox, Plus, LayoutDashboard, Map, Package, Settings, Box, Truck, UserCog, Users, Warehouse } from 'lucide-react'
 import { ComponentDocs } from '../../docs/ComponentDocs'
 import { meta } from './Sidebar.meta'
 import { Example } from '../../docs/Example'
@@ -76,6 +76,46 @@ const PROJECT_GROUPS: SidebarGroup[] = [
   },
 ]
 
+// Each project folds open to show its tasks; the task in progress is the current page, so its
+// project starts open. A row action (New task) shows on hover and on focus, beside the fold toggle.
+// Returns audit has no tasks and no action, so its row keeps both widths free and its count lines
+// up with Spring restock's.
+const newTask = (project: string) => (
+  <IconButton label={`New task in ${project}`} variant="ghost" size="sm">
+    <Plus aria-hidden="true" />
+  </IconButton>
+)
+const NESTED_GROUPS: SidebarGroup[] = [
+  {
+    title: 'Projects',
+    icon: <FolderKanban />,
+    items: [
+      {
+        label: 'Spring restock',
+        href: '#spring-restock',
+        icon: <Folder />,
+        count: 2,
+        action: newTask('Spring restock'),
+        children: [
+          { label: 'Count bay 4', href: '#count-bay-4', icon: <Circle />, current: true },
+          { label: 'Order shelf labels', href: '#order-labels', icon: <CircleCheck /> },
+        ],
+      },
+      {
+        label: 'Warehouse move',
+        href: '#warehouse-move',
+        icon: <Folder />,
+        action: newTask('Warehouse move'),
+        children: [
+          { label: 'Book the trucks', href: '#book-trucks', icon: <Circle /> },
+          { label: 'Label the racks', href: '#label-racks', icon: <Circle /> },
+        ],
+      },
+      { label: 'Returns audit', href: '#returns-audit', icon: <Folder />, count: 14 },
+    ],
+  },
+]
+
 // Contrast: "text.primary on surface.raised (over surface.base)" in the Example wrapper, which is
 // surface.raised, and "text.primary on surface.base" inside the Sheet example, which is base.
 const HEADER = <p className="font-display font-semibold">Hexline ops</p>
@@ -107,6 +147,12 @@ export function SidebarDocs() {
       <Example caption="A Projects group with an action in its title row and a footer under its items" className="block">
         <div className="max-w-64">
           <Sidebar label="Projects navigation" groups={PROJECT_GROUPS} />
+        </div>
+      </Example>
+
+      <Example caption="Projects that fold open to their tasks, with a New task action on hover and focus, and counts in one column" className="block">
+        <div className="max-w-64">
+          <Sidebar label="Project tasks" groups={NESTED_GROUPS} />
         </div>
       </Example>
 

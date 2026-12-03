@@ -3,7 +3,7 @@ import { ComponentDocs } from '../../docs/ComponentDocs'
 import { meta } from './KanbanBoard.meta'
 import { Example } from '../../docs/Example'
 import { docsProse } from '../../docs/PageChrome'
-import { ArrowRightLeft, Eye, Pencil, Tag, Trash2 } from 'lucide-react'
+import { ArrowRightLeft, Circle, CircleCheck, CircleDashed, CircleDot, Eye, Pencil, Tag, Trash2 } from 'lucide-react'
 import { Avatar, Badge } from '../../atoms'
 import {
   DropdownMenuCheckboxItem,
@@ -126,6 +126,48 @@ function WorkOrders() {
         )}
         onMove={(id, status, index) => setOrders(current => applyKanbanMove(current, id, status, index, orderAccessors))}
         emptyColumnMessage="No orders waiting"
+        columnHeadingLevel={4}
+      />
+    </div>
+  )
+}
+
+// A status shape before each column title, the way an issue tracker marks its stages.
+const ISSUE_COLUMNS: KanbanColumn[] = [
+  { id: 'backlog', title: 'Backlog', icon: <CircleDashed /> },
+  { id: 'todo', title: 'To do', icon: <Circle /> },
+  { id: 'doing', title: 'In progress', icon: <CircleDot />, color: 'blue' },
+  { id: 'done', title: 'Done', icon: <CircleCheck />, color: 'green' },
+]
+
+type Issue = { id: string; title: string; status: string }
+
+const ISSUES: Issue[] = [
+  { id: 'i-12', title: 'Reprint pallet labels', status: 'backlog' },
+  { id: 'i-14', title: 'Move spare parts to bay 3', status: 'todo' },
+  { id: 'i-15', title: 'Check the dock door sensor', status: 'doing' },
+  { id: 'i-11', title: 'Count returns crate', status: 'done' },
+]
+
+const issueAccessors = {
+  getItemId: (issue: Issue) => issue.id,
+  getColumnId: (issue: Issue) => issue.status,
+  setColumnId: (issue: Issue, status: string) => ({ ...issue, status }),
+}
+
+function IssueBoard() {
+  const [issues, setIssues] = useState(ISSUES)
+  return (
+    <div className="w-full min-w-0">
+      <KanbanBoard
+        label="Depot issues"
+        columns={ISSUE_COLUMNS}
+        items={issues}
+        getItemId={issueAccessors.getItemId}
+        getColumnId={issueAccessors.getColumnId}
+        getItemLabel={issue => issue.title}
+        renderCard={issue => <p className="font-semibold">{issue.title}</p>}
+        onMove={(id, status, index) => setIssues(current => applyKanbanMove(current, id, status, index, issueAccessors))}
         columnHeadingLevel={4}
       />
     </div>
@@ -311,6 +353,10 @@ export function KanbanBoardDocs() {
 
       <Example caption="Your own card menu, with renderCardMenu">
         <WorkOrdersWithMenu />
+      </Example>
+
+      <Example caption="Column icons: a status shape before each title">
+        <IssueBoard />
       </Example>
     </ComponentDocs>
   )
