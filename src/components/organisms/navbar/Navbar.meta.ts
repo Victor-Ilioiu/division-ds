@@ -16,7 +16,7 @@ export const meta: ComponentMeta = {
     {
       part: 'Links',
       description:
-        'A named navigation region. The current page gets the signal fill, plus aria-current, an ARIA attribute (Accessible Rich Internet Applications, the labels screen readers rely on) that tells screen readers this is the page you are on.',
+        'A named navigation region. The current page sits on the neutral selected surface with a 2px signal underline, plus aria-current, an ARIA attribute (Accessible Rich Internet Applications, the labels screen readers rely on) that tells screen readers this is the page you are on.',
     },
     { part: 'Actions', description: 'They stay visible at every width.' },
     {
@@ -91,6 +91,6 @@ export const meta: ComponentMeta = {
   donts: [
     "Don't put more than about six links in the bar. Group the rest under a page.",
     "Don't hide an action inside the menu that the bar shows at wide widths only.",
-    "Don't mark a link as current with colour alone. The fill and aria-current both move with it.",
+    "Don't mark a link as current with colour alone. The selected surface, the underline and aria-current all move with it.",
   ],
 }

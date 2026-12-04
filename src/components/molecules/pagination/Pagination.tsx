@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode, type Ref } from 'react'
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
 import { cn } from '../../../lib/cn'
-import { Button, IconButton, Input, Select } from '../../atoms'
+import { Button, IconButton, Input, Select, pressedButtonClasses } from '../../atoms'
 
 /** Pure. 1-based. Always includes page 1, the last page, the current page and `siblings` pages
  *  either side of it. A gap stands for two or more hidden pages; a single hidden page is shown
@@ -102,8 +102,9 @@ function JumpToPage({ pageCount, onGo }: { pageCount: number; onGo: (page: numbe
  * Moves through a long list a page at a time. Buttons, not links: the molecule reports a page
  * number, and the organism decides whether that is a route change or a fetch.
  *
- * The current page is a primary Button (signal fill with ink, this system's selection grammar)
- * with aria-current="page", not `disabled` — a disabled button is skipped by screen readers' tab
+ * The current page is a ghost Button in the neutral selected look (`surface.selected`, primary text
+ * in semibold, a 2px signal underline), never a primary one: a page holds one primary button, and
+ * "you are here" is not the action. It carries aria-current="page", not `disabled` — a disabled button is skipped by screen readers' tab
  * navigation, and the current page would vanish from the sequence it is meant to mark.
  *
  * Page buttons are named "Page 3", not "3", so the element list is not a column of bare numbers.
@@ -242,11 +243,11 @@ export function Pagination({
           ) : (
             <li key={item}>
               <Button
-                variant={item === current ? 'primary' : 'ghost'}
+                variant="ghost"
                 size="sm"
                 aria-label={`Page ${item}`}
                 aria-current={item === current ? 'page' : undefined}
-                className="min-w-8 px-2 font-mono tabular-nums"
+                className={cn('min-w-8 px-2 font-mono tabular-nums', item === current && pressedButtonClasses)}
                 onClick={() => go(item)}
               >
                 {item}

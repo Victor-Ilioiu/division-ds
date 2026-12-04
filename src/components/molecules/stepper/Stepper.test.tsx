@@ -22,6 +22,21 @@ describe('Stepper', () => {
     expect(items[2]).not.toHaveAttribute('aria-current')
   })
 
+  it('draws the current marker with the neutral selected surface and a 2px signal underline, and keeps done as the signal fill', () => {
+    const { container } = render(<Stepper steps={STEPS} current={1} />)
+    const [done, now, next] = [...container.querySelectorAll('li')].map(li => li.querySelector('span.w-7')!)
+    expect(now).toHaveClass(
+      'bg-[var(--color-surface-selected)]',
+      'text-[var(--color-text-primary)]',
+      'shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]'
+    )
+    expect(now.className.split(/\s+/).filter(c => /^bg-.*accent-signal/.test(c))).toEqual([])
+    expect(now.className).not.toContain('indicator-ink')
+    // A completed step is progress, like a Progress fill, not a place: it keeps the signal fill.
+    expect(done).toHaveClass('bg-[var(--color-accent-signal-indicator)]', 'text-[var(--color-accent-signal-indicator-ink)]')
+    expect(next.className).not.toMatch(/(^|\s)bg-/)
+  })
+
   it('says each step status in words', () => {
     render(<Stepper steps={STEPS} current={1} />)
     const [done, now, next] = screen.getAllByRole('listitem')

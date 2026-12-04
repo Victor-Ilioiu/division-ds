@@ -38,6 +38,14 @@ describe('ApprovalRequest', () => {
     expect(region).toHaveAttribute('data-chat-block')
   })
 
+  it('draws Approve and Reject as secondary buttons, so a thread of requests holds no primary button', () => {
+    const { container } = render(<ApprovalRequest title="Send it?" state="pending" onApprove={() => {}} onReject={() => {}}>x</ApprovalRequest>)
+    for (const name of ['Approve', 'Reject']) {
+      expect(screen.getByRole('button', { name }).className).toContain('--component-button-secondary-border')
+    }
+    expect(container.querySelector('[class*="--component-button-primary-fill"]')).toBeNull()
+  })
+
   it('calls onApprove from Approve and onReject from Reject', async () => {
     const onApprove = vi.fn()
     const onReject = vi.fn()

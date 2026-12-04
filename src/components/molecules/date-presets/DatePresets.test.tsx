@@ -22,6 +22,21 @@ describe('DatePresets', () => {
     expect(onSelect).toHaveBeenCalledWith({ start: '2026-03-09', end: '2026-03-09' })
   })
 
+  it('shows the pressed preset with the neutral selected surface, primary text and a 2px signal bar, never an orange fill', () => {
+    const presets = defaultPresets('2026-03-10')
+    render(<DatePresets presets={presets} value={presets[2].range} />)
+    const pressed = screen.getByRole('button', { name: 'Last 7 days' })
+    expect(pressed).toHaveClass('bg-[var(--color-surface-selected)]', 'text-[var(--color-text-primary)]', 'font-semibold')
+    expect(pressed.className.split(/\s+/).filter(c => /(^|:)bg-.*accent-signal-(fill|indicator)/.test(c))).toEqual([])
+    expect(pressed.className).not.toContain('indicator-ink')
+    const bar = pressed.querySelector('[data-selected-indicator]')
+    expect(bar).toHaveAttribute('aria-hidden', 'true')
+    expect(bar).toHaveClass('absolute', 'inset-y-0', 'start-0', 'w-0.5', 'bg-[var(--color-accent-signal-indicator)]')
+    const other = screen.getByRole('button', { name: 'Today' })
+    expect(other.querySelector('[data-selected-indicator]')).toBeNull()
+    expect(other).toHaveClass('hover:bg-[var(--color-accent-signal-wash)]')
+  })
+
   it('is axe clean', async () => {
     render(<DatePresets />)
     expect(await axeClean(document.body)).toHaveNoViolations()

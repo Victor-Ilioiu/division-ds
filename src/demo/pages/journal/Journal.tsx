@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link as RouterLink, useSearchParams } from 'react-router-dom'
-import { Button, linkVariants } from '../../../components/atoms'
+import { Button, linkVariants, pressedButtonClasses } from '../../../components/atoms'
 import { Search } from '../../../components/molecules'
 import { DEFAULT_PAGE } from '../../DefaultPage'
 import { JournalCard } from './JournalCard'
@@ -83,7 +83,8 @@ export function Journal() {
             <Button
               key={tag}
               type="button"
-              variant={activeTag === tag ? 'primary' : 'secondary'}
+              variant="secondary"
+              className={activeTag === tag ? pressedButtonClasses : undefined}
               size="sm"
               aria-pressed={activeTag === tag}
               onClick={() => toggleTag(tag)}

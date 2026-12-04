@@ -5,7 +5,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { VariantProps } from 'class-variance-authority'
 import { axeClean } from '../../../test/axe'
-import { Button, buttonVariants } from './Button'
+import { Button, buttonVariants, pressedButtonClasses } from './Button'
 
 describe('Button', () => {
   it('renders a button with its label as the accessible name', () => {
@@ -185,8 +185,31 @@ describe('Button', () => {
       expect(button).not.toHaveClass('whitespace-nowrap')
       const wrap = button.parentElement!
       expect(wrap).toHaveClass('max-w-full', 'min-w-0')
+      // h-fit: a row that stretches its items must not stretch the link to a taller sibling.
+      expect(wrap).toHaveClass('h-fit')
       // Not block: a link inside a sentence stays in the sentence.
       expect(wrap).not.toHaveClass('block')
+    })
+
+    it('leaves the other variants without h-fit, so a sized button row still lines up', () => {
+      render(<Button variant="secondary">Cancel</Button>)
+      expect(screen.getByRole('button').parentElement).not.toHaveClass('h-fit')
+    })
+
+    it('has a pressed look on the neutral selected surface with a 2px signal underline, never an orange fill', () => {
+      render(
+        <Button variant="secondary" aria-pressed className={pressedButtonClasses}>
+          Cables
+        </Button>
+      )
+      const button = screen.getByRole('button', { name: 'Cables' })
+      expect(button).toHaveClass(
+        'bg-[var(--color-surface-selected)]',
+        'hover:bg-[var(--color-surface-selected)]',
+        'font-semibold',
+        'shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]'
+      )
+      expect(pressedButtonClasses).not.toContain('signal-fill')
     })
 
     it('ignores tone on the other variants', () => {

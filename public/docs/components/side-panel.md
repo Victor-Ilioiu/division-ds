@@ -62,7 +62,8 @@ Exported beside the component, from the same file. Import a type with `import ty
  * focus was still in the panel.
  *
  * The leading edge is a resize handle: a vertical `separator` with a value, dragged with a pointer
- * or moved with the arrow keys, so the width is never pointer-only.
+ * or moved with the arrow keys, so the width is never pointer-only (`useEdgeResize`, shared with
+ * Sidebar).
  *
  * Below the md breakpoint (768px) there is no room to dock, so it covers the screen instead,
  * edge to edge, like a full-screen Dialog.

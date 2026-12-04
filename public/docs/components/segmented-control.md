@@ -1,6 +1,6 @@
 # SegmentedControl
 
-> Two to five options in one framed row, with one selected. It changes what's on screen in place. Under the hood it's a radio group: Tab stops on it once, the arrow keys move and select, and the selected option has a signal fill with ink text.
+> Two to five options in one framed row, with one selected. It changes what's on screen in place. Under the hood it's a radio group: Tab stops on it once, the arrow keys move and select, and the selected option takes the neutral selected look: a selected surface, primary text and a 2px signal underline.
 
 - **Best for:** Switching the view of the same content in place: Board or Table, 24 h or 7 d.
 - **Not for:** Panels of different content: use Tabs. A choice in a form: use Radio.
@@ -123,4 +123,4 @@ function ToolbarExample() {
 
 - **Group**: A radiogroup named by label, framed with the control hairline. It scrolls sideways if it's too wide.
 - **Option**: A radio with a monospace label and an optional icon, the same height as a Button at sm or md.
-- **Selected option**: Signal fill, ink text, semibold. Its focus ring is drawn in ink.
+- **Selected option**: The neutral selected surface with primary text in semibold, and a 2px signal underline. Its focus ring is the default one.

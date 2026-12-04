@@ -6,13 +6,13 @@ export const meta: ComponentMeta = {
   tier: 'molecules',
   slug: 'stepper',
   summary:
-    'Shows where someone is in a flow of several steps. Finished steps get a check mark, the current one is filled with the signal colour, and the rest wait as outlines.',
+    'Shows where someone is in a flow of several steps. Finished steps get a check mark on the signal colour, the current one takes the neutral selected look (a selected surface with a 2px signal underline), and the rest wait as outlines.',
   anatomy: [
     { part: 'List', description: 'An ol (numbered list element) named by label.' },
     {
       part: 'Marker',
       description:
-        'A 28px (pixel) square. Done: signal fill with a check. Current: signal fill with its number, without leading zeros, because dimmed zeros can\'t keep enough contrast against the fill. Upcoming: an outline with the two-digit number, leading zero included.',
+        'A 28px (pixel) square. Done: signal fill with a check. Current: the neutral selected surface and a 2px signal underline, with its number, without leading zeros, because dimmed zeros can\'t keep enough contrast against the surface. Upcoming: an outline with the two-digit number, leading zero included.',
     },
     {
       part: 'Connector',

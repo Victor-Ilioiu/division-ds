@@ -106,5 +106,5 @@ export {
 } from './product-card/ProductCard'
 export { Sheet, SheetClose, SheetContent, SheetTrigger, type SheetContentProps } from './sheet/Sheet'
 export { SIDE_PANEL_WIDTH, SidePanel, type SidePanelProps } from './side-panel/SidePanel'
-export { Sidebar, type SidebarGroup, type SidebarItem, type SidebarProps } from './sidebar/Sidebar'
+export { SIDEBAR_WIDTH, Sidebar, type SidebarGroup, type SidebarItem, type SidebarItemBadge, type SidebarProps } from './sidebar/Sidebar'
 export type { LinkRenderProps } from '../../lib/render-link'

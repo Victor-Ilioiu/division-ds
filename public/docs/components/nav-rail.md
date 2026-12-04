@@ -139,7 +139,7 @@ function ShellExample() {
     <div className="flex h-96 w-full">
       <NavRail label="App sections" items={items} footerItems={FOOTER} className="h-full border-r border-[var(--color-border-hairline)]" />
       <div className="min-w-0 flex-1 max-w-64 pl-4 pt-2">
-        <Sidebar label={`${title} pages`} groups={PAGES[open]} />
+        <Sidebar label={`${title} pages`} groups={PAGES[open]} className="border-e-0" />
       </div>
     </div>
   )
@@ -185,7 +185,7 @@ const BADGES: NavRailItem[] = [
 
 - **nav**: The navigation region, 64px wide. Screen readers call it by the label prop.
 - **Header**: Optional. Sits above the items: a product mark, a workspace avatar.
-- **Item**: A link when it has href, a button when it has onSelect. An icon over a label in 11px uppercase mono; a label of up to eight letters (Settings) fits whole; a longer one ends in an ellipsis, and a tooltip on hover and on focus shows it whole. The current section gets the signal fill and aria-current="page", which tells a screen reader this is where you are.
+- **Item**: A link when it has href, a button when it has onSelect. An icon over a label in sentence case, 12px in the body font, the same size on every item; a label of up to eight letters (Settings) fits whole; a longer one ends in an ellipsis, and a tooltip on hover and on focus shows it whole. The current section gets the neutral selected surface, semibold text and a 2px signal-coloured bar on its inline-start edge, plus aria-current="page", which tells a screen reader this is where you are. Hover keeps the faint signal wash, so a hovered item and the current one never look alike.
 - **Badge**: Optional. A count on the corner of the icon, capped at 99+. A screen reader hears the item as "Work, 3", with the real number even past 99. A count of 0 shows nothing.
 - **Dot**: Optional. A small square in the signal colour when something is new but there is no number. Read as "Inbox, new".
 - **Footer items**: Optional. A second list pinned to the bottom of the rail when the rail has a height: settings, help.

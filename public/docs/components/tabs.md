@@ -1,6 +1,6 @@
 # Tabs
 
-> Sections of one view, with only one visible at a time. The active tab is filled with the signal colour, the same way every other selection in the system is.
+> Sections of one view, with only one visible at a time. The active tab has the selected look the NavRail and the Sidebar share: a neutral surface with a 2px signal underline.
 
 - **Best for:** Switching between equally important sections of one view.
 - **Not for:** Steps in a sequence: use Stepper. Moving between pages: use links (Navbar, Sidebar).
@@ -20,7 +20,7 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `value (Root)` | `string` |  | The active tab, when the page controls it. |
-| `variant` | `'fill' \| 'line'` | `'fill'` | How the active tab is shown (Root). 'line' underlines it, for a row inside a panel that already has lots of fills. |
+| `variant` | `'fill' \| 'line'` | `'fill'` | How the active tab is shown (Root). 'fill' puts it on the neutral selected surface with a signal underline; 'line' keeps only the underline, for a row inside a panel that already has lots of fills. |
 | `defaultValue` | `string` |  | The tab that starts active, when the component manages it (Root). |
 | `onValueChange` | `(value: string) => void` |  | Called when the active tab changes (Root). |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Which arrow keys move between tabs (Root). Vertical also puts the list beside the panels. |
@@ -116,6 +116,25 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 </div>
 ```
 
+### Vertical, fill: the underline moves to the inline-end edge
+
+```tsx
+<div className="max-w-md w-full">
+  <Tabs defaultValue="profile" orientation="vertical">
+    <TabsList aria-label="Account settings">
+      <TabsTrigger value="profile" icon={<User />}>
+        Profile
+      </TabsTrigger>
+      <TabsTrigger value="security" icon={<Shield />}>
+        Security
+      </TabsTrigger>
+    </TabsList>
+    <TabsContent value="profile">Callsign, squad and home field.</TabsContent>
+    <TabsContent value="security">Password and signed-in devices.</TabsContent>
+  </Tabs>
+</div>
+```
+
 ### Vertical, line
 
 ```tsx
@@ -195,7 +214,7 @@ function ControlledExample() {
 
 - **Tabs**: The root. Holds which tab is active, whether the page controls that or the component does.
 - **TabsList**: The tablist, the row of tabs. It needs an aria-label (a name read out by screen readers). When the tabs don't fit, it scrolls sideways inside itself with no scrollbar: the edge that still hides tabs fades out, a swipe snaps the leftmost tab into place on touch, and with a mouse a chevron button sits over each fade.
-- **TabsTrigger**: A single tab. Fill variant: the active tab is the signal fill with ink-coloured text, and hovering adds a 12% signal tint. Line variant: the active tab is primary text over a 2px (pixel) signal bar, which moves to the inline end (the side text runs towards) when the tabs are vertical.
+- **TabsTrigger**: A single tab. Fill variant: the active tab sits on the neutral surface.selected, with primary text in semibold and a 2px (pixel) signal underline; orange is only that line, never a fill. Hovering an inactive tab adds a 12% signal tint. Line variant: the active tab is primary text over the 2px signal bar alone. In both, the line moves to the inline end (the side text runs towards) when the tabs are vertical, and slides to the new tab when the active one changes.
 - **Icon**: Optional, before the label. aria-hidden, so screen readers skip it.
 - **Count**: Optional, after the label. You see it as a number, and screen readers read it as part of the name: Open (12).
 - **TabsContent**: A tabpanel, the area a tab shows. It's labelled by its tab and can take focus, so a keyboard user can reach panels that hold only text.

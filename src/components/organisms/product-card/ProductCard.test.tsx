@@ -55,6 +55,14 @@ describe('ProductCard', () => {
     expect(onAddToCart).toHaveBeenCalledWith(KESTREL_K)
   })
 
+  it('draws Add to cart as a secondary button, so a grid of cards holds no primary button', () => {
+    const { container } = render(<ProductCard product={KESTREL_K} onAddToCart={() => {}} />)
+    const button = screen.getByRole('button', { name: 'Add to cart: Kestrel K compact replica' })
+    expect(button.className).toContain('--component-button-secondary-border')
+    expect(button.className).not.toContain('--component-button-primary-fill')
+    expect(container.querySelector('[class*="--component-button-primary-fill"]')).toBeNull()
+  })
+
   it('shows sold out as a disabled button and never adds', async () => {
     const onAddToCart = vi.fn()
     render(<ProductCard product={KESTREL_L} onAddToCart={onAddToCart} />)

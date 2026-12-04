@@ -88,8 +88,8 @@ export type CommandPaletteProps = {
 
 /**
  * Contrast rows, by exact name. Field text and option labels: "text.primary on surface.base". The active
- * option: "accent.signal.indicator-ink on accent.signal.indicator", its fill "sidebar active item fill on
- * surface.base". Group headings: "text.label on surface.base" (the palette is always surface.base,
+ * option: "highlighted option ink on accent.signal.indicator", its fill "state boundary (accent.signal.indicator)
+ * on surface.base". Group headings: "text.label on surface.base" (the palette is always surface.base,
  * the one surface text.label holds on). The search glyph: "text.muted on surface.base". The empty
  * message: "text.secondary on surface.base". Shortcut hints: "dropdown menu label (text.secondary) on
  * surface.sunken". The field's ring: "focus.ring on surface.base". The placeholder: "command palette

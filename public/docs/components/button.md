@@ -10,7 +10,7 @@
 ## Import
 
 ```tsx
-import { Button, buttonVariants } from 'src/components/atoms/button/Button'
+import { Button, buttonVariants, pressedButtonClasses } from 'src/components/atoms/button/Button'
 ```
 
 Paths are from the Division DS repository root. Installed with shadcn they start `src/division-ds/` instead of `src/` (`src/division-ds/components/...`); import them relative to your file. An install has no index barrels: import each component from its own file, never from `components/molecules`.
@@ -40,6 +40,15 @@ Exported beside the component, from the same file. Import a type with `import ty
 
 ```ts
 export const buttonVariants = cva( …
+```
+
+```ts
+/** The pressed, current or open look of a Button that toggles (a filter tag, a page number, a panel
+ *  toggle): pass it as `className` while the state is on, with `aria-pressed` or `aria-current`.
+ *  Primary text on the neutral `surface.selected` (held on hover, which would otherwise turn it to
+ *  the raised surface) and a 2px signal underline as an inset shadow, so it stays one element.
+ *  A state is not the page's one primary action, so it is never the orange fill. */
+export const pressedButtonClasses = cn( …
 ```
 
 ## Examples
@@ -116,6 +125,23 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 </div>
 ```
 
+### Beside a field
+
+```tsx
+<div data-testid="field-row" className="flex flex-wrap items-center gap-2">
+  <Input inputSize="sm" aria-label="Call sign" placeholder="Call sign" className="w-48" />
+  <Button size="sm" variant="secondary">
+    Save draft
+  </Button>
+  <Button size="sm" variant="ghost">
+    Cancel
+  </Button>
+  <IconButton label="Search" size="sm" variant="ghost">
+    <Search aria-hidden="true" />
+  </IconButton>
+</div>
+```
+
 ### Full width
 
 ```tsx
@@ -156,7 +182,8 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 
 ## Do
 
-- One primary button per view. The signal colour only means something if it's rare.
+- At most one primary (filled orange) button per page; selected and current items use the neutral selected surface, never orange. The signal colour only means something if it's rare.
+- Show a toggle button as pressed (a filter tag, a page number, an open panel) by passing `pressedButtonClasses` as its className, together with aria-pressed or aria-current. It is the neutral selected surface and a 2px signal underline, never the orange fill.
 - Use asChild for a link that should look like a button, so it stays a real link.
 - Say what the button does: ‘Dispatch team’, not ‘Submit’.
 - Use loading instead of disabling the button and swapping the label yourself.
@@ -214,7 +241,7 @@ A busy button stays focusable and tells people it's busy through loading. Native
 
 ## Anatomy
 
-- **Focus wrapper**: A span that isn't clipped, carrying .bevel-focus-wrap. It draws the ring on :has(:focus-visible), so a mouse click doesn't show it, plus the reticle brackets (corner marks like a targeting sight) that close in on hover. It's always there and never optional.
+- **Focus wrapper**: A span that isn't clipped, carrying .bevel-focus-wrap. It is inline-flex, so it is exactly the button's height and the button lines up with an Input beside it without an align-top. It draws the ring on :has(:focus-visible), so a mouse click doesn't show it, plus the reticle brackets (corner marks like a targeting sight) that close in on hover. It's always there and never optional.
 - **Button**: The clipped, bevelled control. It never carries its own outline.
 - **Spinner**: Decoration only, shown while loading. The hidden label is what screen readers announce.
 - **Label**: Oxanium semibold, uppercase: the display type role. The link variant switches to the body role, in the signal text colour, underlined (or primary text, underlined on hover and focus, with tone="neutral"), and wraps instead of staying on one line.

@@ -108,4 +108,4 @@ function OnItsOwn() {
 
 ## Anatomy
 
-- **List**: A group named "Presets". Each period is a button; the one matching the current range is pressed (aria-pressed) and filled.
+- **List**: A group named "Presets". Each period is a button; the one matching the current range is pressed (aria-pressed) and takes the neutral selected look: a selected surface and a 2px signal bar at its start.

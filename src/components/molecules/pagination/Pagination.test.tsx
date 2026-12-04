@@ -55,6 +55,21 @@ describe('Pagination', () => {
     expect(screen.getByRole('button', { name: 'Page 2' })).not.toHaveAttribute('aria-current')
   })
 
+  it('shows the current page with the neutral selected surface and a 2px signal underline, never an orange fill', () => {
+    render(<Pagination page={3} pageCount={8} onPageChange={() => {}} />)
+    const current = screen.getByRole('button', { name: 'Page 3' })
+    expect(current).toHaveClass(
+      'bg-[var(--color-surface-selected)]',
+      'text-[var(--color-text-primary)]',
+      'font-semibold',
+      'hover:bg-[var(--color-surface-selected)]',
+      'shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]'
+    )
+    expect(current.className.split(/\s+/).filter(c => /(^|:)bg-.*(accent-signal|button-primary)/.test(c))).toEqual([])
+    expect(current.className).not.toMatch(/button-primary|signal-ink/)
+    expect(screen.getByRole('button', { name: 'Page 2' }).className).not.toContain('surface-selected')
+  })
+
   it('reports the page clicked, and nothing for the current one', async () => {
     const onPageChange = vi.fn()
     render(<Pagination page={3} pageCount={5} onPageChange={onPageChange} />)

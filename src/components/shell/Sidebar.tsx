@@ -185,8 +185,10 @@ export function DocsNav() {
       current: path === item.to,
     })),
   }))
-  // The organism renders its own <nav>, named here: the one "Documentation" landmark.
-  return <SidebarOrganism label="Documentation" groups={groups} renderLink={shellRouterLink} />
+  // The organism renders its own <nav>, named here: the one "Documentation" landmark. Its own
+  // border is off: the desktop column below draws the line against the page, and the menu sheet
+  // has nothing beside it.
+  return <SidebarOrganism label="Documentation" groups={groups} renderLink={shellRouterLink} className="border-e-0" />
 }
 
 /**

@@ -26,6 +26,11 @@
           "target": "src/division-ds/lib/disabled.ts"
         },
         {
+          "path": "src/lib/edge-resize.ts",
+          "type": "registry:file",
+          "target": "src/division-ds/lib/edge-resize.ts"
+        },
+        {
           "path": "src/lib/exit.ts",
           "type": "registry:file",
           "target": "src/division-ds/lib/exit.ts"
@@ -2326,6 +2331,7 @@
       ],
       "registryDependencies": [
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/division-ds-base.json",
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/badge.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/icon-button.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/meter-row.json"
       ],

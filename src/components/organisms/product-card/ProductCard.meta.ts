@@ -26,7 +26,7 @@ export const meta: ComponentMeta = {
       part: 'Price',
       description: 'In text.primary, with tabular (equal-width) figures. A sale adds the old price struck through, which screen readers hear as "was".',
     },
-    { part: 'Add to cart', description: "Sits above the link as its own target, and it's named after the product." },
+    { part: 'Add to cart', description: "A secondary button (a grid repeats it on every card, and a page has at most one primary). Sits above the link as its own target, and it's named after the product." },
   ],
   props: [
     {

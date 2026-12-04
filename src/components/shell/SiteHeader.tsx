@@ -50,8 +50,8 @@ function Brand() {
 
 /**
  * The one header of the docs and the homepage: the wordmark home, Docs, Components, Theme Builder, the
- * Demos menu (a Navbar menu item, so it sits with the links), search and the theme toggle. Built on the Navbar organism, so the links, the current
- * fill and the narrow-screen sheet are the organism's own. `sheetExtra` goes into that sheet under
+ * Demos menu (a Navbar menu item, so it sits with the links), search and the theme toggle. Built on the Navbar organism, so the links, the selected look
+ * and the narrow-screen sheet are the organism's own. `sheetExtra` goes into that sheet under
  * the links: the docs pass their sidebar nav, which has no column of its own on a phone.
  * The demos (store, CRM, console) keep their own headers.
  */

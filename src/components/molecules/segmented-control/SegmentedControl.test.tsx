@@ -27,13 +27,20 @@ describe('SegmentedControl', () => {
     expect(screen.getAllByRole('radio').map(radio => radio.textContent)).toEqual(['1 h', '24 h', '7 d'])
   })
 
-  it('checks the value, with fill, ink and weight', () => {
+  it('checks the value with the neutral selected surface, primary text, semibold and a 2px signal underline, never an orange fill', () => {
     render(<Controlled />)
     const selected = screen.getByRole('radio', { name: '24 h' })
     expect(selected).toBeChecked()
-    expect(selected.className).toContain('data-[state=checked]:bg-[var(--color-accent-signal-indicator)]')
-    expect(selected.className).toContain('data-[state=checked]:font-semibold')
     expect(selected).toHaveAttribute('data-state', 'checked')
+    expect(selected).toHaveClass(
+      'data-[state=checked]:bg-[var(--color-surface-selected)]',
+      'data-[state=checked]:text-[var(--color-text-primary)]',
+      'data-[state=checked]:font-semibold',
+      'data-[state=checked]:shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]'
+    )
+    // The signal colour is the underline only: no background, and no ink-on-signal text or ring.
+    expect(selected.className.split(/\s+/).filter(c => /(^|:)bg-.*accent-signal/.test(c))).toEqual([])
+    expect(selected.className).not.toContain('indicator-ink')
   })
 
   it('is one tab stop, on the selected option', async () => {

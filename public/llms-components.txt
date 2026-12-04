@@ -66,7 +66,7 @@ Page: /docs/components/badge.md
 The main control for taking an action. It comes in five variants (one of them a button that looks like a text link) and four sizes, with optional icons on either side of the label. It also draws its own focus ring, the outline that shows which control the keyboard is on. The component places that ring for you, because the bevel (the cut corners) would clip one placed anywhere else.
 
 ```tsx
-import { Button, buttonVariants } from 'src/components/atoms/button/Button'
+import { Button, buttonVariants, pressedButtonClasses } from 'src/components/atoms/button/Button'
 ```
 
 - `variant: 'primary' \| 'secondary' \| 'danger' \| 'ghost' \| 'link' = 'primary'` Which fill/border treatment to use. link looks like a Link (signal text, underline, no fill, no bevel, no fixed height) but it's still a button. Use it for an action inside a sentence, not for going to another page.
@@ -1064,7 +1064,7 @@ Page: /docs/components/page-header.md
 
 ### Pagination
 
-Moves through a long list one page at a time. The current page gets the signal fill. Where there are too many pages to fit, a gap stands in for the run that's hidden.
+Moves through a long list one page at a time. The current page takes the neutral selected look, a selected surface with a 2px signal underline. Where there are too many pages to fit, a gap stands in for the run that's hidden.
 
 ```tsx
 import { Pagination, paginationRange } from 'src/components/molecules/pagination/Pagination'
@@ -1225,7 +1225,7 @@ Page: /docs/components/section-heading.md
 
 ### SegmentedControl
 
-Two to five options in one framed row, with one selected. It changes what's on screen in place. Under the hood it's a radio group: Tab stops on it once, the arrow keys move and select, and the selected option has a signal fill with ink text.
+Two to five options in one framed row, with one selected. It changes what's on screen in place. Under the hood it's a radio group: Tab stops on it once, the arrow keys move and select, and the selected option takes the neutral selected look: a selected surface, primary text and a 2px signal underline.
 
 ```tsx
 import { SegmentedControl } from 'src/components/molecules/segmented-control/SegmentedControl'
@@ -1306,7 +1306,7 @@ Page: /docs/components/status-tracker.md
 
 ### Stepper
 
-Shows where someone is in a flow of several steps. Finished steps get a check mark, the current one is filled with the signal colour, and the rest wait as outlines.
+Shows where someone is in a flow of several steps. Finished steps get a check mark on the signal colour, the current one takes the neutral selected look (a selected surface with a 2px signal underline), and the rest wait as outlines.
 
 ```tsx
 import { Stepper } from 'src/components/molecules/stepper/Stepper'
@@ -1323,14 +1323,14 @@ Page: /docs/components/stepper.md
 
 ### Tabs
 
-Sections of one view, with only one visible at a time. The active tab is filled with the signal colour, the same way every other selection in the system is.
+Sections of one view, with only one visible at a time. The active tab has the selected look the NavRail and the Sidebar share: a neutral surface with a 2px signal underline.
 
 ```tsx
 import { Tabs, TabsContent, TabsList, TabsTrigger } from 'src/components/molecules/tabs/Tabs'
 ```
 
 - `value (Root): string` The active tab, when the page controls it.
-- `variant: 'fill' \| 'line' = 'fill'` How the active tab is shown (Root). 'line' underlines it, for a row inside a panel that already has lots of fills.
+- `variant: 'fill' \| 'line' = 'fill'` How the active tab is shown (Root). 'fill' puts it on the neutral selected surface with a signal underline; 'line' keeps only the underline, for a row inside a panel that already has lots of fills.
 - `defaultValue: string` The tab that starts active, when the component manages it (Root).
 - `onValueChange: (value: string) => void` Called when the active tab changes (Root).
 - `orientation: 'horizontal' \| 'vertical' = 'horizontal'` Which arrow keys move between tabs (Root). Vertical also puts the list beside the panels.
@@ -1872,7 +1872,7 @@ import { NewsletterForm } from 'src/components/organisms/newsletter-form/Newslet
 - `onSubmit: (email: string) => void \| Promise<void>` Required. Called with the trimmed address once it passes validation. Resolve (finish successfully) to show the success state. Reject (fail) to show the alert, and what was typed stays in the field.
 - `consent: ReactNode` Required. The consent line. Leaving it out is a compile error.
 - `fieldLabel: string = 'Email'` The field's label and the name screen readers say for it, as one string. Say what the address is for when the page might have another email field, such as a footer under a sign-in form.
-- `submitLabel: string = 'Subscribe'` The button text.
+- `submitLabel: string = 'Subscribe'` The button text. The button is secondary, so a sign-up in a footer never competes with the page’s one primary action.
 - `busyLabel: string = 'Subscribing'` What a screen reader hears while onSubmit is pending.
 - `successTitle: string = 'You are subscribed'` The success heading.
 - `successBody: (email: string) => ReactNode = email => `Updates go to ${email}.`` The line under the success heading. It receives the subscribed address.
@@ -1967,18 +1967,24 @@ Page: /docs/components/side-panel.md
 
 ### Sidebar
 
-The navigation down the side of an app. It holds groups of pages, each page with an icon and an optional count. Groups can fold away, and there is room for a header and an account line.
+The navigation down the side of an app. It holds groups of pages, each page with an icon and an optional count or badge. Groups can fold away, there is room for a header and an account line, and its edge can be dragged to make it wider or narrower.
 
 ```tsx
-import { Sidebar } from 'src/components/organisms/sidebar/Sidebar'
+import { SIDEBAR_WIDTH, Sidebar } from 'src/components/organisms/sidebar/Sidebar'
 ```
 
 - `label: string` Required. The name screen readers give the navigation region.
-- `groups: SidebarGroup[]` Required. Each group has title, icon, items, collapsible and defaultOpen, and optionally action (a small icon button at the right end of the title row, beside the fold toggle, never inside it) footer (under the items, lined up with them, hidden while the group is folded), count (a short right-aligned readout in the data font, such as "2/2", read as part of the toggle’s name) onOpenChange (called with the new state when the reader folds or unfolds it) and open (controls the fold from outside, paired with onOpenChange, for a page that opens one group and folds the rest). Each item can carry count (a number in the data font), bar (a 2px MeterBar under the item), children (pages under it, indented one level behind a fold toggle named "<label> items"; one level only), defaultOpen (whether those children start shown, false by default, always true when one of them is current) and action (a small icon button at the right of the row, shown on hover and on focus). Labels truncate in a narrow column instead of pushing the count out.
+- `groups: SidebarGroup[]` Required. Each group has title, icon, items, collapsible and defaultOpen, and optionally action (a small icon button at the right end of the title row, beside the fold toggle, never inside it) footer (under the items, lined up with them, hidden while the group is folded), count (a short right-aligned readout in the data font, such as "2/2", read as part of the toggle’s name) onOpenChange (called with the new state when the reader folds or unfolds it) and open (controls the fold from outside, paired with onOpenChange, for a page that opens one group and folds the rest). Each item can carry count (a number in the data font), badge ({ text, tone, label? }: a solid Badge in a status tone after the label and before the count, never cut short, heard after a comma as label, or text when there is no label), bar (a 2px MeterBar under the item), children (pages under it, indented one level behind a fold toggle named "<label> items"; one level only), defaultOpen (whether those children start shown, false by default, always true when one of them is current) and action (a small icon button at the right of the row, shown on hover and on focus). Labels truncate in a narrow column instead of pushing the count out.
 - `header: ReactNode` Sits above the groups: a product name, a workspace switcher.
 - `footer: ReactNode` Pinned below the groups when the Sidebar has a height (h-full in a column layout): the signed-in account, a help link.
 - `renderLink: (props: LinkRenderProps) => ReactNode = a plain anchor` Pass your router's link component here. Map href to its own prop, and pass className, aria-current and onClick through.
-- `className: string` Added to the root classes. Where two Tailwind utility classes clash, the later one wins.
+- `width: number` The width in pixels. With onWidthChange, the width the handle starts from: store what onWidthChange reports and pass it back here. Alone, a fixed width. Clamped to minWidth and maxWidth. Leave it out and the Sidebar fills its column, or takes the width a className gives it.
+- `onWidthChange: (width: number) => void` Turns on the resize handle, and is called with each new width from a drag or a key. Store the value (in localStorage, say) so the Sidebar opens at the same width next time. Without it there is no handle. SIDEBAR_WIDTH, exported beside the component, holds the bounds, the 256px starting width used when width is left out, and the 16px keyboard step.
+- `minWidth: number = 200` The narrowest the handle can make it.
+- `maxWidth: number = 400` The widest the handle can make it.
+- `resizeLabel: string = 'Resize sidebar'` The resize handle's accessible name.
+- `className: string` Added to the root classes. Where two Tailwind utility classes clash, the later one wins. className="border-e-0" turns off the inline-end border, where nothing sits beside the Sidebar (in a Sheet, or when your layout draws the line itself). With a resize handle, keep at least 8px of end padding (the Sidebar sets pe-2 itself; more is fine) so the handle never covers an action, and scroll a tall Sidebar from a parent, not with overflow on the Sidebar itself: the handle would scroll away with the items.
+- `id: string` The nav's id, which the resize handle's aria-controls names. One is generated when you give none.
 - `ref: Ref<HTMLElement>` The nav element.
 
 Page: /docs/components/sidebar.md

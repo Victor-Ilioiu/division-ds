@@ -37,18 +37,19 @@ const SIZE = {
  * of content with `role="tabpanel"`); this is for a setting that filters or re-renders the same
  * content, which has no panel to point at.
  *
- * Selection is a block of `accent.signal.indicator` with `accent.signal.indicator-ink` text in semibold, the
- * same grammar as the Tabs fill variant and Select's highlighted row, so the state is a change of
- * shape and weight as well as hue. The frame is `border.control`, the informational hairline,
- * because the frame is what tells a reader the options belong together.
+ * Selection is the neutral selected look shared with the Tabs fill variant, NavRail and Sidebar:
+ * `surface.selected` behind `text.primary` in semibold, with a 2px `accent.signal.indicator`
+ * underline. Orange is only the line, so a page of settings does not spend its one primary colour
+ * on a checked segment, and the state is a change of shape and weight as well as a line. The frame
+ * is `border.control`, the informational hairline, because the frame is what tells a reader the
+ * options belong together.
  *
  * Heights are Button's `sm` and `md` (`component.control.height.*`), so a control sits level with
  * the buttons beside it in a toolbar. The row scrolls sideways inside itself rather than pushing
  * the page wide at 320px.
  *
- * Contrast rows, by exact name. Selected: "accent.signal.indicator-ink on accent.signal.indicator", "checked/on
- * fill (accent.signal.indicator) on surface.base" and "rating filled star (accent.signal.indicator) on
- * surface.raised (over surface.base)". Unselected text: "text.secondary on surface.base" and
+ * Contrast rows, by exact name. Selected: "text.primary on surface.selected", "accent.signal.indicator
+ * bar on surface.selected" and, for the ring, "focus.ring on surface.selected". Unselected text: "text.secondary on surface.base" and
  * "alert body and ghost dismiss (text.secondary) on surface.raised (over surface.base)". Frame:
  * "control border (over control fill) on surface.base" and "button secondary border
  * (border.control) on surface.raised (over surface.base)".
@@ -106,13 +107,15 @@ export function SegmentedControl({
             'inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-[max(0px,calc(var(--shape-radius,0px)-3px))]',
             'font-mono text-xs uppercase tracking-[0.12em]',
             'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-control',
-            'data-[state=checked]:bg-[var(--color-accent-signal-indicator)] data-[state=checked]:font-semibold',
-            'data-[state=checked]:text-[var(--color-accent-signal-indicator-ink)]',
-            // Inset, so the ring stays inside the frame and inside the scrolling row. On the
-            // selected option the signal ring would vanish into the signal fill, so it is drawn in
-            // ink there, as the active Tabs trigger does.
+            // The selected look: the neutral surface, primary text in semibold and a 2px signal
+            // underline, an inset shadow so the option stays one element and the line follows its
+            // radius. The shadow is the only orange on it.
+            'data-[state=checked]:bg-[var(--color-surface-selected)] data-[state=checked]:font-semibold',
+            'data-[state=checked]:text-[var(--color-text-primary)]',
+            'data-[state=checked]:shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]',
+            // Inset, so the ring stays inside the frame and inside the scrolling row. The default
+            // ring is gated on the selected surface, so the checked option needs no override.
             'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]',
-            'data-[state=checked]:focus-visible:outline-[var(--color-accent-signal-indicator-ink)]',
             SIZE[size]
           )}
         >

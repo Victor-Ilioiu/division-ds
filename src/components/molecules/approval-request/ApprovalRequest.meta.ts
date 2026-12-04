@@ -27,7 +27,7 @@ export const meta: ComponentMeta = {
     { part: 'Label', description: '"Needs your approval" with a shield icon while pending, then "Approval".' },
     { part: 'Title', description: 'The action as a question: "Send this order to Arad depot?"' },
     { part: 'Preview', description: 'Exactly what will happen, beside a thin line.' },
-    { part: 'Actions', description: "Approve (primary) and Reject (secondary). Neither has focus when the request appears." },
+    { part: 'Actions', description: "Approve and Reject, both secondary buttons: a thread repeats the request and a page has at most one primary button. Neither has focus when the request appears." },
     { part: 'Status line', description: 'Takes the place of the buttons: "Approved by you" or "Rejected". It has tabIndex -1 so it can receive focus from code, and focus moves here when the decision was made here.' },
   ],
   props: [

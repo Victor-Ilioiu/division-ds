@@ -115,6 +115,17 @@ export const buttonVariants = cva(
   }
 )
 
+/** The pressed, current or open look of a Button that toggles (a filter tag, a page number, a panel
+ *  toggle): pass it as `className` while the state is on, with `aria-pressed` or `aria-current`.
+ *  Primary text on the neutral `surface.selected` (held on hover, which would otherwise turn it to
+ *  the raised surface) and a 2px signal underline as an inset shadow, so it stays one element.
+ *  A state is not the page's one primary action, so it is never the orange fill. */
+export const pressedButtonClasses = cn(
+  'font-semibold text-[var(--color-text-primary)] bg-[var(--color-surface-selected)]',
+  'hover:bg-[var(--color-surface-selected)] hover:text-[var(--color-text-primary)]',
+  'shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]'
+)
+
 /** Shared across both asChild variants: CVA variant props plus the two things that never depend
  *  on whether the rendered element is a <button> or a slotted child. */
 type ButtonSharedProps = VariantProps<typeof buttonVariants> & {
@@ -228,10 +239,13 @@ export function Button({
       className={cn(
         'bevel-focus-wrap',
         variant === 'link' && 'no-reticle',
-        // Stays inline-block so a link inside a sentence stays in the sentence; max-w-full lets
-        // a long label wrap inside its column instead of overflowing it.
-        variant === 'link' && 'max-w-full min-w-0',
-        fullWidth && 'block w-full',
+        // Stays inline-level (inline-flex) so a link inside a sentence stays in the sentence; max-w-full lets
+        // a long label wrap inside its column instead of overflowing it. h-fit keeps the wrapper (and
+        // the button inside it, which is h-auto) the height of its text in a flex row that stretches
+        // its items to a taller sibling: stretched, the label would centre in the tall box and the
+        // ring and reticle would be drawn around all of it. A row's items-center still centres it.
+        variant === 'link' && 'max-w-full min-w-0 h-fit',
+        fullWidth && 'w-full',
         wrapperClassName
       )}
     >

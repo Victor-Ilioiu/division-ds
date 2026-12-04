@@ -73,8 +73,13 @@
   --bevel-cut: calc(12px * var(--shape-bevel, 1));
 }
 
+/* A flex container, not inline-block: the control inside is then a flex item, so no line box (and
+   no strut or baseline gap beneath it) is built around it and the wrapper is exactly the control's
+   height. As inline-block it stood up to 4.5px taller than a 32px `sm` button, which put the
+   button above an Input beside it unless the consumer added `align-top`. Still inline-level, so a
+   link-look Button stays in its sentence. */
 .bevel-focus-wrap {
-  display: inline-block;
+  display: inline-flex;
   /* Follows a rounded control: the ring sits 3px out, so its radius is 3px larger. min() keeps
      it exactly 0 while the radius is 0, so the shipped square ring is unchanged. */
   border-radius: min(var(--shape-radius, 0px) * 1000, var(--shape-radius, 0px) + 3px);

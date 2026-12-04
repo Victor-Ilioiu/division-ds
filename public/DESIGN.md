@@ -54,6 +54,7 @@ colors:
     surface-base: "#07080b"
     surface-sunken: "#0d1016"
     surface-raised: "rgba(40, 52, 69, 0.42)"
+    surface-selected: "#202a38"
     surface-scrim: "rgba(0, 0, 0, 0.6)"
     surface-overlay: "rgba(13, 16, 22, 0.85)"
     border-hairline: "rgba(214, 226, 240, 0.16)"
@@ -100,6 +101,7 @@ colors:
     surface-base: "#f2f4f8"
     surface-sunken: "#e3e8ef"
     surface-raised: "rgba(255, 255, 255, 0.6)"
+    surface-selected: "#dee3ec"
     surface-scrim: "rgba(11, 14, 19, 0.48)"
     surface-overlay: "rgba(227, 232, 239, 0.85)"
     border-hairline: "rgba(11, 14, 19, 0.12)"
@@ -151,6 +153,7 @@ typography:
   body-sm: {fontFamily: "Saira", fontSize: "14px", fontWeight: 400, lineHeight: 1.43}
   label-md: {fontFamily: "JetBrains Mono", fontSize: "12px", fontWeight: 600, lineHeight: 1.33, letterSpacing: "0.18em"}
   label-sm: {fontFamily: "JetBrains Mono", fontSize: "12px", fontWeight: 400, lineHeight: 1.33, letterSpacing: "0.12em"}
+  label-nav: {fontFamily: "Saira", fontSize: "12px", fontWeight: 500, lineHeight: 1.33}
   label-xs: {fontFamily: "JetBrains Mono", fontSize: "11px", fontWeight: 600}
   button-md: {fontFamily: "Oxanium", fontSize: "14px", fontWeight: 600, lineHeight: 1.43, letterSpacing: "0.025em"}
   data-md: {fontFamily: "JetBrains Mono", fontSize: "14px", fontWeight: 400, lineHeight: 1.43, fontFeature: "\"tnum\""}
@@ -214,6 +217,8 @@ components:
   stat-value-light: {backgroundColor: "{colors.light.surface-base}", textColor: "{colors.light.text-primary}", typography: "{typography.display-lg}"}
   page-dark: {backgroundColor: "{colors.dark.surface-base}", textColor: "{colors.dark.text-primary}", typography: "{typography.body-md}"}
   page-light: {backgroundColor: "{colors.light.surface-base}", textColor: "{colors.light.text-primary}", typography: "{typography.body-md}"}
+  surface-selected-dark: {backgroundColor: "{colors.dark.surface-selected}"}
+  surface-selected-light: {backgroundColor: "{colors.light.surface-selected}"}
   surface-scrim-dark: {backgroundColor: "{colors.dark.surface-scrim}"}
   surface-scrim-light: {backgroundColor: "{colors.light.surface-scrim}"}
   surface-overlay-dark: {backgroundColor: "{colors.dark.surface-overlay}"}
@@ -327,7 +332,7 @@ A precise, dark-first interface language built as an accessible product system: 
 
 **Key characteristics:**
 
-- **One accent, spent rarely.** Signal orange (`primary`, `--color-accent-signal-fill`) fills the main action and marks the selected thing, and the focus ring is a signal orange too (a brighter one in the dark theme). It carries meaning because it is rare; status and category colours always come with a word.
+- **One accent, spent rarely.** Signal orange (`primary`, `--color-accent-signal-fill`) fills the one main action on a page, and the orange indicator marks a highlighted row and the 2px line beside a selected item (the selected, current or pressed item itself is neutral, `surface.selected`), and the focus ring is a signal orange too (a brighter one in the dark theme). It carries meaning because it is rare; status and category colours always come with a word.
 - **Depth from tone and line, not shadow.** Three surfaces (`surface-base`, the darker `surface-sunken` for fields, the translucent `surface-raised` for cards) and hairline borders.
 - **Square, with a cut.** Corners are square; a single object has its bottom-right corner cut off, and a group of objects is framed by crosshair marks.
 - **Three typefaces.** Oxanium for display and button labels, Saira for reading, JetBrains Mono for labels, code and data, with tabular figures.
@@ -346,6 +351,7 @@ Write a colour as `bg-[var(--color-surface-base)]` or `text-[var(--color-text-pr
 | `--color-surface-base` | The page background, and the opaque fill of every form and overlay. Start here: text and control colours are measured against it. |
 | `--color-surface-sunken` | The opaque fill of a control you type or pick in (Input, Textarea, Select), and of small opaque surfaces: Kbd, Tag, Tooltip, menus, toasts. Not a card. |
 | `--color-surface-raised` | The translucent fill of a Card or panel sitting on the page. Use the Card component; do not paint it by hand, and avoid nesting raised inside raised. |
+| `--color-surface-selected` | Background of any selected, current or pressed item: a picked option, a segment, the current page, a pressed toggle. Never orange. |
 | `--color-surface-scrim` | The dimming layer behind a Dialog, Sheet or CommandPalette. Those components paint it; nothing else should. |
 | `--color-surface-overlay` | A translucent panel floating over a canvas, such as the KnowledgeGraph callout and cluster pills. Not for a page section or a dialog. |
 | `--color-border-hairline` | A quiet divider or panel edge that carries no information: row separators, card outlines. |
@@ -446,7 +452,7 @@ Three typefaces, all under the SIL Open Font License: Oxanium for display (headi
 - `font-mono`: `"JetBrains Mono", ui-monospace, monospace`
 - `font-data`: `"JetBrains Mono", ui-monospace, monospace`
 
-The 11 roles in the front matter, as the components set them:
+The 12 roles in the front matter, as the components set them:
 
 | Role | Face | Size | Use |
 |---|---|---|---|
@@ -458,11 +464,12 @@ The 11 roles in the front matter, as the components set them:
 | `body-sm` | `font-body` 400 | 14px | Supporting and help text. The smallest size for text.secondary. |
 | `label-md` | `font-mono` 600 | 12px | An eyebrow over a title, uppercase (PageHeader). |
 | `label-sm` | `font-mono` 400 | 12px | A tab label, uppercase (Tabs). |
+| `label-nav` | `font-body` 500 | 12px | A NavRail item label, in sentence case, truncated with an ellipsis. The one 12px body text: the exception to "11 to 12px is for mono labels". |
 | `label-xs` | `font-data` 600 | 11px | The one word of a StatusChip, uppercase, on an 18px chip. The smallest text in the system. |
 | `button-md` | `font-display` 600 | 14px | A Button label, uppercase. 12px at sizes xs and sm, 16px at lg. |
 | `data-md` | `font-data` 400 | 14px | Numbers, ids, timestamps and logs, with tabular figures (LogFeed, ListItem meta). |
 
-The format has no text case: `headline-md`, `label-md`, `label-sm`, `label-xs`, `button-md` are set in uppercase. Secondary text is 14px or larger; 11 to 12px is for uppercase mono labels only.
+The format has no text case: `headline-md`, `label-md`, `label-sm`, `label-xs`, `button-md` are set in uppercase. Secondary text is 14px or larger; 11 to 12px is for uppercase mono labels only, and NavRail item labels: 12px body, sentence case.
 
 ## Layout
 
@@ -652,7 +659,7 @@ The rules in full, with the reasons: `@llms-guidelines.txt` ([llms-guidelines.tx
 - Give anything focusable you style yourself `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]`.
 - Plan the page title (`PageHeader`), the empty state (`EmptyState`) and the loading state (`Skeleton`) before writing a screen.
 - Put `Input`, `Textarea`, `Select`, `MultiSelect` and `QuantityStepper` inside a `FormField`, and render `ErrorSummary` on a failed submit.
-- Give two or more buttons side by side a parent with a gap (`flex flex-wrap gap-3`). Use `loading` on a busy button; say why near a disabled one.
+- Give two or more buttons side by side a parent with a gap (`flex flex-wrap gap-3`). Use `loading` on a busy button; say why near a disabled one. At most one primary (filled orange) button per page; selected and current items use the neutral selected surface, never orange.
 - Use `IconButton` with its required `label` for a button that is only an icon.
 - Load a screen with `ChartPanel` or `Sparkline` through `React.lazy`, so the chart library stays in its own chunk.
 - Animate with the classes in `src/styles/motion.css` and the motion tokens, and stop what you animate under `prefers-reduced-motion`.
@@ -662,7 +669,7 @@ The rules in full, with the reasons: `@llms-guidelines.txt` ([llms-guidelines.tx
 - Don't write a hex, `rgb()`, a Tailwind palette class (`bg-red-500`, `text-white`) or a token name that is not in `llms-tokens.txt`.
 - Don't put `text.primary` on a fill.
 - Don't let colour alone carry a status.
-- Don't set secondary text below 14px. 11 to 12px is for uppercase mono labels only.
+- Don't set secondary text below 14px. 11 to 12px is for uppercase mono labels only, and NavRail item labels: 12px body, sentence case.
 - Don't mount a second `Toaster` or `TooltipProvider`: one of each sits at the root.
 - Don't build a Popover or a Combobox. A single value is `Select`; several are `MultiSelect`.
 - Don't confirm a destructive action in a `Dialog` (that is `AlertDialog`), and don't open a dialog from a dialog, a sheet from a sheet, or either from a `DropdownMenu` item.

@@ -8,7 +8,7 @@ export const meta: ComponentMeta = {
   summary:
     "Named periods such as Last 7 days, one click each. The defaults: Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This year, or your own. An add-on: put it in a DateRangePicker's aside and it reads and sets the picker's range by itself, then closes it. On its own it is a list you give a value and an onSelect. Installs DateRangePicker and DatePicker with it.",
   anatomy: [
-    { part: 'List', description: 'A group named "Presets". Each period is a button; the one matching the current range is pressed (aria-pressed) and filled.' },
+    { part: 'List', description: 'A group named "Presets". Each period is a button; the one matching the current range is pressed (aria-pressed) and takes the neutral selected look: a selected surface and a 2px signal bar at its start.' },
   ],
   props: [
     { name: 'presets', type: 'DatePreset[]', default: 'defaultPresets()', description: "Each { label, range }. Make your own, or start from defaultPresets(today)." },

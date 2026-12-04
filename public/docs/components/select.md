@@ -276,7 +276,7 @@ const TERRAIN_OPTIONS = [
 - **Trigger**: Uses exactly the same frame and styling as Input, so a select and a text field line up in a form.
 - **Value**: Shows the placeholder until something’s chosen.
 - **Content**: Portalled and positioned by Radix, the library of accessible building blocks this sits on. It slides down out of the trigger as it opens (M7; Radix’s Select closes at once, with no exit animation). It’s the one atom that carries the corner crosshair, because it’s a surface framing other content, and that’s what the crosshair marks. It’s also the shape that can’t be cut, since clip-path would clip the crosshair’s arms and the last row’s selection fill along with them.
-- **Item**: Highlighted rows use accent.signal.indicator with accent.signal.indicator-ink. That’s the fill-selection grammar, the system’s rule for how a selection looks.
+- **Item**: Highlighted rows use accent.signal.indicator with accent.signal.indicator-ink. A highlighted row is a pointer (where the keyboard or mouse is), not a place, so it keeps the orange; the chosen option and every other selected or current item use the neutral surface.selected.
 - **ItemIndicator**: A tick on the selected row, so selection isn’t shown by the highlight alone.
 - **Item icon**: Optional. Sits before the label and is aria-hidden, an ARIA (Accessible Rich Internet Applications) attribute that hides it from assistive tech. It follows the row colour, so it turns ink on the highlight. It isn’t shown in the trigger unless iconInTrigger is set.
 - **Group label**: Used with groups: a mono (monospaced font) heading over its rows that names the group for screen readers. It can’t be selected. A hairline separates the groups.

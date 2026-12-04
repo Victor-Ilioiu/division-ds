@@ -83,6 +83,17 @@ describe('SidePanel', () => {
     expect(onOpenChange).not.toHaveBeenCalled()
   })
 
+  it('controls the panel it resizes: a generated id, or the one given', async () => {
+    const { unmount } = render(<SidePanel open onOpenChange={() => {}} title="Details">x</SidePanel>)
+    const panel = screen.getByRole('complementary')
+    expect(panel.id).not.toBe('')
+    expect(screen.getByRole('separator')).toHaveAttribute('aria-controls', panel.id)
+    unmount()
+    render(<SidePanel open onOpenChange={() => {}} title="Details" id="issue-panel">x</SidePanel>)
+    expect(screen.getByRole('complementary')).toHaveAttribute('id', 'issue-panel')
+    expect(screen.getByRole('separator')).toHaveAttribute('aria-controls', 'issue-panel')
+  })
+
   it('resizes from the keyboard, within its limits', async () => {
     const onWidthChange = vi.fn()
     render(<Board onWidthChange={onWidthChange} />)

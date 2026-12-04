@@ -1,6 +1,6 @@
 # Stepper
 
-> Shows where someone is in a flow of several steps. Finished steps get a check mark, the current one is filled with the signal colour, and the rest wait as outlines.
+> Shows where someone is in a flow of several steps. Finished steps get a check mark on the signal colour, the current one takes the neutral selected look (a selected surface with a 2px signal underline), and the rest wait as outlines.
 
 - **Best for:** Showing where someone is in a flow of two to five steps.
 - **Not for:** Sections that are equally important: use Tabs. Also not for a single step.
@@ -141,7 +141,7 @@ function LiveStepper() {
 ## Anatomy
 
 - **List**: An ol (numbered list element) named by label.
-- **Marker**: A 28px (pixel) square. Done: signal fill with a check. Current: signal fill with its number, without leading zeros, because dimmed zeros can't keep enough contrast against the fill. Upcoming: an outline with the two-digit number, leading zero included.
+- **Marker**: A 28px (pixel) square. Done: signal fill with a check. Current: the neutral selected surface and a 2px signal underline, with its number, without leading zeros, because dimmed zeros can't keep enough contrast against the surface. Upcoming: an outline with the two-digit number, leading zero included.
 - **Connector**: A 2px line that turns the signal colour once the step before it is done. Horizontal: hidden when the steps stack, below the sm breakpoint (the small-screen width). Vertical: always shown, running down between the markers.
 - **Label**: In a monospaced font, with its status spelled out in words for screen readers.
 - **Description**: Optional, under the label. The vertical layout gives it the most room.

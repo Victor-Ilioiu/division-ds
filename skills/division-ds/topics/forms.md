@@ -16,7 +16,9 @@ page). A date is `DatePicker` in a `FormField`; its value is 'YYYY-MM-DD'.
 **Buttons.** Two or more buttons side by side need a parent with a gap
 (`flex flex-wrap gap-3`); `DialogFooter` and `CardFooter` already are one. A `Button` is
 `type="button"` unless you say `type="submit"`. A busy button takes `loading`, not `disabled`.
-`disabled` is for an action that is not available; say why in text nearby.
+`disabled` is for an action that is not available; say why in text nearby. At most one primary
+(filled orange) button per page; selected and current items use the neutral selected surface
+(`surface.selected`), never orange.
 
 **Icon-only buttons** are `IconButton` with a required `label`. A `Tooltip` adds detail; it does
 not replace the label.

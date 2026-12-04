@@ -191,6 +191,27 @@ test.describe('at 320px', () => {
   })
 })
 
+// The resize handle lives inside the Sidebar's inline-end edge. Mutation: drop the nav's pe-2 lane
+// in Sidebar.tsx -> the handle's box overlaps the New project and New task buttons and this fails.
+test('Sidebar: the resize handle covers no group action, row action or fold toggle', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/components/sidebar')
+  const nav = page.getByRole('navigation', { name: 'Resizable navigation', exact: true })
+  const handle = nav.getByRole('separator', { name: 'Resize sidebar' })
+  await expect(handle).toBeVisible()
+  const h = (await handle.boundingBox())!
+  const buttons = nav.getByRole('button')
+  const count = await buttons.count()
+  expect(count).toBeGreaterThanOrEqual(4) // the group action, two row actions, two fold toggles, the group toggles
+  for (let i = 0; i < count; i++) {
+    const b = await buttons.nth(i).boundingBox()
+    if (!b || b.width === 0) continue
+    const name = await buttons.nth(i).getAttribute('aria-label') ?? await buttons.nth(i).innerText()
+    // No horizontal overlap: every button ends at or before the handle's left edge.
+    expect(b.x + b.width, `${name} ends under the handle`).toBeLessThanOrEqual(h.x + 0.5)
+  }
+})
+
 test.describe('Sidebar: category expand/collapse animation', () => {
   test('a collapsed group is unreachable by Tab, no earlier and no later than an expanded one', async ({ page }) => {
     await page.goto('/components/sidebar')

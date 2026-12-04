@@ -460,7 +460,8 @@
         {
           "names": [
             "Button",
-            "buttonVariants"
+            "buttonVariants",
+            "pressedButtonClasses"
           ],
           "from": "src/components/atoms/button/Button"
         }
@@ -551,6 +552,12 @@
           "kind": "const",
           "code": "export const buttonVariants = cva( …",
           "from": "src/components/atoms/button/Button"
+        },
+        {
+          "name": "pressedButtonClasses",
+          "kind": "const",
+          "code": "/** The pressed, current or open look of a Button that toggles (a filter tag, a page number, a panel\n *  toggle): pass it as `className` while the state is on, with `aria-pressed` or `aria-current`.\n *  Primary text on the neutral `surface.selected` (held on hover, which would otherwise turn it to\n *  the raised surface) and a 2px signal underline as an inset shadow, so it stays one element.\n *  A state is not the page's one primary action, so it is never the orange fill. */\nexport const pressedButtonClasses = cn( …",
+          "from": "src/components/atoms/button/Button"
         }
       ],
       "keyboard": [
@@ -574,7 +581,8 @@
         }
       ],
       "dos": [
-        "One primary button per view. The signal colour only means something if it's rare.",
+        "At most one primary (filled orange) button per page; selected and current items use the neutral selected surface, never orange. The signal colour only means something if it's rare.",
+        "Show a toggle button as pressed (a filter tag, a page number, an open panel) by passing `pressedButtonClasses` as its className, together with aria-pressed or aria-current. It is the neutral selected surface and a 2px signal underline, never the orange fill.",
         "Use asChild for a link that should look like a button, so it stays a real link.",
         "Say what the button does: ‘Dispatch team’, not ‘Submit’.",
         "Use loading instead of disabling the button and swapping the label yourself.",
@@ -608,7 +616,7 @@
       "anatomy": [
         {
           "part": "Focus wrapper",
-          "description": "A span that isn't clipped, carrying .bevel-focus-wrap. It draws the ring on :has(:focus-visible), so a mouse click doesn't show it, plus the reticle brackets (corner marks like a targeting sight) that close in on hover. It's always there and never optional."
+          "description": "A span that isn't clipped, carrying .bevel-focus-wrap. It is inline-flex, so it is exactly the button's height and the button lines up with an Input beside it without an align-top. It draws the ring on :has(:focus-visible), so a mouse click doesn't show it, plus the reticle brackets (corner marks like a targeting sight) that close in on hover. It's always there and never optional."
         },
         {
           "part": "Button",
@@ -651,6 +659,10 @@
         {
           "caption": "Neutral link: a kanban card title",
           "source": "<div className=\"w-64 flex items-start gap-2 p-3 border border-[var(--color-border-hairline)] bg-[var(--color-surface-raised)]\">\n  <div className=\"min-w-0 flex-1 text-sm\">\n    <Button variant=\"link\" tone=\"neutral\">\n      Replace the hop-up bucking on the second-line support rifles before Saturday\n    </Button>\n  </div>\n  <Button variant=\"ghost\" size=\"xs\">\n    Move\n  </Button>\n</div>"
+        },
+        {
+          "caption": "Beside a field",
+          "source": "<div data-testid=\"field-row\" className=\"flex flex-wrap items-center gap-2\">\n  <Input inputSize=\"sm\" aria-label=\"Call sign\" placeholder=\"Call sign\" className=\"w-48\" />\n  <Button size=\"sm\" variant=\"secondary\">\n    Save draft\n  </Button>\n  <Button size=\"sm\" variant=\"ghost\">\n    Cancel\n  </Button>\n  <IconButton label=\"Search\" size=\"sm\" variant=\"ghost\">\n    <Search aria-hidden=\"true\" />\n  </IconButton>\n</div>"
         },
         {
           "caption": "Full width",
@@ -2509,7 +2521,7 @@
         },
         {
           "part": "Item",
-          "description": "Highlighted rows use accent.signal.indicator with accent.signal.indicator-ink. That’s the fill-selection grammar, the system’s rule for how a selection looks."
+          "description": "Highlighted rows use accent.signal.indicator with accent.signal.indicator-ink. A highlighted row is a pointer (where the keyboard or mouse is), not a place, so it keeps the orange; the chosen option and every other selected or current item use the neutral surface.selected."
         },
         {
           "part": "ItemIndicator",
@@ -4178,7 +4190,7 @@
         },
         {
           "part": "Actions",
-          "description": "Approve (primary) and Reject (secondary). Neither has focus when the request appears."
+          "description": "Approve and Reject, both secondary buttons: a thread repeats the request and a page has at most one primary button. Neither has focus when the request appears."
         },
         {
           "part": "Status line",
@@ -5556,7 +5568,7 @@
       "anatomy": [
         {
           "part": "List",
-          "description": "A group named \"Presets\". Each period is a button; the one matching the current range is pressed (aria-pressed) and filled."
+          "description": "A group named \"Presets\". Each period is a button; the one matching the current range is pressed (aria-pressed) and takes the neutral selected look: a selected surface and a 2px signal bar at its start."
         }
       ],
       "examples": [
@@ -7433,7 +7445,7 @@
       "title": "Pagination",
       "tier": "molecules",
       "slug": "pagination",
-      "summary": "Moves through a long list one page at a time. The current page gets the signal fill. Where there are too many pages to fit, a gap stands in for the run that's hidden.",
+      "summary": "Moves through a long list one page at a time. The current page takes the neutral selected look, a selected surface with a 2px signal underline. Where there are too many pages to fit, a gap stands in for the run that's hidden.",
       "useWhen": "Moving through a long list or table one page at a time.",
       "notFor": "Steps in a form: use Stepper. Fewer than two pages: don't render anything.",
       "source": "src/components/molecules/pagination/Pagination.tsx",
@@ -7589,7 +7601,7 @@
         },
         {
           "part": "Current page",
-          "description": "The primary fill, with aria-current=page so screen readers say it's the current one. It isn't disabled, so Tab still reaches it."
+          "description": "The neutral selected surface with primary text in semibold and a 2px signal underline, with aria-current=page so screen readers say it's the current one. It isn't disabled, so Tab still reaches it."
         },
         {
           "part": "Gap",
@@ -8550,7 +8562,7 @@
       "title": "Segmented control",
       "tier": "molecules",
       "slug": "segmented-control",
-      "summary": "Two to five options in one framed row, with one selected. It changes what's on screen in place. Under the hood it's a radio group: Tab stops on it once, the arrow keys move and select, and the selected option has a signal fill with ink text.",
+      "summary": "Two to five options in one framed row, with one selected. It changes what's on screen in place. Under the hood it's a radio group: Tab stops on it once, the arrow keys move and select, and the selected option takes the neutral selected look: a selected surface, primary text and a 2px signal underline.",
       "useWhen": "Switching the view of the same content in place: Board or Table, 24 h or 7 d.",
       "notFor": "Panels of different content: use Tabs. A choice in a form: use Radio.",
       "source": "src/components/molecules/segmented-control/SegmentedControl.tsx",
@@ -8673,7 +8685,7 @@
         },
         {
           "part": "Selected option",
-          "description": "Signal fill, ink text, semibold. Its focus ring is drawn in ink."
+          "description": "The neutral selected surface with primary text in semibold, and a 2px signal underline. Its focus ring is the default one."
         }
       ],
       "examples": [
@@ -9100,7 +9112,7 @@
       "title": "Stepper",
       "tier": "molecules",
       "slug": "stepper",
-      "summary": "Shows where someone is in a flow of several steps. Finished steps get a check mark, the current one is filled with the signal colour, and the rest wait as outlines.",
+      "summary": "Shows where someone is in a flow of several steps. Finished steps get a check mark on the signal colour, the current one takes the neutral selected look (a selected surface with a 2px signal underline), and the rest wait as outlines.",
       "useWhen": "Showing where someone is in a flow of two to five steps.",
       "notFor": "Sections that are equally important: use Tabs. Also not for a single step.",
       "source": "src/components/molecules/stepper/Stepper.tsx",
@@ -9179,7 +9191,7 @@
         },
         {
           "part": "Marker",
-          "description": "A 28px (pixel) square. Done: signal fill with a check. Current: signal fill with its number, without leading zeros, because dimmed zeros can't keep enough contrast against the fill. Upcoming: an outline with the two-digit number, leading zero included."
+          "description": "A 28px (pixel) square. Done: signal fill with a check. Current: the neutral selected surface and a 2px signal underline, with its number, without leading zeros, because dimmed zeros can't keep enough contrast against the surface. Upcoming: an outline with the two-digit number, leading zero included."
         },
         {
           "part": "Connector",
@@ -9219,7 +9231,7 @@
       "title": "Tabs",
       "tier": "molecules",
       "slug": "tabs",
-      "summary": "Sections of one view, with only one visible at a time. The active tab is filled with the signal colour, the same way every other selection in the system is.",
+      "summary": "Sections of one view, with only one visible at a time. The active tab has the selected look the NavRail and the Sidebar share: a neutral surface with a 2px signal underline.",
       "useWhen": "Switching between equally important sections of one view.",
       "notFor": "Steps in a sequence: use Stepper. Moving between pages: use links (Navbar, Sidebar).",
       "source": "src/components/molecules/tabs/Tabs.tsx",
@@ -9245,7 +9257,7 @@
           "name": "variant",
           "type": "'fill' | 'line'",
           "default": "'fill'",
-          "description": "How the active tab is shown (Root). 'line' underlines it, for a row inside a panel that already has lots of fills."
+          "description": "How the active tab is shown (Root). 'fill' puts it on the neutral selected surface with a signal underline; 'line' keeps only the underline, for a row inside a panel that already has lots of fills."
         },
         {
           "name": "defaultValue",
@@ -9355,7 +9367,7 @@
         },
         {
           "part": "TabsTrigger",
-          "description": "A single tab. Fill variant: the active tab is the signal fill with ink-coloured text, and hovering adds a 12% signal tint. Line variant: the active tab is primary text over a 2px (pixel) signal bar, which moves to the inline end (the side text runs towards) when the tabs are vertical."
+          "description": "A single tab. Fill variant: the active tab sits on the neutral surface.selected, with primary text in semibold and a 2px (pixel) signal underline; orange is only that line, never a fill. Hovering an inactive tab adds a 12% signal tint. Line variant: the active tab is primary text over the 2px signal bar alone. In both, the line moves to the inline end (the side text runs towards) when the tabs are vertical, and slides to the new tab when the active one changes."
         },
         {
           "part": "Icon",
@@ -9386,6 +9398,10 @@
         {
           "caption": "Line, with icons and counts",
           "source": "<div className=\"max-w-md w-full\">\n  <Tabs defaultValue=\"open\" variant=\"line\">\n    <TabsList aria-label=\"Orders\">\n      <TabsTrigger value=\"open\" icon={<Inbox />} count={12}>\n        Open\n      </TabsTrigger>\n      <TabsTrigger value=\"packed\" icon={<Package />} count={4}>\n        Packed\n      </TabsTrigger>\n      <TabsTrigger value=\"archived\" icon={<Archive />} count={0}>\n        Archived\n      </TabsTrigger>\n    </TabsList>\n    <TabsContent value=\"open\">Twelve orders waiting to be packed.</TabsContent>\n    <TabsContent value=\"packed\">Four orders packed, waiting for the courier.</TabsContent>\n    <TabsContent value=\"archived\">No archived orders yet.</TabsContent>\n  </Tabs>\n</div>"
+        },
+        {
+          "caption": "Vertical, fill: the underline moves to the inline-end edge",
+          "source": "<div className=\"max-w-md w-full\">\n  <Tabs defaultValue=\"profile\" orientation=\"vertical\">\n    <TabsList aria-label=\"Account settings\">\n      <TabsTrigger value=\"profile\" icon={<User />}>\n        Profile\n      </TabsTrigger>\n      <TabsTrigger value=\"security\" icon={<Shield />}>\n        Security\n      </TabsTrigger>\n    </TabsList>\n    <TabsContent value=\"profile\">Callsign, squad and home field.</TabsContent>\n    <TabsContent value=\"security\">Password and signed-in devices.</TabsContent>\n  </Tabs>\n</div>"
         },
         {
           "caption": "Vertical, line",
@@ -13178,7 +13194,7 @@
         },
         {
           "part": "Item",
-          "description": "A link when it has href, a button when it has onSelect. An icon over a label in 11px uppercase mono; a label of up to eight letters (Settings) fits whole; a longer one ends in an ellipsis, and a tooltip on hover and on focus shows it whole. The current section gets the signal fill and aria-current=\"page\", which tells a screen reader this is where you are."
+          "description": "A link when it has href, a button when it has onSelect. An icon over a label in sentence case, 12px in the body font, the same size on every item; a label of up to eight letters (Settings) fits whole; a longer one ends in an ellipsis, and a tooltip on hover and on focus shows it whole. The current section gets the neutral selected surface, semibold text and a 2px signal-coloured bar on its inline-start edge, plus aria-current=\"page\", which tells a screen reader this is where you are. Hover keeps the faint signal wash, so a hovered item and the current one never look alike."
         },
         {
           "part": "Badge",
@@ -13196,7 +13212,7 @@
       "examples": [
         {
           "caption": "Beside a Sidebar: each section in the rail swaps the column next to it",
-          "source": "type SectionId = 'inbox' | 'work' | 'agents' | 'chat'\n\nconst SECTIONS: { id: SectionId; label: string; icon: ReactNode }[] = [\n  { id: 'inbox', label: 'Inbox', icon: <Inbox /> },\n  { id: 'work', label: 'Work', icon: <Briefcase /> },\n  { id: 'agents', label: 'Agents', icon: <Bot /> },\n  { id: 'chat', label: 'Chat', icon: <MessageSquare /> },\n]\n\nconst PAGES: Record<SectionId, SidebarGroup[]> = {\n  inbox: [\n    {\n      title: 'Inbox',\n      collapsible: false,\n      items: [\n        { label: 'Mentions', href: '#mentions', current: true, count: 2 },\n        { label: 'Assigned to me', href: '#assigned' },\n        { label: 'Archive', href: '#archive' },\n      ],\n    },\n  ],\n  work: [\n    {\n      title: 'Views',\n      collapsible: false,\n      items: [\n        { label: 'My issues', href: '#my-issues', icon: <LayoutList />, current: true },\n        { label: 'Board', href: '#board', icon: <LayoutList /> },\n      ],\n    },\n    {\n      title: 'Projects',\n      items: [\n        { label: 'Spring restock', href: '#spring-restock', icon: <Folder /> },\n        { label: 'Warehouse move', href: '#warehouse-move', icon: <Folder /> },\n      ],\n    },\n  ],\n  agents: [\n    {\n      title: 'Agents',\n      collapsible: false,\n      items: [\n        { label: 'Runs', href: '#runs', icon: <Sparkles />, current: true },\n        { label: 'Skills', href: '#skills', icon: <Sparkles /> },\n      ],\n    },\n  ],\n  chat: [\n    {\n      title: 'Chats',\n      collapsible: false,\n      items: [\n        { label: 'Today', href: '#today', current: true },\n        { label: 'Earlier', href: '#earlier' },\n      ],\n    },\n  ],\n}\n\nconst FOOTER: NavRailItem[] = [\n  { id: 'settings', label: 'Settings', icon: <Settings />, href: '#settings' },\n  { id: 'help', label: 'Help', icon: <CircleHelp />, href: '#help' },\n]\n\nfunction ShellExample() {\n  const [open, setOpen] = useState<SectionId>('work')\n  const items: NavRailItem[] = SECTIONS.map(section => ({\n    ...section,\n    current: section.id === open,\n    onSelect: () => setOpen(section.id),\n  }))\n  const title = SECTIONS.find(section => section.id === open)!.label\n  return (\n    <div className=\"flex h-96 w-full\">\n      <NavRail label=\"App sections\" items={items} footerItems={FOOTER} className=\"h-full border-r border-[var(--color-border-hairline)]\" />\n      <div className=\"min-w-0 flex-1 max-w-64 pl-4 pt-2\">\n        <Sidebar label={`${title} pages`} groups={PAGES[open]} />\n      </div>\n    </div>\n  )\n}\n\n<ShellExample />"
+          "source": "type SectionId = 'inbox' | 'work' | 'agents' | 'chat'\n\nconst SECTIONS: { id: SectionId; label: string; icon: ReactNode }[] = [\n  { id: 'inbox', label: 'Inbox', icon: <Inbox /> },\n  { id: 'work', label: 'Work', icon: <Briefcase /> },\n  { id: 'agents', label: 'Agents', icon: <Bot /> },\n  { id: 'chat', label: 'Chat', icon: <MessageSquare /> },\n]\n\nconst PAGES: Record<SectionId, SidebarGroup[]> = {\n  inbox: [\n    {\n      title: 'Inbox',\n      collapsible: false,\n      items: [\n        { label: 'Mentions', href: '#mentions', current: true, count: 2 },\n        { label: 'Assigned to me', href: '#assigned' },\n        { label: 'Archive', href: '#archive' },\n      ],\n    },\n  ],\n  work: [\n    {\n      title: 'Views',\n      collapsible: false,\n      items: [\n        { label: 'My issues', href: '#my-issues', icon: <LayoutList />, current: true },\n        { label: 'Board', href: '#board', icon: <LayoutList /> },\n      ],\n    },\n    {\n      title: 'Projects',\n      items: [\n        { label: 'Spring restock', href: '#spring-restock', icon: <Folder /> },\n        { label: 'Warehouse move', href: '#warehouse-move', icon: <Folder /> },\n      ],\n    },\n  ],\n  agents: [\n    {\n      title: 'Agents',\n      collapsible: false,\n      items: [\n        { label: 'Runs', href: '#runs', icon: <Sparkles />, current: true },\n        { label: 'Skills', href: '#skills', icon: <Sparkles /> },\n      ],\n    },\n  ],\n  chat: [\n    {\n      title: 'Chats',\n      collapsible: false,\n      items: [\n        { label: 'Today', href: '#today', current: true },\n        { label: 'Earlier', href: '#earlier' },\n      ],\n    },\n  ],\n}\n\nconst FOOTER: NavRailItem[] = [\n  { id: 'settings', label: 'Settings', icon: <Settings />, href: '#settings' },\n  { id: 'help', label: 'Help', icon: <CircleHelp />, href: '#help' },\n]\n\nfunction ShellExample() {\n  const [open, setOpen] = useState<SectionId>('work')\n  const items: NavRailItem[] = SECTIONS.map(section => ({\n    ...section,\n    current: section.id === open,\n    onSelect: () => setOpen(section.id),\n  }))\n  const title = SECTIONS.find(section => section.id === open)!.label\n  return (\n    <div className=\"flex h-96 w-full\">\n      <NavRail label=\"App sections\" items={items} footerItems={FOOTER} className=\"h-full border-r border-[var(--color-border-hairline)]\" />\n      <div className=\"min-w-0 flex-1 max-w-64 pl-4 pt-2\">\n        <Sidebar label={`${title} pages`} groups={PAGES[open]} className=\"border-e-0\" />\n      </div>\n    </div>\n  )\n}\n\n<ShellExample />"
         },
         {
           "caption": "Badges: a count, a count past 99, a count on the current item and a dot",
@@ -13314,7 +13330,7 @@
       "donts": [
         "Don't put more than about six links in the bar. Group the rest under a page.",
         "Don't hide an action inside the menu that the bar shows at wide widths only.",
-        "Don't mark a link as current with colour alone. The fill and aria-current both move with it."
+        "Don't mark a link as current with colour alone. The selected surface, the underline and aria-current all move with it."
       ],
       "anatomy": [
         {
@@ -13327,7 +13343,7 @@
         },
         {
           "part": "Links",
-          "description": "A named navigation region. The current page gets the signal fill, plus aria-current, an ARIA attribute (Accessible Rich Internet Applications, the labels screen readers rely on) that tells screen readers this is the page you are on."
+          "description": "A named navigation region. The current page sits on the neutral selected surface with a 2px signal underline, plus aria-current, an ARIA attribute (Accessible Rich Internet Applications, the labels screen readers rely on) that tells screen readers this is the page you are on."
         },
         {
           "part": "Actions",
@@ -13398,7 +13414,7 @@
           "name": "submitLabel",
           "type": "string",
           "default": "'Subscribe'",
-          "description": "The button text."
+          "description": "The button text. The button is secondary, so a sign-up in a footer never competes with the page’s one primary action."
         },
         {
           "name": "busyLabel",
@@ -13659,7 +13675,7 @@
         },
         {
           "part": "Add to cart",
-          "description": "Sits above the link as its own target, and it's named after the product."
+          "description": "A secondary button (a grid repeats it on every card, and a page has at most one primary). Sits above the link as its own target, and it's named after the product."
         }
       ],
       "examples": [
@@ -13974,7 +13990,7 @@
         {
           "name": "SIDE_PANEL_WIDTH",
           "kind": "const",
-          "code": "/**\n * A docked, non-modal side panel: the standard side sheet of Material 3, where Sheet is the modal\n * one. It sits beside the content in the page's own layout and pushes it aside, so the page stays\n * visible, scrollable and usable while the panel is open. That is the difference that matters: an\n * item opened from a board or a list can be read and edited while the board is still in view, and\n * another item can be opened from the board without closing anything first.\n *\n * Non-modal means no scrim, no focus trap and no portal. Focus moves to the panel's heading when it\n * opens, Escape inside the panel closes it, and closing returns focus to whatever opened it, when\n * focus was still in the panel.\n *\n * The leading edge is a resize handle: a vertical `separator` with a value, dragged with a pointer\n * or moved with the arrow keys, so the width is never pointer-only.\n *\n * Below the md breakpoint (768px) there is no room to dock, so it covers the screen instead,\n * edge to edge, like a full-screen Dialog.\n *\n * Contrast: the panel paints surface.base, so the title reuses \"text.primary on surface.base\", the\n * eyebrow, description and close glyph \"text.secondary on surface.base\", and focus rings \"focus.ring\n * on surface.base\". The handle's line at rest is the hairline (decorative, the separator's value is\n * announced); hovered, dragged or focused it is accent.signal.indicator, the board's own\n * drop-indicator colour.\n */\n\nexport const SIDE_PANEL_WIDTH = { default: 560, min: 360, max: 960, step: 32 } as const …",
+          "code": "/**\n * A docked, non-modal side panel: the standard side sheet of Material 3, where Sheet is the modal\n * one. It sits beside the content in the page's own layout and pushes it aside, so the page stays\n * visible, scrollable and usable while the panel is open. That is the difference that matters: an\n * item opened from a board or a list can be read and edited while the board is still in view, and\n * another item can be opened from the board without closing anything first.\n *\n * Non-modal means no scrim, no focus trap and no portal. Focus moves to the panel's heading when it\n * opens, Escape inside the panel closes it, and closing returns focus to whatever opened it, when\n * focus was still in the panel.\n *\n * The leading edge is a resize handle: a vertical `separator` with a value, dragged with a pointer\n * or moved with the arrow keys, so the width is never pointer-only (`useEdgeResize`, shared with\n * Sidebar).\n *\n * Below the md breakpoint (768px) there is no room to dock, so it covers the screen instead,\n * edge to edge, like a full-screen Dialog.\n *\n * Contrast: the panel paints surface.base, so the title reuses \"text.primary on surface.base\", the\n * eyebrow, description and close glyph \"text.secondary on surface.base\", and focus rings \"focus.ring\n * on surface.base\". The handle's line at rest is the hairline (decorative, the separator's value is\n * announced); hovered, dragged or focused it is accent.signal.indicator, the board's own\n * drop-indicator colour.\n */\n\nexport const SIDE_PANEL_WIDTH = { default: 560, min: 360, max: 960, step: 32 } as const …",
           "from": "src/components/organisms/side-panel/SidePanel"
         }
       ],
@@ -14064,7 +14080,7 @@
       "title": "Sidebar",
       "tier": "organisms",
       "slug": "sidebar",
-      "summary": "The navigation down the side of an app. It holds groups of pages, each page with an icon and an optional count. Groups can fold away, and there is room for a header and an account line.",
+      "summary": "The navigation down the side of an app. It holds groups of pages, each page with an icon and an optional count or badge. Groups can fold away, there is room for a header and an account line, and its edge can be dragged to make it wider or narrower.",
       "useWhen": "App navigation down the side: grouped pages with icons and counts.",
       "notFor": "A site header with a few links: use Navbar.",
       "source": "src/components/organisms/sidebar/Sidebar.tsx",
@@ -14072,6 +14088,7 @@
       "imports": [
         {
           "names": [
+            "SIDEBAR_WIDTH",
             "Sidebar"
           ],
           "from": "src/components/organisms/sidebar/Sidebar"
@@ -14086,7 +14103,7 @@
         {
           "name": "groups",
           "type": "SidebarGroup[]",
-          "description": "Required. Each group has title, icon, items, collapsible and defaultOpen, and optionally action (a small icon button at the right end of the title row, beside the fold toggle, never inside it) footer (under the items, lined up with them, hidden while the group is folded), count (a short right-aligned readout in the data font, such as \"2/2\", read as part of the toggle’s name) onOpenChange (called with the new state when the reader folds or unfolds it) and open (controls the fold from outside, paired with onOpenChange, for a page that opens one group and folds the rest). Each item can carry count (a number in the data font), bar (a 2px MeterBar under the item), children (pages under it, indented one level behind a fold toggle named \"<label> items\"; one level only), defaultOpen (whether those children start shown, false by default, always true when one of them is current) and action (a small icon button at the right of the row, shown on hover and on focus). Labels truncate in a narrow column instead of pushing the count out."
+          "description": "Required. Each group has title, icon, items, collapsible and defaultOpen, and optionally action (a small icon button at the right end of the title row, beside the fold toggle, never inside it) footer (under the items, lined up with them, hidden while the group is folded), count (a short right-aligned readout in the data font, such as \"2/2\", read as part of the toggle’s name) onOpenChange (called with the new state when the reader folds or unfolds it) and open (controls the fold from outside, paired with onOpenChange, for a page that opens one group and folds the rest). Each item can carry count (a number in the data font), badge ({ text, tone, label? }: a solid Badge in a status tone after the label and before the count, never cut short, heard after a comma as label, or text when there is no label), bar (a 2px MeterBar under the item), children (pages under it, indented one level behind a fold toggle named \"<label> items\"; one level only), defaultOpen (whether those children start shown, false by default, always true when one of them is current) and action (a small icon button at the right of the row, shown on hover and on focus). Labels truncate in a narrow column instead of pushing the count out."
         },
         {
           "name": "header",
@@ -14105,9 +14122,42 @@
           "description": "Pass your router's link component here. Map href to its own prop, and pass className, aria-current and onClick through."
         },
         {
+          "name": "width",
+          "type": "number",
+          "description": "The width in pixels. With onWidthChange, the width the handle starts from: store what onWidthChange reports and pass it back here. Alone, a fixed width. Clamped to minWidth and maxWidth. Leave it out and the Sidebar fills its column, or takes the width a className gives it."
+        },
+        {
+          "name": "onWidthChange",
+          "type": "(width: number) => void",
+          "description": "Turns on the resize handle, and is called with each new width from a drag or a key. Store the value (in localStorage, say) so the Sidebar opens at the same width next time. Without it there is no handle. SIDEBAR_WIDTH, exported beside the component, holds the bounds, the 256px starting width used when width is left out, and the 16px keyboard step."
+        },
+        {
+          "name": "minWidth",
+          "type": "number",
+          "default": "200",
+          "description": "The narrowest the handle can make it."
+        },
+        {
+          "name": "maxWidth",
+          "type": "number",
+          "default": "400",
+          "description": "The widest the handle can make it."
+        },
+        {
+          "name": "resizeLabel",
+          "type": "string",
+          "default": "'Resize sidebar'",
+          "description": "The resize handle's accessible name."
+        },
+        {
           "name": "className",
           "type": "string",
-          "description": "Added to the root classes. Where two Tailwind utility classes clash, the later one wins."
+          "description": "Added to the root classes. Where two Tailwind utility classes clash, the later one wins. className=\"border-e-0\" turns off the inline-end border, where nothing sits beside the Sidebar (in a Sheet, or when your layout draws the line itself). With a resize handle, keep at least 8px of end padding (the Sidebar sets pe-2 itself; more is fine) so the handle never covers an action, and scroll a tall Sidebar from a parent, not with overflow on the Sidebar itself: the handle would scroll away with the items."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The nav's id, which the resize handle's aria-controls names. One is generated when you give none."
         },
         {
           "name": "ref",
@@ -14119,13 +14169,25 @@
         {
           "name": "SidebarItem",
           "kind": "type",
-          "code": "export type SidebarItem = {\r\n  label: string\r\n  href: string\r\n  /** An icon, drawn aria-hidden; the label carries the meaning. */\r\n  icon?: ReactNode\r\n  current?: boolean\r\n  /** A number shown at the end of the item and read as part of its name (\"Orders 12\"). */\r\n  count?: number\r\n  /** A 2px bar under the item (the MeterRow bar), inset to the item's padding. */\r\n  bar?: Omit<MeterBarProps, 'className'>\r\n  /** Pages under this one (a project's tasks), indented one level and folded by a chevron button\r\n   *  beside the link, named \"<label> items\", with aria-expanded. One level only: a child's\r\n   *  own children are not drawn. */\r\n  children?: SidebarItem[]\r\n  /** Whether the children start shown. Ignored when a child is current: the item then starts open,\r\n   *  and opens again if the current page moves into it later. @default false */\r\n  defaultOpen?: boolean\r\n  /** A small icon button at the right of the row (a ghost size=\"sm\" IconButton: \"New task in\r\n   *  Spring restock\"). It is a sibling of the link, never inside it, and shows on hover and while\r\n   *  anything in the row has focus; it stays in the tab order the whole time. A sibling row without\r\n   *  one keeps that width free, so the counts line up: keep it to one sm icon button. */\r\n  action?: ReactNode\r\n}",
+          "code": "export type SidebarItem = {\r\n  label: string\r\n  href: string\r\n  /** An icon, drawn aria-hidden; the label carries the meaning. */\r\n  icon?: ReactNode\r\n  current?: boolean\r\n  /** A number shown at the end of the item and read as part of its name (\"Orders 12\"). */\r\n  count?: number\r\n  /** A solid Badge after the label and before the count: \"2\" in the warning tone for two tasks\r\n   *  waiting in review. It never truncates; the label does. Its words join the link's name after a\r\n   *  comma: `label` when given (\"Spring restock, 2 in review\"), else `text` (\"Spring restock, 2\"). */\r\n  badge?: SidebarItemBadge\r\n  /** A 2px bar under the item (the MeterRow bar), inset to the item's padding. */\r\n  bar?: Omit<MeterBarProps, 'className'>\r\n  /** Pages under this one (a project's tasks), indented one level and folded by a chevron button\r\n   *  beside the link, named \"<label> items\", with aria-expanded. One level only: a child's\r\n   *  own children are not drawn. */\r\n  children?: SidebarItem[]\r\n  /** Whether the children start shown. Ignored when a child is current: the item then starts open,\r\n   *  and opens again if the current page moves into it later. @default false */\r\n  defaultOpen?: boolean\r\n  /** A small icon button at the right of the row (a ghost size=\"sm\" IconButton: \"New task in\r\n   *  Spring restock\"). It is a sibling of the link, never inside it, and shows on hover and while\r\n   *  anything in the row has focus; it stays in the tab order the whole time. A sibling row without\r\n   *  one keeps that width free, so the counts line up: keep it to one sm icon button. */\r\n  action?: ReactNode\r\n}",
+          "from": "src/components/organisms/sidebar/Sidebar"
+        },
+        {
+          "name": "SidebarItemBadge",
+          "kind": "type",
+          "code": "export type SidebarItemBadge = {\r\n  /** What the badge shows: a short number or word. */\r\n  text: string\r\n  /** A status tone, as Badge's: 'warning' for something waiting on the reader. */\r\n  tone: NonNullable<BadgeProps['tone']>\r\n  /** How a screen reader says it, when the text alone would not make sense: \"2 in review\" for \"2\". */\r\n  label?: string\r\n}",
           "from": "src/components/organisms/sidebar/Sidebar"
         },
         {
           "name": "SidebarGroup",
           "kind": "type",
           "code": "export type SidebarGroup = {\r\n  /** Also the React key for this group; unique within a Sidebar. */\r\n  title: string\r\n  /** Drawn before the title, aria-hidden; the title alone names the group. */\r\n  icon?: ReactNode\r\n  items: SidebarItem[]\r\n  /** @default true */\r\n  collapsible?: boolean\r\n  /** Ignored when the group holds the current item, which always starts open. @default true */\r\n  defaultOpen?: boolean\r\n  /** Drawn at the far right of the title row: a small icon button, e.g. a ghost size=\"sm\" Button\r\n   *  with a Plus icon and aria-label=\"New project\". It sits beside the fold toggle, never inside it,\r\n   *  so pressing it does not open or close the group. The title truncates before it is pushed out. */\r\n  action?: ReactNode\r\n  /** Drawn under the items, inside the group, lined up with the items' left edge and padding: an\r\n   *  \"Add project\" button. Hidden (and unreachable by Tab) while the group is folded. */\r\n  footer?: ReactNode\r\n  /** Right-aligned data before the chevron (\"2/2\"). Read as part of the toggle's name. */\r\n  count?: string\r\n  /** Called when the reader folds or unfolds the group. */\r\n  onOpenChange?: (open: boolean) => void\r\n  /** Controls the fold from outside, for a page that opens one group and folds the rest (for\r\n   *  example to reveal an item picked elsewhere). Pair it with onOpenChange. Unset, the group keeps\r\n   *  its own state. */\r\n  open?: boolean\r\n}",
+          "from": "src/components/organisms/sidebar/Sidebar"
+        },
+        {
+          "name": "SIDEBAR_WIDTH",
+          "kind": "const",
+          "code": "/** The resize bounds, the width a resizable Sidebar starts at when none is given, and the arrow\r\n *  key step (Shift moves four steps). */\r\nexport const SIDEBAR_WIDTH = { default: 256, min: 200, max: 400, step: 16 } as const",
           "from": "src/components/organisms/sidebar/Sidebar"
         }
       ],
@@ -14147,23 +14209,40 @@
             "Space"
           ],
           "does": "Folds and unfolds a group or an item's children."
+        },
+        {
+          "keys": [
+            "←",
+            "→"
+          ],
+          "does": "On the resize handle: narrower and wider by 16px, by 64px with Shift."
+        },
+        {
+          "keys": [
+            "Home",
+            "End"
+          ],
+          "does": "On the resize handle: the narrowest and the widest."
         }
       ],
       "dos": [
         "Only show counts for things that need attention: open orders, not total products.",
         "Keep the group that holds the current page open.",
-        "On a narrow screen, put the whole sidebar in a Sheet behind a button."
+        "On a narrow screen, put the whole sidebar in a Sheet behind a button.",
+        "Give a badge a label that says what its number counts: { text: '2', tone: 'warning', label: '2 in review' }.",
+        "Remember the width people drag it to."
       ],
       "donts": [
         "Don't nest groups inside groups, or items more than one level deep.",
         "Don't give the action a second job. It does one thing to its item, such as New task.",
-        "Don't show a count of zero. Leave it off.",
+        "Don't show a count of zero, or a badge of zero. Leave it off.",
+        "Don't use a badge for a plain total. It marks something waiting on the reader; a total is a count.",
         "Don't rely on icons alone. Every item keeps its label."
       ],
       "anatomy": [
         {
           "part": "nav",
-          "description": "The navigation region. Screen readers call it by the label prop."
+          "description": "The navigation region. Screen readers call it by the label prop. A strong hairline on its inline-end edge (the right, in left-to-right text) keeps it separate from the main content. Inside a Sheet, where nothing sits beside it, pass className=\"border-e-0\"."
         },
         {
           "part": "Group title",
@@ -14171,7 +14250,11 @@
         },
         {
           "part": "Item",
-          "description": "An icon, a label and an optional count. The current page gets the fill, plus aria-current, an ARIA attribute (Accessible Rich Internet Applications, the labels screen readers rely on) that tells screen readers this is the page you are on."
+          "description": "An icon, a label and an optional badge and count. The current page gets the selected look the NavRail and Tabs share: the neutral surface.selected, primary text in semibold, and a 2px signal bar on its inline-start edge. Orange is only that bar, never a fill. It also gets aria-current, an ARIA attribute (Accessible Rich Internet Applications, the labels screen readers rely on) that tells screen readers this is the page you are on. Hovering a resting item adds a 12% signal tint."
+        },
+        {
+          "part": "Item badge",
+          "description": "Optional. A solid Badge in a status tone, after the label and before the count, at the end of the row: \"2\" in warning for two tasks waiting in review. A long label is cut short with an ellipsis; the badge never is. Screen readers hear it as part of the link's name, after a comma: the badge's label when you give one (\"Spring restock, 2 in review\"), else its text (\"Spring restock, 2\"). Give a label whenever the text is a bare number."
         },
         {
           "part": "Nested items",
@@ -14188,6 +14271,10 @@
         {
           "part": "Group footer",
           "description": "Optional. Under the group's items and lined up with them: an Add project button. It folds away with the items."
+        },
+        {
+          "part": "Resize handle",
+          "description": "Only with onWidthChange. An 8px strip just inside the inline-end edge, over 8px of end padding the Sidebar keeps free for it, so it never covers an action or a fold toggle: a vertical separator (role=\"separator\") whose value is the width, between minWidth and maxWidth. Drag it, or focus it and use the arrow keys. Its line turns accent.signal.indicator on hover, on focus and while dragging, and its focus ring is drawn inside it, so a parent that clips never hides it. The same behaviour as the SidePanel's edge, from one shared hook."
         },
         {
           "part": "Header",
@@ -14216,8 +14303,16 @@
           "source": "const METER_GROUPS: SidebarGroup[] = [\n  {\n    title: 'Warehouses',\n    icon: <Warehouse />,\n    count: '3/4',\n    items: [\n      { label: 'North depot and loading bay', href: '#north', icon: <Box />, count: 412, bar: { value: 412, max: 600, color: 'teal' } },\n      { label: 'Harbour store', href: '#harbour', icon: <Box />, count: 268, bar: { value: 268, max: 600, color: 'teal' } },\n      { label: 'East yard', href: '#east', icon: <Box />, count: 74, bar: { value: 74, max: 600, color: 'teal' } },\n    ],\n  },\n]\n\n<div className=\"max-w-48\">\n  <Sidebar label=\"Warehouse navigation\" groups={METER_GROUPS} />\n</div>"
         },
         {
+          "caption": "Resizable: drag the edge, or focus it and use the arrow keys, between 200 and 400px",
+          "source": "const GROUPS: SidebarGroup[] = [\n  {\n    title: 'Operations',\n    icon: <Warehouse />,\n    items: [\n      { label: 'Overview', href: '#overview', icon: <LayoutDashboard /> },\n      { label: 'Orders', href: '#orders', icon: <Package />, current: true, count: 12 },\n      { label: 'Shipments', href: '#shipments', icon: <Truck /> },\n      { label: 'Returns', href: '#returns', icon: <Inbox />, count: 3 },\n    ],\n  },\n  {\n    title: 'Catalogue',\n    icon: <Boxes />,\n    defaultOpen: false,\n    items: [\n      { label: 'Products', href: '#products', icon: <Box /> },\n      { label: 'Inventory', href: '#inventory', icon: <Map /> },\n    ],\n  },\n  {\n    title: 'Account',\n    icon: <UserCog />,\n    collapsible: false,\n    items: [\n      { label: 'Settings', href: '#settings', icon: <Settings /> },\n      { label: 'Team', href: '#team', icon: <Users /> },\n    ],\n  },\n]\n\nconst newTask = (project: string) => (\n  <IconButton label={`New task in ${project}`} variant=\"ghost\" size=\"sm\">\n    <Plus aria-hidden=\"true\" />\n  </IconButton>\n)\n\nconst NESTED_GROUPS: SidebarGroup[] = [\n  {\n    title: 'Projects',\n    icon: <FolderKanban />,\n    items: [\n      {\n        label: 'Spring restock',\n        href: '#spring-restock',\n        icon: <Folder />,\n        count: 2,\n        action: newTask('Spring restock'),\n        children: [\n          { label: 'Count bay 4', href: '#count-bay-4', icon: <Circle />, current: true },\n          { label: 'Order shelf labels', href: '#order-labels', icon: <CircleCheck /> },\n        ],\n      },\n      {\n        label: 'Warehouse move',\n        href: '#warehouse-move',\n        icon: <Folder />,\n        action: newTask('Warehouse move'),\n        children: [\n          { label: 'Book the trucks', href: '#book-trucks', icon: <Circle /> },\n          { label: 'Label the racks', href: '#label-racks', icon: <Circle /> },\n        ],\n      },\n      { label: 'Returns audit', href: '#returns-audit', icon: <Folder />, count: 14 },\n    ],\n  },\n]\n\nconst RESIZABLE_GROUPS: SidebarGroup[] = [\n  {\n    ...NESTED_GROUPS[0],\n    action: (\n      <IconButton label=\"New project\" variant=\"ghost\" size=\"sm\">\n        <Plus aria-hidden=\"true\" />\n      </IconButton>\n    ),\n  },\n  GROUPS[2],\n]\n\nfunction ResizableExample() {\n  const [width, setWidth] = useState<number>(SIDEBAR_WIDTH.default)\n  return (\n    <div className=\"flex min-w-0\">\n      <Sidebar label=\"Resizable navigation\" groups={RESIZABLE_GROUPS} header={HEADER} width={width} onWidthChange={setWidth} />\n      <div className=\"hidden min-w-0 flex-1 flex-col gap-2 p-6 sm:flex\">\n        <p className=\"font-display font-semibold\">Orders</p>\n        <p className=\"font-data text-sm text-[var(--color-text-secondary)]\">Sidebar: {width}px</p>\n      </div>\n    </div>\n  )\n}\n\nconst HEADER = <p className=\"font-display font-semibold\">Hexline ops</p>\n\n<ResizableExample />"
+        },
+        {
+          "caption": "A warning badge for tasks waiting in review: the label truncates, the badge stays whole",
+          "source": "const BADGE_GROUPS: SidebarGroup[] = [\n  {\n    title: 'Projects',\n    icon: <FolderKanban />,\n    items: [\n      { label: 'Spring restock', href: '#spring-restock', icon: <Folder />, current: true, badge: { text: '2', tone: 'warning', label: '2 in review' } },\n      { label: 'Warehouse move and the new loading bay', href: '#warehouse-move', icon: <Folder />, badge: { text: '1', tone: 'warning', label: '1 in review' } },\n      { label: 'Returns audit', href: '#returns-audit', icon: <Folder /> },\n    ],\n  },\n]\n\n<div className=\"max-w-60\">\n  <Sidebar label=\"Projects with reviews\" groups={BADGE_GROUPS} />\n</div>"
+        },
+        {
           "caption": "In a sheet on a narrow screen: picking a link closes the sheet, through renderLink",
-          "source": "const GROUPS: SidebarGroup[] = [\n  {\n    title: 'Operations',\n    icon: <Warehouse />,\n    items: [\n      { label: 'Overview', href: '#overview', icon: <LayoutDashboard /> },\n      { label: 'Orders', href: '#orders', icon: <Package />, current: true, count: 12 },\n      { label: 'Shipments', href: '#shipments', icon: <Truck /> },\n      { label: 'Returns', href: '#returns', icon: <Inbox />, count: 3 },\n    ],\n  },\n  {\n    title: 'Catalogue',\n    icon: <Boxes />,\n    defaultOpen: false,\n    items: [\n      { label: 'Products', href: '#products', icon: <Box /> },\n      { label: 'Inventory', href: '#inventory', icon: <Map /> },\n    ],\n  },\n  {\n    title: 'Account',\n    icon: <UserCog />,\n    collapsible: false,\n    items: [\n      { label: 'Settings', href: '#settings', icon: <Settings /> },\n      { label: 'Team', href: '#team', icon: <Users /> },\n    ],\n  },\n]\n\nconst HEADER = <p className=\"font-display font-semibold\">Hexline ops</p>\n\nconst FOOTER = <p className=\"text-xs text-[var(--color-text-secondary)]\">Signed in as Ana Pop</p>\n\nconst closeOnChoose = ({ onClick, ...props }: LinkRenderProps) => (\n  <SheetClose asChild type={undefined}>\n    <a {...props} onClick={onClick} />\n  </SheetClose>\n)\n\n<Sheet>\n  <SheetTrigger asChild>\n    <Button variant=\"secondary\">Open navigation</Button>\n  </SheetTrigger>\n  <SheetContent side=\"left\" title=\"Navigation\">\n    <Sidebar\n      label=\"Dashboard navigation, in a sheet\"\n      groups={GROUPS}\n      header={HEADER}\n      footer={FOOTER}\n      renderLink={closeOnChoose}\n    />\n  </SheetContent>\n</Sheet>"
+          "source": "const GROUPS: SidebarGroup[] = [\n  {\n    title: 'Operations',\n    icon: <Warehouse />,\n    items: [\n      { label: 'Overview', href: '#overview', icon: <LayoutDashboard /> },\n      { label: 'Orders', href: '#orders', icon: <Package />, current: true, count: 12 },\n      { label: 'Shipments', href: '#shipments', icon: <Truck /> },\n      { label: 'Returns', href: '#returns', icon: <Inbox />, count: 3 },\n    ],\n  },\n  {\n    title: 'Catalogue',\n    icon: <Boxes />,\n    defaultOpen: false,\n    items: [\n      { label: 'Products', href: '#products', icon: <Box /> },\n      { label: 'Inventory', href: '#inventory', icon: <Map /> },\n    ],\n  },\n  {\n    title: 'Account',\n    icon: <UserCog />,\n    collapsible: false,\n    items: [\n      { label: 'Settings', href: '#settings', icon: <Settings /> },\n      { label: 'Team', href: '#team', icon: <Users /> },\n    ],\n  },\n]\n\nconst HEADER = <p className=\"font-display font-semibold\">Hexline ops</p>\n\nconst FOOTER = <p className=\"text-xs text-[var(--color-text-secondary)]\">Signed in as Ana Pop</p>\n\nconst closeOnChoose = ({ onClick, ...props }: LinkRenderProps) => (\n  <SheetClose asChild type={undefined}>\n    <a {...props} onClick={onClick} />\n  </SheetClose>\n)\n\n<Sheet>\n  <SheetTrigger asChild>\n    <Button variant=\"secondary\">Open navigation</Button>\n  </SheetTrigger>\n  <SheetContent side=\"left\" title=\"Navigation\">\n    <Sidebar\n      label=\"Dashboard navigation, in a sheet\"\n      groups={GROUPS}\n      header={HEADER}\n      footer={FOOTER}\n      renderLink={closeOnChoose}\n      className=\"border-e-0\"\n    />\n  </SheetContent>\n</Sheet>"
         }
       ],
       "closed": true

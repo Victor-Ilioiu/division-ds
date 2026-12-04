@@ -5,6 +5,7 @@
         "base": { "$type": "color", "$value": "#07080b" },
         "sunken": { "$type": "color", "$value": "#0d1016" },
         "raised": { "$type": "color", "$value": "rgba(40, 52, 69, 0.42)" },
+        "selected": { "$type": "color", "$value": "#202a38", "$description": "The surface of any selected, current or pressed item: a picked option, a segment, the current page, a pressed toggle, the current navigation item. A literal here, not a ramp mix: the dark ramp has no stop this close to the page. Opaque, a step lighter than surface.raised composited over surface.base (about #151a23), and neutral so it never reads as the orange hover wash. Text on it is text.primary and gated; the 2px accent.signal.indicator bar beside it is gated too." },
         "scrim": { "$type": "color", "$value": "rgba(0, 0, 0, 0.6)", "$description": "Dims the page behind a dialog, sheet or the command palette. The dimmed page is inert and hidden from assistive tech and carries no contrast obligation of its own. Toasts render inside the innermost open overlay's own outlet: one raised while it is open, and every one already showing when it opens, which moves in and is announced again. They stay inside the focus trap and visible to assistive tech; the next Escape closes the overlay unless focus is inside the toast." },
         "overlay": { "$type": "color", "$value": "rgba(13, 16, 22, 0.85)", "$description": "A panel floating over a canvas (the KnowledgeGraph callout and cluster pills): surface.sunken at 85%. Text on it is gated composited over surface.sunken." }
       },

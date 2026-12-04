@@ -55,7 +55,9 @@ const RING =
 /**
  * An email field, a consent line and a submit button; then, once `onSubmit` resolves, a success
  * message in the form's place. Built from FormField, Input, Button and ErrorSummary, and it
- * validates the way every form here does.
+ * validates the way every form here does. The submit is a secondary Button: a sign-up sits in a
+ * footer or an aside, and a page has at most one primary (filled orange) button, which belongs to
+ * its own main action.
  *
  * **Errors** appear on blur or submit, never on a keystroke (`useFieldErrors`). A failed submit
  * fills an ErrorSummary at the top and moves focus to it, so what went wrong is heard even when
@@ -84,7 +86,7 @@ const RING =
  * surface.sunken"; consent and success body "text.secondary on surface.base"; errors
  * "accent.hostile.text on surface.base"; required marker "accent.signal.text on surface.base";
  * success icon "accent.ok.text on surface.base"; rings "focus.ring on surface.base"; submit
- * "accent.signal.ink on accent.signal.fill"; the field "control border (over control fill) on
+ * "button secondary border on surface.base"; the field "control border (over control fill) on
  * surface.base", "control border on control fill", "control border, invalid, on control fill",
  * "control border, invalid (over control fill), on surface.base".
  */
@@ -210,7 +212,7 @@ export function NewsletterForm({
             {consent}
           </p>
           <div className="flex flex-col gap-2">
-            <Button type="submit" fullWidth loading={pending} loadingLabel={busyLabel} aria-describedby={consentId}>
+            <Button type="submit" variant="secondary" fullWidth loading={pending} loadingLabel={busyLabel} aria-describedby={consentId}>
               {submitLabel}
             </Button>
             {/* Persistent and sr-only whatever it holds; the visible, aria-hidden paragraph under

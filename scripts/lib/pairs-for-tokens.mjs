@@ -100,6 +100,14 @@ export function pairsForTokens(t, control) {
         { name: `severity.${s}.text on surface.raised (over surface.base)`, fg: t[`--color-severity-${s}-text`], bg: t['--color-surface-raised'], backdrop: page, minRatio: 4.5 },
         { name: `severity.${s}.ink on severity.${s}.fill`, fg: t[`--color-severity-${s}-ink`], bg: t[`--color-severity-${s}-fill`], minRatio: 4.5 },
       ]),
+    // The neutral selected look (any selected, current or pressed item): primary text on
+    // surface.selected, and the 2px accent.signal.indicator bar beside it, which is the only
+    // orange on a current item.
+    { name: 'text.primary on surface.selected', fg: t['--color-text-primary'], bg: t['--color-surface-selected'], minRatio: 4.5 },
+    { name: 'accent.signal.indicator bar on surface.selected', fg: t['--color-accent-signal-indicator'], bg: t['--color-surface-selected'], minRatio: 3 },
+    // A focused fill tab's ring is inset, so it lands on the selected surface; so does the Sidebar
+    // resize handle's ring, drawn inside the nav's edge, when the row beside it is current.
+    { name: 'focus.ring on surface.selected', fg: t['--color-focus-ring'], bg: t['--color-surface-selected'], minRatio: 3 },
     // Text on a selected item: the indicator's own ink, picked with it by the theme builder.
     { name: 'accent.signal.indicator-ink on accent.signal.indicator', fg: t['--color-accent-signal-indicator-ink'], bg: t['--color-accent-signal-indicator'], minRatio: 4.5 },
     { name: 'focus.ring on surface.base', fg: t['--color-focus-ring'], bg: page, minRatio: 3 },
@@ -160,15 +168,15 @@ export function pairsForTokens(t, control) {
       bg: controlFill,
       minRatio: 3,
     },
-    // The sidebar's active nav item is the system's fill-selection grammar applied to the
-    // chrome (it used to be a 2px left stripe, which this system's own rules ban and which used
-    // fill nowhere). Named as its own pairs rather than leaned on the generic ink-on-fill and
-    // fill-on-page rows above, for the same reason text.muted got its own surface.raised pair:
-    // the obligation is per-USE, not per-token, and a use that nothing names is a use nothing
-    // re-measures when a token moves. The label is text on the fill; the fill is the only thing
-    // that marks the current page to a sighted reader, so it is measured against the page too.
-    { name: 'sidebar active item ink on signal indicator', fg: t['--color-accent-signal-indicator-ink'], bg: t['--color-accent-signal-indicator'], minRatio: 4.5 },
-    { name: 'sidebar active item fill on surface.base', fg: t['--color-accent-signal-indicator'], bg: page, minRatio: 3 },
+    // The orange indicator as a fill and as a state boundary. Selected and current items are
+    // neutral now (surface.selected, above); the indicator fill survives where a row is a POINTER
+    // rather than a place: the CommandPalette's highlighted option (ink on the fill) and the
+    // border an interactive Card shows on hover and focus. Named as their own pairs rather than
+    // leaned on the generic ink-on-fill and fill-on-page rows above, for the same reason
+    // text.muted got its own surface.raised pair: the obligation is per-USE, not per-token, and a
+    // use that nothing names is a use nothing re-measures when a token moves.
+    { name: 'highlighted option ink on accent.signal.indicator', fg: t['--color-accent-signal-indicator-ink'], bg: t['--color-accent-signal-indicator'], minRatio: 4.5 },
+    { name: 'state boundary (accent.signal.indicator) on surface.base', fg: t['--color-accent-signal-indicator'], bg: page, minRatio: 3 },
     // The docs section index ("01 EXAMPLES" and its four siblings on every component page) is
     // the numerals motif applied to the chrome: the significant digit is `accent.signal.indicator`,
     // the theme-INVARIANT step, not the theme-adaptive `.text` one every other piece of orange

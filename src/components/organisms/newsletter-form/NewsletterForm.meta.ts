@@ -73,7 +73,7 @@ export const meta: ComponentMeta = {
       description:
         "The field's label and the name screen readers say for it, as one string. Say what the address is for when the page might have another email field, such as a footer under a sign-in form.",
     },
-    { name: 'submitLabel', type: 'string', default: "'Subscribe'", description: 'The button text.' },
+    { name: 'submitLabel', type: 'string', default: "'Subscribe'", description: 'The button text. The button is secondary, so a sign-up in a footer never competes with the page’s one primary action.' },
     {
       name: 'busyLabel',
       type: 'string',

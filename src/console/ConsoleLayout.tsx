@@ -2,7 +2,7 @@ import { Suspense, useEffect, useMemo, useState, type ReactElement } from 'react
 import { Link as RouterLink, matchPath, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { BellRing, Info, LayoutDashboard, Menu, Pause, Play, Sparkles, Warehouse } from 'lucide-react'
 import { Avatar } from '../components/atoms/avatar/Avatar'
-import { Button } from '../components/atoms/button/Button'
+import { Button, pressedButtonClasses } from '../components/atoms/button/Button'
 import { IconButton } from '../components/atoms/icon-button/IconButton'
 import { Spinner } from '../components/atoms/spinner/Spinner'
 import { TooltipProvider } from '../components/atoms/tooltip/Tooltip'
@@ -236,8 +236,8 @@ function Shell() {
         >
           Skip to content
         </a>
-        <div className="hidden md:block sticky top-0 h-screen border-r border-[var(--color-border-hairline)] px-3 py-5">
-          <ConsoleNav path={path} className="h-full" />
+        <div className="hidden md:block sticky top-0 h-screen">
+          <ConsoleNav path={path} className="h-full px-3 py-5" />
         </div>
         <div className="flex min-h-screen min-w-0 flex-col">
           <header className="sticky top-0 z-10 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-b border-[var(--color-border-hairline)] bg-[var(--color-surface-base)] px-4 py-2 md:px-8">
@@ -251,7 +251,8 @@ function Shell() {
               <DocsSearch commands={commands} />
               {onAssistantPage ? null : wide ? (
                 <Button
-                  variant={assistantOpen ? 'primary' : 'secondary'}
+                  variant="secondary"
+                  className={assistantOpen ? pressedButtonClasses : undefined}
                   size="sm"
                   iconStart={<Sparkles />}
                   aria-expanded={assistantOpen}
@@ -280,7 +281,7 @@ function Shell() {
                     <Menu aria-hidden="true" className="w-5 h-5" />
                   </IconButton>
                   <SheetContent side="right" title="Menu">
-                    <ConsoleNav path={path} />
+                    <ConsoleNav path={path} className="border-e-0" />
                     <div className="mt-4 border-t border-[var(--color-border-hairline)] pt-4">
                       <BackToDocs />
                     </div>

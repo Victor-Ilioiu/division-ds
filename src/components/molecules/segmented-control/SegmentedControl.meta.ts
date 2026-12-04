@@ -6,13 +6,13 @@ export const meta: ComponentMeta = {
   tier: 'molecules',
   slug: 'segmented-control',
   summary:
-    "Two to five options in one framed row, with one selected. It changes what's on screen in place. Under the hood it's a radio group: Tab stops on it once, the arrow keys move and select, and the selected option has a signal fill with ink text.",
+    "Two to five options in one framed row, with one selected. It changes what's on screen in place. Under the hood it's a radio group: Tab stops on it once, the arrow keys move and select, and the selected option takes the neutral selected look: a selected surface, primary text and a 2px signal underline.",
   useWhen: 'Switching the view of the same content in place: Board or Table, 24 h or 7 d.',
   notFor: 'Panels of different content: use Tabs. A choice in a form: use Radio.',
   anatomy: [
     { part: 'Group', description: "A radiogroup named by label, framed with the control hairline. It scrolls sideways if it's too wide." },
     { part: 'Option', description: 'A radio with a monospace label and an optional icon, the same height as a Button at sm or md.' },
-    { part: 'Selected option', description: 'Signal fill, ink text, semibold. Its focus ring is drawn in ink.' },
+    { part: 'Selected option', description: 'The neutral selected surface with primary text in semibold, and a 2px signal underline. Its focus ring is the default one.' },
   ],
   props: [
     { name: 'label', type: 'string', description: 'Required. Names the group: "View", "Range".' },

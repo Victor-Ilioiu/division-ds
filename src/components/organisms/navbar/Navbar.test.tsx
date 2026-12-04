@@ -43,6 +43,18 @@ describe('Navbar', () => {
     expect(within(nav).getByRole('link', { name: 'Replicas' })).not.toHaveAttribute('aria-current')
   })
 
+  it('shows the current link on the neutral selected surface with a 2px signal underline, never an orange fill', () => {
+    render(<Store />)
+    const nav = screen.getByRole('navigation', { name: 'Store' })
+    const current = within(nav).getByRole('link', { name: 'Optics' })
+    expect(current).toHaveClass('bg-[var(--color-surface-selected)]', 'text-[var(--color-text-primary)]', 'font-semibold')
+    expect(current.className).toContain('shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]')
+    expect(current.className).not.toMatch(/bg-\[var\(--color-accent-signal/)
+    const rest = within(nav).getByRole('link', { name: 'Replicas' })
+    expect(rest.className).not.toContain('--color-surface-selected')
+    expect(rest.className).not.toContain('inset_0_-2px_0')
+  })
+
   it('renders the brand and the actions', () => {
     render(<Store />)
     expect(screen.getByRole('link', { name: 'Hexline' })).toBeInTheDocument()

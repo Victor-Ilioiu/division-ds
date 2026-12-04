@@ -18,7 +18,7 @@ behind it. In a project that uses the components, your own root does this
 is `font-mono text-xs font-semibold uppercase tracking-[0.18em]`. Tailwind's own size, weight
 and spacing utilities are fine; only colour is restricted to tokens.
 
-**Text size.** Secondary text is 14px or larger. 11 to 12px is for uppercase mono labels only.
+**Text size.** Secondary text is 14px or larger. 11 to 12px is for uppercase mono labels only, and NavRail item labels: 12px body, sentence case.
 
 **Cards.** To highlight or select a `Card`, set the border inline with a token:
 `style={{ border: '2px solid var(--color-accent-signal-fill)' }}`. A border utility class does

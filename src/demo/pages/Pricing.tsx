@@ -91,7 +91,8 @@ function TierCard({ tier, annual }: { tier: CareTier; annual: boolean }) {
         <TierFeatures tier={tier} />
       </CardBody>
       <CardFooter className="justify-start">
-        <Button asChild>
+        {/* Only the recommended tier is the page's primary action; the others are secondary. */}
+        <Button asChild variant={tier.recommended ? 'primary' : 'secondary'}>
           <RouterLink to={ctaHref} aria-label={`Get started with ${tier.name}`}>
             Get started
           </RouterLink>

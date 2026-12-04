@@ -85,7 +85,7 @@ function ShellExample() {
     <div className="flex h-96 w-full">
       <NavRail label="App sections" items={items} footerItems={FOOTER} className="h-full border-r border-[var(--color-border-hairline)]" />
       <div className="min-w-0 flex-1 max-w-64 pl-4 pt-2">
-        <Sidebar label={`${title} pages`} groups={PAGES[open]} />
+        <Sidebar label={`${title} pages`} groups={PAGES[open]} className="border-e-0" />
       </div>
     </div>
   )

@@ -1,6 +1,6 @@
 # Pagination
 
-> Moves through a long list one page at a time. The current page gets the signal fill. Where there are too many pages to fit, a gap stands in for the run that's hidden.
+> Moves through a long list one page at a time. The current page takes the neutral selected look, a selected surface with a 2px signal underline. Where there are too many pages to fit, a gap stands in for the run that's hidden.
 
 - **Best for:** Moving through a long list or table one page at a time.
 - **Not for:** Steps in a form: use Stepper. Fewer than two pages: don't render anything.
@@ -204,7 +204,7 @@ function TableFooterExample() {
 - **nav**: The navigation region, named 'Pagination'.
 - **Previous / Next**: Ghost IconButtons (icon-only buttons with no fill). At the first and last page they're aria-disabled rather than disabled. ARIA (Accessible Rich Internet Applications) attributes tell screen readers about a control, and aria-disabled only marks the button as unavailable. It stays a real stop when you press Tab, so keyboard focus never drops to the page body when one stops working.
 - **Page**: A small Button named 'Page n', with tabular figures (digits that all take the same width).
-- **Current page**: The primary fill, with aria-current=page so screen readers say it's the current one. It isn't disabled, so Tab still reaches it.
+- **Current page**: The neutral selected surface with primary text in semibold and a 2px signal underline, with aria-current=page so screen readers say it's the current one. It isn't disabled, so Tab still reaches it.
 - **Gap**: An ellipsis that stands for two or more hidden pages. It's aria-hidden, so screen readers skip it.
 - **First / Last**: Optional (showFirstLast). Ghost IconButtons, aria-disabled at the first and last page.
 - **Readout or page Select**: Takes the place of the page buttons when variant is 'compact' or 'select'.

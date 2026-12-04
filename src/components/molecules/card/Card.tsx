@@ -75,7 +75,7 @@ export type CardProps = HTMLAttributes<HTMLElement> & {
  * `interactive` is the system's one way to say "this whole card is a click target" (ProductCard,
  * a category tile). It adds `.card-interactive` (src/styles/elevation.css: the accent border and
  * a 4px lift on hover and on keyboard focus inside). The border is `accent.signal.fill`, a state
- * boundary, gated on the page as "sidebar active item fill on surface.base". See "Interactive
+ * boundary, gated on the page as "state boundary (accent.signal.indicator) on surface.base". See "Interactive
  * cards" in design.md.
  */
 export function Card({

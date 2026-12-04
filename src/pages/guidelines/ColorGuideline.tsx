@@ -29,9 +29,9 @@ const GROUPS: Group[] = [
   {
     title: 'Signal, the brand colour',
     intro:
-      `The one colour that means "act here". Everything else on the page is a grey, so wherever you see orange, it's an action, a selection or the focus ring (the outline that shows where the keyboard is). Orange gets three roles because it's used three ways: as a fill, as text, and as the ink (text and icons) that sits on top of that fill.`,
+      `The one colour that means "act here". Everything else on the page is a grey, so wherever you see orange, it's an action, a highlighted row or the focus ring (the outline that shows where the keyboard is). Orange gets three roles because it's used three ways: as a fill, as text, and as the ink (text and icons) that sits on top of that fill.`,
     swatches: [
-      { token: 'accent.signal.fill', kind: 'fill', role: 'Primary buttons, checked controls, the selected navigation item, progress fills.', on: 'surface.base', min: 3 },
+      { token: 'accent.signal.fill', kind: 'fill', role: 'The one primary button on a page, checked controls, progress fills. Never a selected or current item.', on: 'surface.base', min: 3 },
       { token: 'accent.signal.text', kind: 'text', role: 'Orange text on the page: eyebrows (the small label above a heading), links, highlighted words.', on: 'surface.base', min: 4.5 },
       { token: 'accent.signal.ink', kind: 'text', role: 'Text and icons placed on a signal fill, like a primary button label.', on: 'accent.signal.fill', min: 4.5 },
       { token: 'accent.signal.wash', kind: 'fill', role: 'The faint tint that appears when you hover over a navigation item or an inactive tab. Text on it switches to text.primary. The focus ring and checked controls never sit on it.' },
@@ -45,6 +45,7 @@ const GROUPS: Group[] = [
     swatches: [
       { token: 'surface.base', kind: 'fill', role: 'The page itself.' },
       { token: 'surface.sunken', kind: 'fill', role: 'Recessed areas: form control fills, tag and tooltip backgrounds.' },
+      { token: 'surface.selected', kind: 'fill', role: 'Any selected, current or pressed item: a picked option, a segment, the current page, a pressed toggle. Neutral, never orange.' },
       { token: 'surface.raised', kind: 'fill', role: `Panels and cards that sit above the page. It's see-through, so it tints whatever is under it.` },
       { token: 'surface.scrim', kind: 'fill', role: `Dims the page behind a dialog, a sheet (a panel that slides in from the edge) or the command palette. Nothing under it can be clicked or focused while it's showing.` },
     ],

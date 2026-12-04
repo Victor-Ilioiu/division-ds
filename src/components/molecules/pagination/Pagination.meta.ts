@@ -6,7 +6,7 @@ export const meta: ComponentMeta = {
   tier: 'molecules',
   slug: 'pagination',
   summary:
-    "Moves through a long list one page at a time. The current page gets the signal fill. Where there are too many pages to fit, a gap stands in for the run that's hidden.",
+    "Moves through a long list one page at a time. The current page takes the neutral selected look, a selected surface with a 2px signal underline. Where there are too many pages to fit, a gap stands in for the run that's hidden.",
   anatomy: [
     { part: 'nav', description: "The navigation region, named 'Pagination'." },
     {
@@ -18,7 +18,7 @@ export const meta: ComponentMeta = {
     {
       part: 'Current page',
       description:
-        "The primary fill, with aria-current=page so screen readers say it's the current one. It isn't disabled, so Tab still reaches it.",
+        "The neutral selected surface with primary text in semibold and a 2px signal underline, with aria-current=page so screen readers say it's the current one. It isn't disabled, so Tab still reaches it.",
     },
     { part: 'Gap', description: "An ellipsis that stands for two or more hidden pages. It's aria-hidden, so screen readers skip it." },
     { part: 'First / Last', description: 'Optional (showFirstLast). Ghost IconButtons, aria-disabled at the first and last page.' },

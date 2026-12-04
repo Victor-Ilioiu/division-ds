@@ -120,6 +120,15 @@ describe('Pricing', () => {
     expect(status).toHaveTextContent('Showing annual prices')
   })
 
+  it('only the recommended tier (Field) keeps a primary Get started; the others are secondary', () => {
+    renderPage()
+    const isPrimary = (name: string) =>
+      screen.getByRole('link', { name: `Get started with ${name}` }).className.includes('--component-button-primary-fill')
+    expect(isPrimary('Field')).toBe(true)
+    expect(isPrimary('Basic')).toBe(false)
+    expect(isPrimary('Squad')).toBe(false)
+  })
+
   // Mutation: point the CTA at '/store/create-account' unconditionally, ignoring `useSession()`'s
   // `user` -> the second assertion below fails for a signed-in render.
   it('the CTA goes to create-account signed out, and to the account page signed in', () => {

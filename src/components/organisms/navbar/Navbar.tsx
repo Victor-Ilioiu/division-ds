@@ -48,10 +48,9 @@ export type NavbarProps = {
  * Contrast rows, by exact name. Resting link: "text.secondary on surface.base", and "alert body and ghost
  * dismiss (text.secondary) on surface.raised (over surface.base)" inside a docs Example. Hovered:
  * "hover wash text (text.primary) on accent.signal.wash over surface.base" and "hover wash text
- * (text.primary) on accent.signal.wash over surface.raised (over surface.base)". Current: "accent.
- * signal.ink on accent.signal.indicator", the fill itself "sidebar active item fill on surface.base" and
- * "rating filled star (accent.signal.indicator) on surface.raised (over surface.base)". Focus: "focus.ring
- * on surface.base" and "focus ring (focus.ring) on surface.raised (over surface.base)".
+ * (text.primary) on accent.signal.wash over surface.raised (over surface.base)". Current: "text.primary on
+ * surface.selected", with a 2px underline measured as "accent.signal.indicator bar on surface.selected".
+ * Focus: "focus.ring on surface.base" and "focus ring (focus.ring) on surface.raised (over surface.base)".
  */
 const LINK = cn(
   'inline-flex items-center min-h-10 px-3 font-mono text-xs uppercase tracking-[0.12em] transition-control',
@@ -61,7 +60,10 @@ const LINK = cn(
 )
 const LINK_REST =
   'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-accent-signal-wash)]'
-const LINK_CURRENT = 'font-semibold bg-[var(--color-accent-signal-indicator)] text-[var(--color-accent-signal-indicator-ink)]'
+// Selected is neutral, with a 2px orange line under it: orange never fills a current link. The line is
+// an inset shadow so the link needs no child element and `renderLink` keeps its one-element contract.
+const LINK_CURRENT =
+  'font-semibold bg-[var(--color-surface-selected)] text-[var(--color-text-primary)] shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]'
 
 const BREAKPOINTS = {
   '2xl': { nav: 'hidden @2xl:block', trigger: '@2xl:hidden' },

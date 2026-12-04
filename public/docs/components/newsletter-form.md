@@ -23,7 +23,7 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `onSubmit` | `(email: string) => void \| Promise<void>` |  | Required. Called with the trimmed address once it passes validation. Resolve (finish successfully) to show the success state. Reject (fail) to show the alert, and what was typed stays in the field. |
 | `consent` | `ReactNode` |  | Required. The consent line. Leaving it out is a compile error. |
 | `fieldLabel` | `string` | `'Email'` | The field's label and the name screen readers say for it, as one string. Say what the address is for when the page might have another email field, such as a footer under a sign-in form. |
-| `submitLabel` | `string` | `'Subscribe'` | The button text. |
+| `submitLabel` | `string` | `'Subscribe'` | The button text. The button is secondary, so a sign-up in a footer never competes with the page’s one primary action. |
 | `busyLabel` | `string` | `'Subscribing'` | What a screen reader hears while onSubmit is pending. |
 | `successTitle` | `string` | `'You are subscribed'` | The success heading. |
 | `successBody` | `(email: string) => ReactNode` | `email => `Updates go to ${email}.`` | The line under the success heading. It receives the subscribed address. |

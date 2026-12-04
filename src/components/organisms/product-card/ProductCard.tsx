@@ -54,14 +54,16 @@ const STRETCHED_LINK = cn(
 
 /**
  * One product as one link: a click anywhere on the card opens it, and Add to cart sits above the
- * link as its own control.
+ * link as its own control. Add to cart is a secondary button: a grid repeats it on every card, and
+ * a page has at most one primary (filled orange) button.
  *
  * Contrast rows, by exact name, on a card on the page (raised over base): name and price "text.primary
  * on surface.raised (over surface.base)"; old price and review count "alert body and ghost dismiss
  * (text.secondary) on surface.raised (over surface.base)"; stars "rating filled star
  * (accent.signal.fill) on surface.raised (over surface.base)" and "rating empty star
- * (border.selection) on surface.raised (over surface.base)"; badge and Add to cart
- * "accent.signal.ink on accent.signal.fill"; the button's ring "focus ring (focus.ring) on
+ * (border.selection) on surface.raised (over surface.base)"; badge
+ * "accent.signal.ink on accent.signal.fill"; Add to cart's edge "button secondary border (border.control)
+ * on surface.raised (over surface.base)"; the button's ring "focus ring (focus.ring) on
  * surface.raised (over surface.base)". Inside another raised surface each of those becomes its
  * "... on surface.raised nested in surface.raised (over surface.base)" row. The card's own ring is
  * outside it: "focus.ring on surface.base" or "focus ring (focus.ring) on surface.raised (over
@@ -158,7 +160,7 @@ export function ProductCard({
                   boundary to insert a space at, so it renders the same name in both. The visible
                   text still starts the accessible name (SC 2.5.3): aria-label is exactly "Add to
                   cart" followed by the product name. */}
-              <Button aria-label={`Add to cart: ${product.name}`} onClick={() => onAddToCart?.(product)}>
+              <Button variant="secondary" aria-label={`Add to cart: ${product.name}`} onClick={() => onAddToCart?.(product)}>
                 Add to cart
               </Button>
             </div>

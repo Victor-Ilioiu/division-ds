@@ -1,7 +1,9 @@
-import { useEffect, useId, useState, type ReactNode, type Ref } from 'react'
+import { useEffect, useId, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { cn } from '../../../lib/cn'
+import { useEdgeResize } from '../../../lib/edge-resize'
 import { renderAnchor, type LinkRenderProps } from '../../../lib/render-link'
+import { Badge, type BadgeProps } from '../../atoms/badge/Badge'
 import { IconButton } from '../../atoms/icon-button/IconButton'
 import { MeterBar, type MeterBarProps } from '../../molecules/meter-row/MeterRow'
 
@@ -13,6 +15,10 @@ export type SidebarItem = {
   current?: boolean
   /** A number shown at the end of the item and read as part of its name ("Orders 12"). */
   count?: number
+  /** A solid Badge after the label and before the count: "2" in the warning tone for two tasks
+   *  waiting in review. It never truncates; the label does. Its words join the link's name after a
+   *  comma: `label` when given ("Spring restock, 2 in review"), else `text` ("Spring restock, 2"). */
+  badge?: SidebarItemBadge
   /** A 2px bar under the item (the MeterRow bar), inset to the item's padding. */
   bar?: Omit<MeterBarProps, 'className'>
   /** Pages under this one (a project's tasks), indented one level and folded by a chevron button
@@ -27,6 +33,15 @@ export type SidebarItem = {
    *  anything in the row has focus; it stays in the tab order the whole time. A sibling row without
    *  one keeps that width free, so the counts line up: keep it to one sm icon button. */
   action?: ReactNode
+}
+
+export type SidebarItemBadge = {
+  /** What the badge shows: a short number or word. */
+  text: string
+  /** A status tone, as Badge's: 'warning' for something waiting on the reader. */
+  tone: NonNullable<BadgeProps['tone']>
+  /** How a screen reader says it, when the text alone would not make sense: "2 in review" for "2". */
+  label?: string
 }
 
 export type SidebarGroup = {
@@ -66,25 +81,50 @@ export type SidebarProps = {
    *  signed-in account, a help link. */
   footer?: ReactNode
   renderLink?: (props: LinkRenderProps) => ReactNode
+  /** The width in pixels. With onWidthChange, the width the resize handle starts from and reports
+   *  against; alone, a fixed width. Clamped to minWidth and maxWidth. Unset, the Sidebar fills
+   *  its column (or the width a className gives it). */
+  width?: number
+  /** Turns on the resize handle on the inline-end edge, and is called with each new width from a
+   *  drag or the keyboard. Store it (and pass it back as width) to remember the width. */
+  onWidthChange?: (width: number) => void
+  /** @default 200 */
+  minWidth?: number
+  /** @default 400 */
+  maxWidth?: number
+  /** The resize handle's name. @default 'Resize sidebar' */
+  resizeLabel?: string
+  /** The nav's id. The resize handle's `aria-controls` names it; one is generated when you give none. */
+  id?: string
   className?: string
   ref?: Ref<HTMLElement>
 }
+
+/** The resize bounds, the width a resizable Sidebar starts at when none is given, and the arrow
+ *  key step (Shift moves four steps). */
+export const SIDEBAR_WIDTH = { default: 256, min: 200, max: 400, step: 16 } as const
 
 /**
  * Contrast rows, by exact name. Titles and resting items: "text.secondary on surface.base", and "alert body
  * and ghost dismiss (text.secondary) on surface.raised (over surface.base)" inside a docs Example.
  * Hovered items: "hover wash text (text.primary) on accent.signal.wash over surface.base" and "hover
  * wash text (text.primary) on accent.signal.wash over surface.raised (over surface.base)". Current
- * item: "accent.signal.indicator-ink on accent.signal.indicator", its fill "sidebar active item fill on surface.base"
- * and "rating filled star (accent.signal.indicator) on surface.raised (over surface.base)". Focus:
- * "focus.ring on surface.base" and "focus ring (focus.ring) on surface.raised (over surface.base)".
+ * item: "text.primary on surface.selected", and its 2px inline-start bar "accent.signal.indicator bar
+ * on surface.selected". A badge is solid, so its own "accent.<tone>.ink on accent.<tone>.fill" holds
+ * on every row background. Focus: "focus.ring on surface.base" and "focus ring (focus.ring) on
+ * surface.raised (over surface.base)"; the resize handle's ring is inset, so it lands on whatever
+ * the row paints there, the worst being "focus.ring on surface.selected". The border is the strong
+ * hairline, decorative: the region is named by its nav landmark.
  * Titles are text.secondary, not text.label: text.label measures 4.00:1 on surface.raised in dark.
  */
 const RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]'
-const ITEM = cn('flex items-center gap-3 w-full min-h-9 px-3 font-body text-sm transition-control', RING)
+const ITEM = cn('relative flex items-center gap-3 w-full min-h-9 px-3 font-body text-sm transition-control', RING)
 const ITEM_REST =
   'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-accent-signal-wash)]'
-const ITEM_CURRENT = 'font-semibold bg-[var(--color-accent-signal-indicator)] text-[var(--color-accent-signal-indicator-ink)]'
+// NavRail's selected look: a neutral surface with a 2px orange bar on the inline-start edge. Orange
+// never fills a current item.
+const ITEM_CURRENT = 'font-semibold bg-[var(--color-surface-selected)] text-[var(--color-text-primary)]'
+const INDICATOR = 'pointer-events-none absolute inset-y-0 start-0 w-0.5 bg-[var(--color-accent-signal-indicator)]'
 const TITLE = 'font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-text-secondary)]'
 // Opacity, not hidden or visibility: the action stays in the tab order, and shows the moment focus
 // lands anywhere in its row. Tailwind's hover variants only apply where the device can hover, so a
@@ -152,6 +192,7 @@ function Entry({
   const inRow = foldable || item.action !== undefined || toggleSlot || actionSlot
   const childActions = children.some(child => child.action !== undefined)
   const childKeys = itemKeys(children)
+  const badge = item.badge
 
   const link = renderLink({
     href: item.href,
@@ -159,16 +200,33 @@ function Entry({
     'aria-current': item.current ? 'page' : undefined,
     children: (
       <>
+        {item.current ? <span aria-hidden="true" data-selected-indicator="" className={INDICATOR} /> : null}
         {item.icon ? (
           <span aria-hidden="true" className="shrink-0 [&>svg]:w-4 [&>svg]:h-4">
             {item.icon}
           </span>
         ) : null}
-        <span className="min-w-0 truncate">{item.label}</span>
+        {badge ? (
+          // The label and the badge are drawn aria-hidden and spoken once, whole, from the sr-only
+          // span: a browser can insert a space between flex children when it builds a name from
+          // content, which would read "Spring restock , 2". The badge takes the free space before
+          // it (ml-auto), so badges and counts line up at the row's end.
+          <>
+            <span aria-hidden="true" className="min-w-0 truncate">
+              {item.label}
+            </span>
+            <Badge aria-hidden="true" data-sidebar-badge="" tone={badge.tone} emphasis="solid" className="ml-auto">
+              {badge.text}
+            </Badge>
+            <span className="sr-only">{`${item.label}, ${badge.label ?? badge.text}`}</span>
+          </>
+        ) : (
+          <span className="min-w-0 truncate">{item.label}</span>
+        )}
         {item.count !== undefined ? (
           <>
             {/* A real space, so the name reads "Orders 12", not "Orders12". */}{' '}
-            <span className="ml-auto shrink-0 font-data text-xs">{item.count}</span>
+            <span className={cn('shrink-0 font-data text-xs', !badge && 'ml-auto')}>{item.count}</span>
           </>
         ) : null}
       </>
@@ -397,14 +455,91 @@ function Section({ group, renderLink }: { group: SidebarGroup; renderLink: (prop
   )
 }
 
-export function Sidebar({ label, groups, header, footer, renderLink = renderAnchor, className, ref }: SidebarProps) {
+/**
+ * The navigation down the side of an app. It draws a strong hairline on its inline-end edge, so it
+ * stays separate from the main content on any page background.
+ *
+ * With onWidthChange it can be resized: a handle on that edge (`useEdgeResize`, shared with
+ * SidePanel) is a vertical separator with the width as its value, dragged with a pointer or moved
+ * with the arrow keys. The handle is drawn inside the Sidebar's own box, in an 8px lane of end
+ * padding kept free for it, so a parent that scrolls or clips never clips it, it never makes a
+ * sideways scrollbar, and it never covers a row's or a group's action; its focus ring is inset for
+ * the same reason. Scroll a tall Sidebar from a parent, not with overflow on the Sidebar itself: the
+ * handle is positioned in the nav, and would scroll away with the items.
+ */
+export function Sidebar({
+  label,
+  groups,
+  header,
+  footer,
+  renderLink = renderAnchor,
+  width,
+  onWidthChange,
+  minWidth = SIDEBAR_WIDTH.min,
+  maxWidth = SIDEBAR_WIDTH.max,
+  resizeLabel = 'Resize sidebar',
+  id,
+  className,
+  ref,
+}: SidebarProps) {
+  const generatedId = useId()
+  const navId = id ?? generatedId
+  const resizable = onWidthChange !== undefined
+  const sized = resizable || width !== undefined
+  const { width: current, dragging, handleProps } = useEdgeResize({
+    edge: 'end',
+    controls: navId,
+    width,
+    defaultWidth: SIDEBAR_WIDTH.default,
+    min: minWidth,
+    max: maxWidth,
+    step: SIDEBAR_WIDTH.step,
+    onWidthChange,
+  })
+  const style: CSSProperties | undefined = sized ? { width: current } : undefined
+
   return (
-    <nav ref={ref} aria-label={label} className={cn('flex flex-col gap-6 w-full min-w-0', className)}>
+    <nav
+      ref={ref}
+      id={navId}
+      aria-label={label}
+      style={style}
+      className={cn(
+        'flex flex-col gap-6 w-full min-w-0 border-e border-[var(--color-border-hairline-strong)]',
+        sized && 'relative shrink-0 max-w-full',
+        // The handle's lane: the content ends where the 8px handle begins, so no row action, fold
+        // toggle or group action sits under it. A className with more end padding replaces this.
+        resizable && 'pe-2',
+        dragging && 'select-none',
+        className
+      )}
+    >
       {header}
       {groups.map(group => (
         <Section key={group.title} group={group} renderLink={renderLink} />
       ))}
       {footer ? <div className="mt-auto">{footer}</div> : null}
+      {resizable ? (
+        // 8px wide, inside the nav's edge, over the nav's own pe-2 lane and nothing else. The line
+        // is drawn over the border, signal while hovered, focused or dragged.
+        <div
+          {...handleProps}
+          aria-label={resizeLabel}
+          aria-valuetext={`${current} pixels wide`}
+          className={cn(
+            'group absolute inset-y-0 end-0 z-10 w-2 cursor-col-resize touch-none',
+            'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]'
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              'absolute inset-y-0 -end-px w-0.5 bg-transparent transition-colors duration-[var(--duration-fast)] motion-reduce:transition-none',
+              'group-hover:bg-[var(--color-accent-signal-indicator)] group-focus-visible:bg-[var(--color-accent-signal-indicator)] group-data-[dragging]:bg-[var(--color-accent-signal-indicator)]'
+            )}
+          />
+        </div>
+      ) : null}
     </nav>
   )
 }

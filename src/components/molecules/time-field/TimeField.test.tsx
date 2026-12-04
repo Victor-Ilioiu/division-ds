@@ -37,6 +37,21 @@ describe('TimeField', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
   })
 
+  it('shows the picked time with the neutral selected surface, primary text and a 2px signal bar, never an orange fill', async () => {
+    render(<TimeField label="Pickup" hourCycle={24} step={60} min="08:00" max="11:00" defaultValue="09:00" />)
+    await userEvent.click(screen.getByRole('button', { name: 'Choose time, 09:00' }))
+    const options = within(screen.getByRole('listbox', { name: 'Pickup, times' })).getAllByRole('option')
+    const picked = options.find(o => o.getAttribute('aria-selected') === 'true')!
+    expect(picked).toHaveTextContent('09:00')
+    expect(picked).toHaveClass('bg-[var(--color-surface-selected)]', 'text-[var(--color-text-primary)]', 'font-semibold')
+    expect(picked.className.split(/\s+/).filter(c => /(^|:)bg-.*accent-signal-(fill|indicator)/.test(c))).toEqual([])
+    expect(picked.className).not.toContain('indicator-ink')
+    const bar = picked.querySelector('[data-selected-indicator]')
+    expect(bar).toHaveAttribute('aria-hidden', 'true')
+    expect(bar).toHaveClass('absolute', 'inset-y-0', 'start-0', 'w-0.5', 'bg-[var(--color-accent-signal-indicator)]')
+    expect(options.filter(o => o !== picked).every(o => o.querySelector('[data-selected-indicator]') === null)).toBe(true)
+  })
+
   it('marks a time outside min and max invalid', () => {
     render(<TimeField label="Pickup" hourCycle={24} min="08:00" defaultValue="07:00" />)
     expect(screen.getByRole('group', { name: 'Pickup' })).toHaveAttribute('aria-invalid', 'true')

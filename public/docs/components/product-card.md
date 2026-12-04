@@ -169,4 +169,4 @@ const STAGED: Product = { id: 'harrier-lr', name: 'Harrier LR bolt-action replic
 - **Name**: The heading, and the link. Its click area and its focus ring (the outline keyboard users see) cover the whole card.
 - **Rating**: Optional. Screen readers hear the stars as 'rated 4.5 out of 5', and the review count is plain text.
 - **Price**: In text.primary, with tabular (equal-width) figures. A sale adds the old price struck through, which screen readers hear as "was".
-- **Add to cart**: Sits above the link as its own target, and it's named after the product.
+- **Add to cart**: A secondary button (a grid repeats it on every card, and a page has at most one primary). Sits above the link as its own target, and it's named after the product.

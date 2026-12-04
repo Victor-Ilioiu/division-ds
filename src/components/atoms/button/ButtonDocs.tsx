@@ -1,8 +1,10 @@
-import { ArrowRight, Download, Plus } from 'lucide-react'
+import { ArrowRight, Download, Plus, Search } from 'lucide-react'
 import { ComponentDocs } from '../../docs/ComponentDocs'
 import { meta } from './Button.meta'
 import { Example } from '../../docs/Example'
 import { Button } from './Button'
+import { Input } from '../input/Input'
+import { IconButton } from '../icon-button/IconButton'
 
 export function ButtonDocs() {
   return (
@@ -62,6 +64,21 @@ export function ButtonDocs() {
           <Button variant="ghost" size="xs">
             Move
           </Button>
+        </div>
+      </Example>
+
+      <Example caption="Beside a field">
+        <div data-testid="field-row" className="flex flex-wrap items-center gap-2">
+          <Input inputSize="sm" aria-label="Call sign" placeholder="Call sign" className="w-48" />
+          <Button size="sm" variant="secondary">
+            Save draft
+          </Button>
+          <Button size="sm" variant="ghost">
+            Cancel
+          </Button>
+          <IconButton label="Search" size="sm" variant="ghost">
+            <Search aria-hidden="true" />
+          </IconButton>
         </div>
       </Example>
 

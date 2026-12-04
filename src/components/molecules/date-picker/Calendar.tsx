@@ -60,8 +60,8 @@ export type CalendarProps = {
  * 14 November 2026" rather than "14". Today carries aria-current="date" and a short bar under it.
  *
  * Contrast rows: day numbers "text.primary on surface.base"; weekday headings "text.label on
- * surface.base"; a picked day "accent.signal.indicator-ink on accent.signal.indicator" and its
- * fill "checked/on fill (accent.signal.indicator) on surface.base"; the range band "hover wash
+ * surface.base"; a picked day (the neutral selected look: a selected square and a 2px signal
+ * underline) "text.primary on surface.selected" and "accent.signal.indicator bar on surface.selected"; the range band "hover wash
  * text (text.primary) on accent.signal.wash over surface.base"; the ring "focus.ring on
  * surface.base". Put the calendar on surface.base, the surface those rows are measured on.
  */
@@ -229,20 +229,26 @@ export function Calendar({
                                     ? 'cursor-not-allowed text-[var(--component-control-text-disabled)] line-through'
                                     : cn('cursor-pointer text-[var(--color-text-primary)]', !filled && 'hover:bg-[var(--color-accent-signal-wash)]'),
                                   date === today && 'font-semibold',
-                                  // On the accent square the ring would vanish: it takes the square's ink.
-                                  filled && 'focus-visible:outline-[var(--color-accent-signal-indicator-ink)]'
                                 )}
                               >
-                                {filled ? <span aria-hidden="true" className="bevel-sm absolute inset-1 bg-[var(--color-accent-signal-indicator)]" /> : null}
-                                <span className={cn('relative', filled && 'font-semibold text-[var(--color-accent-signal-indicator-ink)]')}>
+                                {filled ? (
+                                  // The selected look: the neutral surface with a 2px signal underline.
+                                  <span
+                                    aria-hidden="true"
+                                    className="bevel-sm absolute inset-1 bg-[var(--color-surface-selected)] shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]"
+                                  />
+                                ) : null}
+                                <span className={cn('relative', filled && 'font-semibold text-[var(--color-text-primary)]')}>
                                   {parts(date)!.day}
                                 </span>
                                 {date === today ? (
                                   <span
                                     aria-hidden="true"
                                     className={cn(
-                                      'absolute bottom-1.5 left-1/2 h-0.5 w-3 -translate-x-1/2',
-                                      filled ? 'bg-[var(--color-accent-signal-indicator-ink)]' : 'bg-[var(--color-accent-signal-indicator)]'
+                                      'absolute left-1/2 h-0.5 w-3 -translate-x-1/2',
+                                      // On a picked day the 2px signal underline sits 4 to 6px from the cell's bottom
+                                      // (inside the inset-1 square); the bar rides 3px above it, so the two never touch.
+                                      filled ? 'bottom-[9px] bg-[var(--color-text-primary)]' : 'bottom-1.5 bg-[var(--color-accent-signal-indicator)]'
                                     )}
                                   />
                                 ) : null}

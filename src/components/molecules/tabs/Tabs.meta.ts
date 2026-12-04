@@ -6,7 +6,7 @@ export const meta: ComponentMeta = {
   tier: 'molecules',
   slug: 'tabs',
   summary:
-    'Sections of one view, with only one visible at a time. The active tab is filled with the signal colour, the same way every other selection in the system is.',
+    'Sections of one view, with only one visible at a time. The active tab has the selected look the NavRail and the Sidebar share: a neutral surface with a 2px signal underline.',
   anatomy: [
     { part: 'Tabs', description: 'The root. Holds which tab is active, whether the page controls that or the component does.' },
     {
@@ -17,7 +17,7 @@ export const meta: ComponentMeta = {
     {
       part: 'TabsTrigger',
       description:
-        'A single tab. Fill variant: the active tab is the signal fill with ink-coloured text, and hovering adds a 12% signal tint. Line variant: the active tab is primary text over a 2px (pixel) signal bar, which moves to the inline end (the side text runs towards) when the tabs are vertical.',
+        'A single tab. Fill variant: the active tab sits on the neutral surface.selected, with primary text in semibold and a 2px (pixel) signal underline; orange is only that line, never a fill. Hovering an inactive tab adds a 12% signal tint. Line variant: the active tab is primary text over the 2px signal bar alone. In both, the line moves to the inline end (the side text runs towards) when the tabs are vertical, and slides to the new tab when the active one changes.',
     },
     { part: 'Icon', description: 'Optional, before the label. aria-hidden, so screen readers skip it.' },
     { part: 'Count', description: 'Optional, after the label. You see it as a number, and screen readers read it as part of the name: Open (12).' },
@@ -33,7 +33,7 @@ export const meta: ComponentMeta = {
       name: 'variant',
       type: "'fill' | 'line'",
       default: "'fill'",
-      description: "How the active tab is shown (Root). 'line' underlines it, for a row inside a panel that already has lots of fills.",
+      description: "How the active tab is shown (Root). 'fill' puts it on the neutral selected surface with a signal underline; 'line' keeps only the underline, for a row inside a panel that already has lots of fills.",
     },
     { name: 'defaultValue', type: 'string', description: 'The tab that starts active, when the component manages it (Root).' },
     {

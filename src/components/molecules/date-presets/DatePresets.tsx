@@ -5,6 +5,9 @@ import { useDateRangePicker, type DateRange } from '../date-range-picker/DateRan
 
 export type DatePreset = { label: string; range: DateRange }
 
+// The 2px inline-start line of the selected look, the same one NavRail and Sidebar draw.
+const SELECTED_BAR = 'pointer-events-none absolute inset-y-0 start-0 w-0.5 bg-[var(--color-accent-signal-indicator)]'
+
 const lastOfMonth = (iso: IsoDate) => {
   const p = parts(iso)!
   return makeDate(p.year, p.month, daysInMonth(p.year, p.month))
@@ -41,11 +44,13 @@ export type DatePresetsProps = {
 /**
  * Named periods, one click each: Today, Last 7 days, This month... Put it in a DateRangePicker's
  * `aside` and it reads and sets the picker's range by itself; on its own, give it `value` and
- * `onSelect`. The preset that matches the current range is shown pressed.
+ * `onSelect`. The preset that matches the current range is shown pressed: the neutral selected
+ * look, with a 2px signal bar on the inline-start side, as in a vertical list in the NavRail.
  *
- * Contrast rows: a preset "text.primary on surface.base"; the pressed one "accent.signal.indicator-ink
- * on accent.signal.indicator" and its fill "sidebar active item fill on surface.base"; hover "hover
- * wash text (text.primary) on accent.signal.wash over surface.base"; the ring "focus.ring on surface.base".
+ * Contrast rows: a preset "text.primary on surface.base"; the pressed one "text.primary on
+ * surface.selected" with its bar "accent.signal.indicator bar on surface.selected"; hover "hover
+ * wash text (text.primary) on accent.signal.wash over surface.base"; the ring "focus.ring on
+ * surface.base", and on the pressed one "focus.ring on surface.selected".
  */
 export function DatePresets({ presets, value, onSelect, label = 'Presets', className, ref }: DatePresetsProps) {
   const picker = useDateRangePicker()
@@ -65,13 +70,14 @@ export function DatePresets({ presets, value, onSelect, label = 'Presets', class
               picker?.select(preset.range)
             }}
             className={cn(
-              'flex min-h-[36px] items-center px-2 text-left transition-control',
+              'relative flex min-h-[36px] items-center px-2 text-left transition-control',
               'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]',
               on
-                ? 'bg-[var(--color-accent-signal-indicator)] font-semibold text-[var(--color-accent-signal-indicator-ink)] focus-visible:outline-[var(--color-accent-signal-indicator-ink)]'
+                ? 'bg-[var(--color-surface-selected)] font-semibold text-[var(--color-text-primary)]'
                 : 'text-[var(--color-text-primary)] hover:bg-[var(--color-accent-signal-wash)]'
             )}
           >
+            {on ? <span aria-hidden="true" data-selected-indicator className={SELECTED_BAR} /> : null}
             {preset.label}
           </button>
         )

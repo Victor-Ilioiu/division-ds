@@ -45,6 +45,72 @@ export const disabledObject = [
 ].join(' ')
 ```
 
+## src/lib/edge-resize
+
+```tsx
+import { clampWidth, useEdgeResize } from 'src/lib/edge-resize'
+import type { EdgeResizeOptions, EdgeResizeHandleProps } from 'src/lib/edge-resize'
+```
+
+```ts
+/** Rounds a width to whole pixels and keeps it between `min` and `max`. */
+export const clampWidth = (value: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(value)))
+```
+
+```ts
+export type EdgeResizeOptions = {
+  /** The edge of the resized box the handle sits on, in the writing direction: 'start' is the
+   *  left edge in left-to-right text (SidePanel), 'end' the right edge (Sidebar). */
+  edge: 'start' | 'end'
+  /** The id of the box the handle resizes. The handle names it in `aria-controls`, so a screen
+   *  reader can go from the separator to the pane it moves. */
+  controls: string
+  /** The width when the caller controls it. Clamped to min and max. */
+  width?: number
+  /** The starting width when nothing controls it. Clamped to min and max. */
+  defaultWidth: number
+  min: number
+  max: number
+  /** Pixels per arrow key press; Shift moves four steps. */
+  step: number
+  /** Called with every new width, from a drag or the keyboard. */
+  onWidthChange?: (width: number) => void
+}
+```
+
+```ts
+/** What the handle element spreads onto itself: a focusable vertical separator with its value. */
+export type EdgeResizeHandleProps = {
+  role: 'separator'
+  'aria-orientation': 'vertical'
+  'aria-controls': string
+  'aria-valuenow': number
+  'aria-valuemin': number
+  'aria-valuemax': number
+  tabIndex: 0
+  'data-dragging': '' | undefined
+  onKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => void
+  onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void
+  onPointerMove: (event: ReactPointerEvent<HTMLElement>) => void
+  onPointerUp: (event: ReactPointerEvent<HTMLElement>) => void
+  onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => void
+}
+```
+
+```ts
+/**
+ * The resize behaviour of a box with a handle on one of its side edges (SidePanel, Sidebar): a
+ * pointer drag and the arrow keys, so the width is never pointer-only. Arrow keys move the handle
+ * the way they point, so on a right-edge handle ArrowRight widens the box and on a left-edge one
+ * ArrowLeft does; Home and End go to `min` and `max`. Every width it reports is clamped.
+ *
+ * Controlled when `width` is given (the caller stores what `onWidthChange` reports), otherwise it
+ * keeps its own. The caller draws the handle and spreads `handleProps` on it; it still owns the
+ * handle's name (aria-label), its look and its place on the edge.
+ */
+export function useEdgeResize({ edge, controls, width, defaultWidth, min, max, step, onWidthChange }: EdgeResizeOptions)
+```
+
 ## src/lib/exit
 
 ```tsx

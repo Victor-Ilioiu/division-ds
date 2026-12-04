@@ -1,9 +1,9 @@
-import { createRef } from 'react'
+import { createRef, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axeClean } from '../../../test/axe'
-import { Sidebar, type SidebarGroup, type SidebarItem } from './Sidebar'
+import { SIDEBAR_WIDTH, Sidebar, type SidebarGroup, type SidebarItem, type SidebarProps } from './Sidebar'
 
 const GROUPS: SidebarGroup[] = [
   {
@@ -41,6 +41,247 @@ describe('Sidebar', () => {
     render(<Sidebar label="Dashboard" groups={GROUPS} />)
     expect(screen.getByRole('link', { name: 'Orders 12' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current')
+  })
+
+  describe('selected look', () => {
+    it('marks the current item with the neutral selected surface and a 2px start bar, never an orange fill', () => {
+      render(<Sidebar label="Dashboard" groups={GROUPS} />)
+      const current = screen.getByRole('link', { name: 'Orders 12' })
+      expect(current).toHaveClass('bg-[var(--color-surface-selected)]', 'text-[var(--color-text-primary)]', 'font-semibold', 'relative')
+      const classes = current.className.split(/\s+/)
+      expect(classes.filter(c => /(^|:)bg-.*accent-signal-(fill|indicator)/.test(c))).toEqual([])
+      expect(current.className).not.toContain('indicator-ink')
+      const bar = current.querySelector('[data-selected-indicator]')
+      expect(bar).not.toBeNull()
+      expect(bar).toHaveAttribute('aria-hidden', 'true')
+      expect(bar).toHaveClass('absolute', 'inset-y-0', 'start-0', 'w-0.5', 'bg-[var(--color-accent-signal-indicator)]')
+      // Only the current item carries the bar.
+      expect(screen.getByRole('link', { name: 'Overview' }).querySelector('[data-selected-indicator]')).toBeNull()
+    })
+
+    it('keeps hover as the signal wash on resting items, and drops it on the current one', () => {
+      render(<Sidebar label="Dashboard" groups={GROUPS} />)
+      expect(screen.getByRole('link', { name: 'Overview' })).toHaveClass('hover:bg-[var(--color-accent-signal-wash)]')
+      expect(screen.getByRole('link', { name: 'Orders 12' })).not.toHaveClass('hover:bg-[var(--color-accent-signal-wash)]')
+    })
+
+    it('gives a current child the same look', () => {
+      const groups: SidebarGroup[] = [
+        { title: 'Projects', items: [{ label: 'Spring restock', href: '#p', children: [{ label: 'Count bay 4', href: '#c', current: true }] }] },
+      ]
+      render(<Sidebar label="Work" groups={groups} />)
+      const child = screen.getByRole('link', { name: 'Count bay 4' })
+      expect(child).toHaveClass('bg-[var(--color-surface-selected)]')
+      expect(child.querySelector('[data-selected-indicator]')).not.toBeNull()
+    })
+  })
+
+  it('draws a visible hairline border on its inline-end edge, against the main content', () => {
+    render(<Sidebar label="Dashboard" groups={GROUPS} />)
+    expect(screen.getByRole('navigation', { name: 'Dashboard' })).toHaveClass('border-e', 'border-[var(--color-border-hairline-strong)]')
+  })
+
+  describe('badge', () => {
+    const withBadge = (item: Partial<SidebarItem>): SidebarGroup[] => [
+      { title: 'Projects', items: [{ label: 'Spring restock', href: '#spring', ...item }, { label: 'Returns audit', href: '#returns' }] },
+    ]
+
+    it('draws a solid Badge in the given tone with the given text', () => {
+      render(<Sidebar label="Work" groups={withBadge({ badge: { text: '2', tone: 'warning' } })} />)
+      const link = screen.getByRole('link', { name: 'Spring restock, 2' })
+      const badge = link.querySelector('[data-sidebar-badge]')
+      expect(badge).not.toBeNull()
+      expect(badge).toHaveTextContent('2')
+      expect(badge).toHaveClass('bg-[var(--color-accent-warning-fill)]', 'text-[var(--color-accent-warning-ink)]')
+    })
+
+    it("reads the badge's spoken form as part of the link's name when one is given", () => {
+      render(<Sidebar label="Work" groups={withBadge({ badge: { text: '2', tone: 'warning', label: '2 in review' } })} />)
+      expect(screen.getByRole('link', { name: 'Spring restock, 2 in review' })).toBeInTheDocument()
+      // The visible text is not read a second time.
+      expect(screen.getByRole('link', { name: 'Spring restock, 2 in review' }).querySelector('[data-sidebar-badge]')).toHaveAttribute('aria-hidden', 'true')
+    })
+
+    it('keeps the badge whole and truncates the label instead', () => {
+      const long = 'North depot, loading bay and the cold store behind it'
+      render(<Sidebar label="Work" groups={withBadge({ label: long, badge: { text: '12', tone: 'warning' } })} />)
+      const link = screen.getByRole('link', { name: `${long}, 12` })
+      const label = within(link).getByText(long)
+      expect(label).toHaveClass('truncate', 'min-w-0')
+      expect(link.querySelector('[data-sidebar-badge]')).toHaveClass('shrink-0')
+    })
+
+    it('sits after the label and before the count', () => {
+      render(<Sidebar label="Work" groups={withBadge({ count: 14, badge: { text: '2', tone: 'warning', label: '2 in review' } })} />)
+      const link = screen.getByRole('link', { name: 'Spring restock, 2 in review 14' })
+      const badge = link.querySelector('[data-sidebar-badge]')!
+      const count = within(link).getByText('14')
+      expect(badge.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      // The badge takes the free space before it, so the count sits right after it.
+      expect(badge).toHaveClass('ml-auto')
+      expect(count).not.toHaveClass('ml-auto')
+    })
+
+    it('leaves an item without a badge named as before', () => {
+      render(<Sidebar label="Work" groups={withBadge({ badge: { text: '2', tone: 'warning' } })} />)
+      expect(screen.getByRole('link', { name: 'Returns audit' }).querySelector('[data-sidebar-badge]')).toBeNull()
+    })
+
+    it('is axe clean with a badge on a current item and on a resting one', async () => {
+      const groups: SidebarGroup[] = [
+        {
+          title: 'Projects',
+          items: [
+            { label: 'Spring restock', href: '#spring', current: true, badge: { text: '2', tone: 'warning', label: '2 in review' } },
+            { label: 'Returns audit', href: '#returns', badge: { text: '1', tone: 'warning', label: '1 in review' } },
+          ],
+        },
+      ]
+      const { container } = render(<Sidebar label="Work" groups={groups} />)
+      expect(await axeClean(container)).toHaveNoViolations()
+    })
+  })
+
+  describe('resize handle', () => {
+    function Resizable(props: Partial<SidebarProps> & { onChange?: (width: number) => void }) {
+      const { onChange, ...rest } = props
+      const [width, setWidth] = useState(256)
+      return (
+        <Sidebar
+          label="Dashboard"
+          groups={GROUPS}
+          width={width}
+          onWidthChange={next => {
+            setWidth(next)
+            onChange?.(next)
+          }}
+          {...rest}
+        />
+      )
+    }
+
+    it('is not drawn without onWidthChange, and the Sidebar keeps its own width', () => {
+      render(<Sidebar label="Dashboard" groups={GROUPS} />)
+      expect(screen.queryByRole('separator')).toBeNull()
+      expect(screen.getByRole('navigation', { name: 'Dashboard' }).style.width).toBe('')
+    })
+
+    it('is a named vertical separator with the width and its bounds, 200 and 400 by default', () => {
+      render(<Resizable />)
+      const handle = screen.getByRole('separator', { name: 'Resize sidebar' })
+      expect(handle).toHaveAttribute('aria-orientation', 'vertical')
+      expect(handle).toHaveAttribute('aria-valuenow', '256')
+      expect(handle).toHaveAttribute('aria-valuemin', String(SIDEBAR_WIDTH.min))
+      expect(handle).toHaveAttribute('aria-valuemax', String(SIDEBAR_WIDTH.max))
+      expect(SIDEBAR_WIDTH).toMatchObject({ min: 200, max: 400 })
+      expect(screen.getByRole('navigation', { name: 'Dashboard' }).style.width).toBe('256px')
+    })
+
+    it('controls the nav it resizes: a generated id, or the one given', () => {
+      const { unmount } = render(<Resizable />)
+      const nav = screen.getByRole('navigation', { name: 'Dashboard' })
+      expect(nav.id).not.toBe('')
+      expect(screen.getByRole('separator')).toHaveAttribute('aria-controls', nav.id)
+      unmount()
+      render(<Resizable id="app-nav" />)
+      expect(screen.getByRole('navigation', { name: 'Dashboard' })).toHaveAttribute('id', 'app-nav')
+      expect(screen.getByRole('separator')).toHaveAttribute('aria-controls', 'app-nav')
+    })
+
+    it('sits on the inline-end edge, inside the Sidebar, with a visible focus ring', () => {
+      render(<Resizable />)
+      const handle = screen.getByRole('separator')
+      expect(screen.getByRole('navigation', { name: 'Dashboard' })).toContainElement(handle)
+      expect(handle).toHaveClass('absolute', 'inset-y-0', 'end-0', 'cursor-col-resize')
+      expect(handle).toHaveClass('focus-visible:outline-2', 'focus-visible:outline-[var(--color-focus-ring)]')
+      expect(handle).toHaveAttribute('tabindex', '0')
+    })
+
+    it('widens on ArrowRight and narrows on ArrowLeft by one step, through onWidthChange', async () => {
+      const onChange = vi.fn()
+      render(<Resizable onChange={onChange} />)
+      screen.getByRole('separator').focus()
+      await userEvent.keyboard('{ArrowRight}')
+      expect(onChange).toHaveBeenLastCalledWith(256 + SIDEBAR_WIDTH.step)
+      await userEvent.keyboard('{ArrowLeft}{ArrowLeft}')
+      expect(onChange).toHaveBeenLastCalledWith(256 - SIDEBAR_WIDTH.step)
+    })
+
+    it('goes to min on Home and max on End, and clamps the arrows to them', async () => {
+      const onChange = vi.fn()
+      render(<Resizable onChange={onChange} />)
+      const handle = screen.getByRole('separator')
+      handle.focus()
+      await userEvent.keyboard('{End}')
+      expect(onChange).toHaveBeenLastCalledWith(400)
+      await userEvent.keyboard('{ArrowRight}')
+      expect(onChange).toHaveBeenLastCalledWith(400)
+      await userEvent.keyboard('{Home}')
+      expect(onChange).toHaveBeenLastCalledWith(200)
+      await userEvent.keyboard('{ArrowLeft}')
+      expect(onChange).toHaveBeenLastCalledWith(200)
+      expect(handle).toHaveAttribute('aria-valuenow', '200')
+    })
+
+    it('takes its own bounds, and clamps a width passed in from outside', () => {
+      render(<Sidebar label="Dashboard" groups={GROUPS} width={900} minWidth={240} maxWidth={320} onWidthChange={() => {}} />)
+      const handle = screen.getByRole('separator')
+      expect(handle).toHaveAttribute('aria-valuenow', '320')
+      expect(handle).toHaveAttribute('aria-valuemin', '240')
+      expect(screen.getByRole('navigation', { name: 'Dashboard' }).style.width).toBe('320px')
+    })
+
+    it('follows a pointer drag to the right', () => {
+      const onChange = vi.fn()
+      render(<Resizable onChange={onChange} />)
+      const handle = screen.getByRole('separator')
+      fireEvent.pointerDown(handle, { button: 0, clientX: 256, pointerId: 1 })
+      fireEvent.pointerMove(handle, { clientX: 300, pointerId: 1 })
+      fireEvent.pointerUp(handle, { clientX: 300, pointerId: 1 })
+      expect(onChange).toHaveBeenLastCalledWith(300)
+      expect(screen.getByRole('navigation', { name: 'Dashboard' }).style.width).toBe('300px')
+    })
+
+    it('keeps an end-padding lane as wide as the handle, so no row or group action sits under it', () => {
+      const groups: SidebarGroup[] = [
+        {
+          title: 'Projects',
+          action: <button type="button">New project</button>,
+          items: [
+            { label: 'Spring restock', href: '#s', action: <button type="button">New task</button>, children: [{ label: 'Count bay 4', href: '#c' }] },
+          ],
+        },
+      ]
+      const { rerender } = render(<Sidebar label="Work" groups={groups} width={256} onWidthChange={() => {}} />)
+      const nav = screen.getByRole('navigation', { name: 'Work' })
+      const handle = screen.getByRole('separator')
+      // The handle is end-0 in the nav's padding box and 8px wide (w-2); the content box ends 8px
+      // (pe-2) before that edge, and every action, toggle and row lives in the content box.
+      expect(handle).toHaveClass('end-0', 'w-2')
+      expect(nav).toHaveClass('pe-2')
+      for (const name of ['New project', 'New task', 'Spring restock items']) {
+        const button = screen.getByRole('button', { name })
+        expect(nav).toContainElement(button)
+        expect(handle).not.toContainElement(button)
+      }
+      // A consumer's wider end padding replaces the lane instead of stacking with it.
+      rerender(<Sidebar label="Work" groups={groups} width={256} onWidthChange={() => {}} className="pe-4" />)
+      expect(nav).toHaveClass('pe-4')
+      expect(nav).not.toHaveClass('pe-2')
+      // No handle, no lane.
+      rerender(<Sidebar label="Work" groups={groups} />)
+      expect(nav).not.toHaveClass('pe-2')
+    })
+
+    it('takes a resizeLabel', () => {
+      render(<Resizable resizeLabel="Resize navigation" />)
+      expect(screen.getByRole('separator', { name: 'Resize navigation' })).toBeInTheDocument()
+    })
+
+    it('is axe clean with the handle', async () => {
+      const { container } = render(<Resizable />)
+      expect(await axeClean(container)).toHaveNoViolations()
+    })
   })
 
   it('collapses and expands a group from its title, toggling inert in step with aria-expanded', async () => {

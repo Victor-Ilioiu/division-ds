@@ -56,6 +56,14 @@ describe('Journal', () => {
     expect(screen.getByTestId('search')).toHaveTextContent('?tag=optics')
   })
 
+  it('shows the pressed tag with the neutral selected look, not a primary button', () => {
+    renderJournal('/store/journal?tag=optics')
+    const pressed = screen.getByRole('button', { name: 'optics' })
+    expect(pressed).toHaveClass('bg-[var(--color-surface-selected)]', 'font-semibold', 'shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]')
+    expect(pressed.className).not.toMatch(/button-primary/)
+    expect(screen.getAllByRole('button', { pressed: false }).every(b => !b.className.includes('surface-selected'))).toBe(true)
+  })
+
   // Mutation: change the toggle's `if (activeTag === tag) next.delete('tag')` branch to always
   // `next.set('tag', tag)` -> the second click leaves `?tag=optics` in place, and this assertion
   // (expecting it gone) fails.

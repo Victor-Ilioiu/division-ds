@@ -16,7 +16,7 @@ export const meta: ComponentMeta = {
     {
       part: 'Item',
       description:
-        'A link when it has href, a button when it has onSelect. An icon over a label in 11px uppercase mono; a label of up to eight letters (Settings) fits whole; a longer one ends in an ellipsis, and a tooltip on hover and on focus shows it whole. The current section gets the signal fill and aria-current="page", which tells a screen reader this is where you are.',
+        'A link when it has href, a button when it has onSelect. An icon over a label in sentence case, 12px in the body font, the same size on every item; a label of up to eight letters (Settings) fits whole; a longer one ends in an ellipsis, and a tooltip on hover and on focus shows it whole. The current section gets the neutral selected surface, semibold text and a 2px signal-coloured bar on its inline-start edge, plus aria-current="page", which tells a screen reader this is where you are. Hover keeps the faint signal wash, so a hovered item and the current one never look alike.',
     },
     {
       part: 'Badge',

@@ -75,11 +75,57 @@ describe('Tabs', () => {
   it('keeps the fill variant as the default', () => {
     render(<Kit />)
     const active = screen.getByRole('tab', { name: 'Replica' })
-    // The fill is the list's sliding indicator now, so the trigger carries no fill of its own.
-    expect(active.className).not.toContain('data-[state=active]:bg-[var(--color-accent-signal-indicator)]')
-    expect(active.className).toContain('data-[state=active]:text-[var(--color-accent-signal-indicator-ink)]')
     expect(active).not.toHaveAttribute('data-variant')
     expect(screen.getByRole('tablist').querySelector('[data-tabs-indicator="fill"]')).not.toBeNull()
+  })
+
+  it('shows the active fill tab with the neutral selected surface and a 2px signal underline, never an orange fill', () => {
+    render(<Kit />)
+    const active = screen.getByRole('tab', { name: 'Replica' })
+    // The trigger paints no background of its own when active: the list's sliding indicator does.
+    const classes = active.className.split(/\s+/)
+    expect(classes.filter(c => /bg-.*accent-signal-(fill|indicator)/.test(c))).toEqual([])
+    expect(active.className).toContain('data-[state=active]:text-[var(--color-text-primary)]')
+    expect(active.className).toContain('data-[state=active]:font-semibold')
+    expect(active.className).not.toContain('indicator-ink')
+    const fill = screen.getByRole('tablist').querySelector('[data-tabs-indicator="fill"]')!
+    expect(fill).toHaveClass('bg-[var(--color-surface-selected)]')
+    expect(fill.className).not.toMatch(/bg-.*accent-signal/)
+    const underline = fill.querySelector('[data-tabs-underline]')
+    expect(underline).not.toBeNull()
+    expect(underline).toHaveClass('absolute', 'inset-x-0', 'bottom-0', 'h-0.5', 'bg-[var(--color-accent-signal-indicator)]')
+  })
+
+  it('keeps the hover wash on inactive fill tabs and the default focus ring on the active one', () => {
+    render(<Kit />)
+    const active = screen.getByRole('tab', { name: 'Replica' })
+    expect(active.className).toContain('hover:bg-[var(--color-accent-signal-wash)]')
+    expect(active.className).toContain('data-[state=active]:hover:bg-transparent')
+    expect(active.className).toContain('focus-visible:outline-[var(--color-focus-ring)]')
+  })
+
+  it('moves the fill underline to the inline-end edge when the tabs are vertical', () => {
+    render(
+      <Tabs defaultValue="open" orientation="vertical">
+        <TabsList aria-label="Manifests">
+          <TabsTrigger value="open">Open</TabsTrigger>
+          <TabsTrigger value="archived">Archived</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    )
+    const underline = screen.getByRole('tablist').querySelector('[data-tabs-underline]')
+    expect(underline).toHaveClass('inset-y-0', 'end-0', 'w-0.5')
+  })
+
+  it('draws no underline inside the line variant, whose indicator is the line itself', () => {
+    render(
+      <Tabs defaultValue="open" variant="line">
+        <TabsList aria-label="Manifests">
+          <TabsTrigger value="open">Open</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    )
+    expect(screen.getByRole('tablist').querySelector('[data-tabs-underline]')).toBeNull()
   })
 
   it('draws the line variant as an underline, never a fill', () => {

@@ -184,12 +184,12 @@ const ACTIONS = (
 
 - Don't put more than about six links in the bar. Group the rest under a page.
 - Don't hide an action inside the menu that the bar shows at wide widths only.
-- Don't mark a link as current with colour alone. The fill and aria-current both move with it.
+- Don't mark a link as current with colour alone. The selected surface, the underline and aria-current all move with it.
 
 ## Anatomy
 
 - **Header**: The page's banner landmark, a region screen readers can jump straight to, at the top level of the page.
 - **Brand**: The wordmark or logo, usually a link to the home page.
-- **Links**: A named navigation region. The current page gets the signal fill, plus aria-current, an ARIA attribute (Accessible Rich Internet Applications, the labels screen readers rely on) that tells screen readers this is the page you are on.
+- **Links**: A named navigation region. The current page sits on the neutral selected surface with a 2px signal underline, plus aria-current, an ARIA attribute (Accessible Rich Internet Applications, the labels screen readers rely on) that tells screen readers this is the page you are on.
 - **Actions**: They stay visible at every width.
 - **Menu**: When the container is narrower than 42rem (rem is a unit based on the root text size, usually 16 pixels), an icon button opens the same links in a Sheet. If the container widens past that breakpoint while the sheet is open, the sheet stays open. It doesn't close itself when the links reappear in the bar.

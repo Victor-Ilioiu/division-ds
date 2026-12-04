@@ -2,16 +2,15 @@ import {
   useId,
   useLayoutEffect,
   useRef,
-  useState,
   type CSSProperties,
   type HTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type Ref,
 } from 'react'
 import { X } from 'lucide-react'
 import { cn } from '../../../lib/cn'
+import { useEdgeResize } from '../../../lib/edge-resize'
 import { useMergedRefs } from '../../../lib/refs'
 import { IconButton } from '../../atoms'
 
@@ -27,7 +26,8 @@ import { IconButton } from '../../atoms'
  * focus was still in the panel.
  *
  * The leading edge is a resize handle: a vertical `separator` with a value, dragged with a pointer
- * or moved with the arrow keys, so the width is never pointer-only.
+ * or moved with the arrow keys, so the width is never pointer-only (`useEdgeResize`, shared with
+ * Sidebar).
  *
  * Below the md breakpoint (768px) there is no room to dock, so it covers the screen instead,
  * edge to edge, like a full-screen Dialog.
@@ -79,8 +79,6 @@ export type SidePanelProps = Omit<HTMLAttributes<HTMLElement>, 'title' | 'aria-l
   'aria-describedby'?: never
 }
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(value)))
-
 export function SidePanel({ open, ...props }: SidePanelProps) {
   if (!open) return null
   return <OpenPanel {...props} />
@@ -109,23 +107,27 @@ function OpenPanel({
   children,
   onKeyDown,
   ref,
+  id,
   ...rest
 }: Omit<SidePanelProps, 'open'>) {
+  const generatedId = useId()
+  const panelId = id ?? generatedId
   const titleId = useId()
   const descriptionId = useId()
   const panel = useRef<HTMLElement | null>(null)
   const heading = useRef<HTMLHeadingElement | null>(null)
   const setRefs = useMergedRefs<HTMLElement>(panel, ref)
-  const [internalWidth, setInternalWidth] = useState(() => clamp(defaultWidth, minWidth, maxWidth))
-  const current = clamp(width ?? internalWidth, minWidth, maxWidth)
-  const drag = useRef<{ x: number; width: number } | null>(null)
-  const [dragging, setDragging] = useState(false)
-
-  const setWidth = (next: number) => {
-    const value = clamp(next, minWidth, maxWidth)
-    if (width === undefined) setInternalWidth(value)
-    onWidthChange?.(value)
-  }
+  // The handle is on the panel's leading edge, so ArrowLeft and a drag to the left widen it.
+  const { width: current, dragging, handleProps } = useEdgeResize({
+    edge: 'start',
+    controls: panelId,
+    width,
+    defaultWidth,
+    min: minWidth,
+    max: maxWidth,
+    step: SIDE_PANEL_WIDTH.step,
+    onWidthChange,
+  })
 
   // Record the opener before focus moves, and give it back on close, but only when focus is still
   // in the panel (or nowhere): a click on another card that swaps the panel's content keeps focus
@@ -153,43 +155,12 @@ function OpenPanel({
     onOpenChange(false)
   }
 
-  const onHandleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    const step = event.shiftKey ? SIDE_PANEL_WIDTH.step * 4 : SIDE_PANEL_WIDTH.step
-    // The handle is on the panel's left edge, so left widens it, as a drag to the left does.
-    const next =
-      event.key === 'ArrowLeft' ? current + step
-      : event.key === 'ArrowRight' ? current - step
-      : event.key === 'Home' ? minWidth
-      : event.key === 'End' ? maxWidth
-      : null
-    if (next === null) return
-    event.preventDefault()
-    setWidth(next)
-  }
-
-  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return
-    event.preventDefault()
-    event.currentTarget.setPointerCapture?.(event.pointerId)
-    drag.current = { x: event.clientX, width: current }
-    setDragging(true)
-  }
-  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return
-    setWidth(drag.current.width + (drag.current.x - event.clientX))
-  }
-  const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return
-    drag.current = null
-    setDragging(false)
-    event.currentTarget.releasePointerCapture?.(event.pointerId)
-  }
-
   const Heading = headingLevel === 3 ? 'h3' : 'h2'
 
   return (
     <aside
       {...rest}
+      id={panelId}
       ref={setRefs}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
@@ -201,28 +172,17 @@ function OpenPanel({
         // of its row, sticky so it stays in view while the page scrolls.
         'fixed inset-0 z-40 flex flex-col bg-[var(--color-surface-base)] anim-snap-in',
         'md:inset-auto md:z-auto md:shrink-0 md:w-[var(--side-panel-width)] md:max-w-full',
-        'md:sticky md:top-0 md:self-start md:h-dvh md:border-l md:border-[var(--color-border-hairline-strong)]',
+        'md:sticky md:top-0 md:self-start md:h-dvh md:border-s md:border-[var(--color-border-hairline-strong)]',
         dragging && 'select-none',
         className
       )}
     >
       <div
-        role="separator"
-        aria-orientation="vertical"
+        {...handleProps}
         aria-label={resizeLabel}
-        aria-valuenow={current}
-        aria-valuemin={minWidth}
-        aria-valuemax={maxWidth}
         aria-valuetext={`${current} pixels wide`}
-        tabIndex={0}
-        onKeyDown={onHandleKeyDown}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        data-dragging={dragging ? '' : undefined}
         className={cn(
-          'group absolute inset-y-0 -left-1.5 z-10 hidden w-3 cursor-col-resize touch-none md:block',
+          'group absolute inset-y-0 -start-1.5 z-10 hidden w-3 cursor-col-resize touch-none md:block',
           'focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--color-focus-ring)]'
         )}
       >

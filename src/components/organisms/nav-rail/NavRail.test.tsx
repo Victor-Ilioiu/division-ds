@@ -45,6 +45,57 @@ describe('NavRail', () => {
     expect(screen.getByRole('button', { name: 'Chat' })).toHaveAttribute('aria-current', 'page')
   })
 
+  it('marks the current item with the neutral selected surface and a 2px indicator, never an orange fill', () => {
+    render(<Rail />)
+    const current = screen.getByRole('link', { name: 'Work, 3' })
+    expect(current).toHaveClass('bg-[var(--color-surface-selected)]', 'text-[var(--color-text-primary)]', 'font-semibold')
+    const classes = current.className.split(/\s+/)
+    expect(classes.filter(c => /(^|:)bg-.*accent-signal-(fill|indicator)/.test(c))).toEqual([])
+    const bar = current.querySelector('[data-selected-indicator]')
+    expect(bar).not.toBeNull()
+    expect(bar).toHaveAttribute('aria-hidden', 'true')
+    expect(bar).toHaveClass('w-0.5', 'bg-[var(--color-accent-signal-indicator)]', 'start-0')
+    // Only the current item carries the bar.
+    expect(screen.getByRole('link', { name: 'Settings' }).querySelector('[data-selected-indicator]')).toBeNull()
+  })
+
+  it('keeps hover as the signal wash and makes the selected surface a different token', () => {
+    render(<Rail />)
+    const rest = screen.getByRole('link', { name: 'Settings' })
+    expect(rest).toHaveClass('hover:bg-[var(--color-accent-signal-wash)]')
+    expect(screen.getByRole('link', { name: 'Work, 3' })).not.toHaveClass('hover:bg-[var(--color-accent-signal-wash)]')
+  })
+
+  it('draws every label in sentence case, in the body font, at one size', () => {
+    render(<Rail footerItems={[...FOOTER, { id: 'windows', label: 'Windows', icon: <Settings />, href: '#windows', count: 2 }]} />)
+    const nav = screen.getByRole('navigation', { name: 'Sections' })
+    // The visible label is the one aria-hidden span that truncates.
+    const labels = Array.from(nav.querySelectorAll('li span[aria-hidden="true"][class*="truncate"]'))
+    expect(labels.length).toBe(5)
+    for (const label of labels) {
+      expect(label.className).not.toMatch(/uppercase|font-mono/)
+    }
+    expect(new Set(labels.map(label => label.className)).size).toBe(1)
+    expect(labels[0].className).toMatch(/text-\[(1[1-3])px\]|text-xs/)
+  })
+
+  it('rings the count badge in the surface behind it: the selected surface on the current item, the page elsewhere', () => {
+    render(
+      <Rail
+        items={[
+          { id: 'work', label: 'Work', icon: <Briefcase />, href: '#work', current: true, count: 3 },
+          { id: 'inbox', label: 'Inbox', icon: <Inbox />, href: '#inbox', count: 7 },
+        ]}
+        footerItems={undefined}
+      />
+    )
+    const current = within(screen.getByRole('link', { name: 'Work, 3' })).getByText('3')
+    expect(current.className).toContain('shadow-[0_0_0_2px_var(--color-surface-selected)]')
+    expect(current.className).not.toContain('--color-surface-base')
+    const rest = within(screen.getByRole('link', { name: 'Inbox, 7' })).getByText('7')
+    expect(rest.className).toContain('shadow-[0_0_0_2px_var(--color-surface-base)]')
+  })
+
   it('reads a count as "<label>, <count>", caps the badge at 99+, and hides a count of zero', () => {
     render(
       <Rail
@@ -96,7 +147,7 @@ describe('NavRail', () => {
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('data-router', 'yes')
   })
 
-  it('is 64px wide, so an eight-letter label (SETTINGS) fits, and merges a caller className', () => {
+  it('is 64px wide, so an eight-letter label (Settings) fits, and merges a caller className', () => {
     render(<Rail className="h-full" />)
     const nav = screen.getByRole('navigation', { name: 'Sections' })
     expect(nav).toHaveClass('w-16', 'h-full')

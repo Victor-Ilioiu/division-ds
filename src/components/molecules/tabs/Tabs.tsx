@@ -19,7 +19,8 @@ import { disabledText } from '../../../lib/disabled'
 export type TabsVariant = 'fill' | 'line'
 
 export type TabsProps = ComponentPropsWithoutRef<typeof RadixTabs.Root> & {
-  /** 'fill' (default) paints the active tab with the signal fill; 'line' underlines it. */
+  /** 'fill' (default) puts the active tab on the neutral selected surface with a 2px signal
+   *  underline; 'line' is the underline alone. */
   variant?: TabsVariant
   ref?: Ref<HTMLDivElement>
 }
@@ -37,12 +38,14 @@ type TabsShape = { variant: TabsVariant; vertical: boolean }
 const TabsContext = createContext<TabsShape>({ variant: 'fill', vertical: false })
 
 /**
- * Sections of one view, one visible at a time. The default active tab takes a signal fill, not
- * an underline: it is the grammar Select's highlighted row and the sidebar's active item already
- * use, and a second selection style would be a second language.
+ * Sections of one view, one visible at a time. The default active tab is the selected look the
+ * NavRail and the Sidebar share: the neutral `surface.selected` with `text.primary`, semibold,
+ * and a 2px `accent.signal.indicator` underline. Orange is only ever that line, never a fill on
+ * the selected tab ("text.primary on surface.selected", "accent.signal.indicator bar on
+ * surface.selected"; the inset focus ring lands on it, "focus.ring on surface.selected").
  *
- * `variant="line"` is the exception for a tab row that sits inside a panel already full of
- * fills (a settings page, a card header), where a block of signal would out-shout the content.
+ * `variant="line"` is the quieter one for a tab row that sits inside a panel already full of
+ * fills (a settings page, a card header): no surface behind the active tab, just the line.
  * The active tab keeps its text in `text.primary`, semibold, and a 2px `accent.signal.indicator` bar
  * slides under it, drawn inside the list's padding box rather than as a border: the list scrolls
  * sideways (`overflow-x-auto` forces `overflow-y` too), so a bar pulled over the list's hairline
@@ -294,12 +297,25 @@ export function TabsList({ className, ref, children, onClick, ...rest }: TabsLis
         data-tabs-indicator={line ? 'line' : 'fill'}
         data-ready={ready && box ? '' : undefined}
         className={cn(
-          'tabs-indicator pointer-events-none absolute left-0 top-0 z-0 motion-reduce:transition-none',          'bg-[var(--color-accent-signal-indicator)]',
+          'tabs-indicator pointer-events-none absolute left-0 top-0 z-0 motion-reduce:transition-none',
+          line ? 'bg-[var(--color-accent-signal-indicator)]' : 'bg-[var(--color-surface-selected)]',
           // The bar sits on the list's inner edge, exactly where the old inset shadow drew it.
           line && (vertical ? 'left-auto right-0 w-[2px]' : 'top-auto bottom-0 h-[2px]')
         )}
         style={indicatorStyle(box, line, vertical)}
-      />
+      >
+        {line ? null : (
+          // The fill's own underline, so the surface and its line slide as one. Vertical, it sits on
+          // the inline-end edge, the side the line variant's bar and the list's hairline are on.
+          <span
+            data-tabs-underline=""
+            className={cn(
+              'absolute bg-[var(--color-accent-signal-indicator)]',
+              vertical ? 'inset-y-0 end-0 w-0.5' : 'inset-x-0 bottom-0 h-0.5'
+            )}
+          />
+        )}
+      </span>
     </RadixTabs.List>
   )
 
@@ -325,10 +341,10 @@ const FILL_TRIGGER = cn(
   // measures under 3:1 in light theme. Reachable only with activationMode="manual" (automatic
   // activation selects a tab the moment it takes focus), and dropped for that case.
   'data-[state=inactive]:focus-visible:bg-transparent',
-  // Selection is fill: the grammar Select's highlighted row and the sidebar already speak. The
-  // fill itself is the list's sliding indicator behind the trigger, so the trigger only switches
-  // its text to the ink colour (and drops the hover wash, which would paint over the indicator).
-  'data-[state=active]:font-semibold data-[state=active]:text-[var(--color-accent-signal-indicator-ink)] data-[state=active]:hover:bg-transparent'
+  // The selected surface and its underline are the list's sliding indicator behind the trigger,
+  // so the trigger only switches its text to primary, semibold (and drops the hover wash, which
+  // would paint over the indicator).
+  'data-[state=active]:font-semibold data-[state=active]:text-[var(--color-text-primary)] data-[state=active]:hover:bg-transparent'
 )
 
 // No hover wash and no fill: the line variant exists for rows that must stay quiet, and the
@@ -355,10 +371,6 @@ export function TabsTrigger({ className, icon, count, children, ref, ...rest }: 
         (extras || vertical) && 'inline-flex items-center gap-2',
         vertical && 'justify-start text-left',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]',
-        // The active fill tab is already a signal fill, so the default focus-ring colour (also
-        // signal) is invisible against it — checked in the browser, both themes. The ink colour
-        // reads against the fill instead; only the active tab needs the override. See BUILD-LOG.
-        !line && 'data-[state=active]:focus-visible:outline-[var(--color-accent-signal-indicator-ink)]',
         disabledText,
         !line && 'disabled:hover:bg-transparent',
         className

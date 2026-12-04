@@ -98,7 +98,10 @@ describe('the generated agent docs', () => {
     // Moved to 63 kB with the spec's November additions (2026-11-25): 20 component recipes with
     // their states (about 6 kB of YAML), motion tokens, four more type roles, Voice & Content's six
     // topics, explicit Do and Don't lists, Responsive Behavior and Known Gaps.
-    expect(design.length).toBeLessThan(63_000)
+    // Moved to 64 kB with the NavRail's label-nav type role and its named exception to the
+    // text-size rule (0.17.1): one front-matter entry, one table row and the rule's extra clause
+    // in three places.
+    expect(design.length).toBeLessThan(64_000)
   })
 
   // DESIGN.md follows Google Labs' DESIGN.md format, and this runs the published linter on it, the
@@ -194,6 +197,7 @@ describe('the generated agent docs', () => {
     // 0.17.0 adds four components; the index grows with them.
     expect(files['public/llms.txt'].length).toBeLessThan(31_000)
     // 8 kB until the Assistant copy rule (2026-10-26) took it just over, trimmed to three lines.
-    expect(files['public/llms-guidelines.txt'].length).toBeLessThan(8_500)
+    // 8.8 kB from 2026-12-04: the one-primary-button rule joined the Buttons paragraph.
+    expect(files['public/llms-guidelines.txt'].length).toBeLessThan(8_800)
   })
 })

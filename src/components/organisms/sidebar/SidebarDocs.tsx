@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Boxes, Circle, CircleCheck, Folder, FolderKanban, Inbox, Plus, LayoutDashboard, Map, Package, Settings, Box, Truck, UserCog, Users, Warehouse } from 'lucide-react'
 import { ComponentDocs } from '../../docs/ComponentDocs'
 import { meta } from './Sidebar.meta'
@@ -5,7 +6,7 @@ import { Example } from '../../docs/Example'
 import { Button, IconButton } from '../../atoms'
 import type { LinkRenderProps } from '../../../lib/render-link'
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from '../sheet/Sheet'
-import { Sidebar, type SidebarGroup } from './Sidebar'
+import { SIDEBAR_WIDTH, Sidebar, type SidebarGroup } from './Sidebar'
 
 const GROUPS: SidebarGroup[] = [
   {
@@ -116,6 +117,48 @@ const NESTED_GROUPS: SidebarGroup[] = [
   },
 ]
 
+// A warning badge on each project with tasks waiting in review, spoken with what it counts. The
+// current project shows the badge on the selected surface; a project with none waiting has none.
+const BADGE_GROUPS: SidebarGroup[] = [
+  {
+    title: 'Projects',
+    icon: <FolderKanban />,
+    items: [
+      { label: 'Spring restock', href: '#spring-restock', icon: <Folder />, current: true, badge: { text: '2', tone: 'warning', label: '2 in review' } },
+      { label: 'Warehouse move and the new loading bay', href: '#warehouse-move', icon: <Folder />, badge: { text: '1', tone: 'warning', label: '1 in review' } },
+      { label: 'Returns audit', href: '#returns-audit', icon: <Folder /> },
+    ],
+  },
+]
+
+// Projects with a group action and row actions, so the handle's lane can be seen beside them.
+const RESIZABLE_GROUPS: SidebarGroup[] = [
+  {
+    ...NESTED_GROUPS[0],
+    action: (
+      <IconButton label="New project" variant="ghost" size="sm">
+        <Plus aria-hidden="true" />
+      </IconButton>
+    ),
+  },
+  GROUPS[2],
+]
+
+/** The width lives in the page's state, as an app would keep it (and save it, to open at the same
+ *  width next time). Drag the edge, or focus it and use the arrow keys, Home and End. */
+function ResizableExample() {
+  const [width, setWidth] = useState<number>(SIDEBAR_WIDTH.default)
+  return (
+    <div className="flex min-w-0">
+      <Sidebar label="Resizable navigation" groups={RESIZABLE_GROUPS} header={HEADER} width={width} onWidthChange={setWidth} />
+      <div className="hidden min-w-0 flex-1 flex-col gap-2 p-6 sm:flex">
+        <p className="font-display font-semibold">Orders</p>
+        <p className="font-data text-sm text-[var(--color-text-secondary)]">Sidebar: {width}px</p>
+      </div>
+    </div>
+  )
+}
+
 // Contrast: "text.primary on surface.raised (over surface.base)" in the Example wrapper, which is
 // surface.raised, and "text.primary on surface.base" inside the Sheet example, which is base.
 const HEADER = <p className="font-display font-semibold">Hexline ops</p>
@@ -162,6 +205,16 @@ export function SidebarDocs() {
         </div>
       </Example>
 
+      <Example caption="Resizable: drag the edge, or focus it and use the arrow keys, between 200 and 400px" className="block">
+        <ResizableExample />
+      </Example>
+
+      <Example caption="A warning badge for tasks waiting in review: the label truncates, the badge stays whole" className="block">
+        <div className="max-w-60">
+          <Sidebar label="Projects with reviews" groups={BADGE_GROUPS} />
+        </div>
+      </Example>
+
       <Example caption="In a sheet on a narrow screen: picking a link closes the sheet, through renderLink" className="block">
         <Sheet>
           <SheetTrigger asChild>
@@ -174,6 +227,7 @@ export function SidebarDocs() {
               header={HEADER}
               footer={FOOTER}
               renderLink={closeOnChoose}
+              className="border-e-0"
             />
           </SheetContent>
         </Sheet>

@@ -38,25 +38,28 @@ export type NavRailProps = {
 const COUNT_CAP = 99
 
 /**
- * Contrast rows, the same as Sidebar's items. Resting items: "text.secondary on surface.base".
- * Hovered: "hover wash text (text.primary) on accent.signal.wash over surface.base". Current:
- * "accent.signal.indicator-ink on accent.signal.indicator". The badge is IconButton's: accent.signal.ink
- * on accent.signal.fill, ringed in surface.base so it stays separate from a current item's fill.
+ * Contrast rows. Resting items: "text.secondary on surface.base". Hovered: "hover wash text
+ * (text.primary) on accent.signal.wash over surface.base". Current: "text.primary on surface.selected",
+ * with a 2px accent.signal.indicator bar on the inline-start edge ("accent.signal.indicator bar on
+ * surface.selected"). The badge is IconButton's: accent.signal.ink on accent.signal.fill, ringed in
+ * the surface behind it (surface.base, or surface.selected on the current item) so it stays separate.
  */
 const RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]'
 // 56px wide inside the 64px rail: the list's p-1 leaves exactly the ring's 4px (2px offset + 2px
 // outline) on each side, so the ring is never clipped. No side padding: the label gets all 56px.
 const ITEM = cn(
-  'flex flex-col items-center justify-center gap-1 w-14 min-h-12 px-0 py-1.5 cursor-pointer transition-control',
+  'relative flex flex-col items-center justify-center gap-1 w-14 min-h-12 px-0 py-1.5 cursor-pointer transition-control',
   RING
 )
 const ITEM_REST =
-  'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-accent-signal-wash)]'
-const ITEM_CURRENT = 'font-semibold bg-[var(--color-accent-signal-indicator)] text-[var(--color-accent-signal-indicator-ink)]'
-// The uppercase mono label exception to the 14px floor. Tracking is far tighter than a group
-// title's 0.16em so eight characters ("SETTINGS", 6.6px advance + 0.22px tracking each, about 55px)
-// fit in 56px; anything longer ends in an ellipsis.
-const LABEL = 'block max-w-full truncate font-mono text-[11px] font-semibold uppercase leading-[14px] tracking-[0.02em]'
+  'font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-accent-signal-wash)]'
+// Selected is neutral, with a 2px orange bar on the inline-start edge: orange never fills a current item.
+const ITEM_CURRENT = 'font-semibold bg-[var(--color-surface-selected)] text-[var(--color-text-primary)]'
+const INDICATOR = 'pointer-events-none absolute inset-y-0 start-0 w-0.5 bg-[var(--color-accent-signal-indicator)]'
+// One size and one family for every label, whatever the item's state. The weight comes from the item
+// (font-semibold when current), so the label never sets its own. 12px Saira fits "Settings" in 56px;
+// anything longer ends in an ellipsis.
+const LABEL = 'block max-w-full truncate font-body text-xs leading-4'
 const LIST = 'flex flex-col items-center gap-1 list-none m-0 p-1'
 
 function spokenName(item: NavRailItem, showCount: boolean, showDot: boolean) {
@@ -70,15 +73,18 @@ function RailItem({ item, renderLink }: { item: NavRailItem; renderLink: (props:
   const showDot = !showCount && Boolean(item.dot)
   const className = cn(ITEM, item.current ? ITEM_CURRENT : ITEM_REST)
   const ariaCurrent = item.current ? ('page' as const) : undefined
+  // The badge's ring takes the colour of the surface it sits on.
+  const ring = item.current ? 'shadow-[0_0_0_2px_var(--color-surface-selected)]' : 'shadow-[0_0_0_2px_var(--color-surface-base)]'
   const children = (
     <>
+      {item.current ? <span aria-hidden="true" data-selected-indicator className={INDICATOR} /> : null}
       <span className="relative flex items-center justify-center">
         <span aria-hidden="true" className="flex [&>svg]:w-5 [&>svg]:h-5">
           {item.icon}
         </span>
         {showCount ? (
-          // aria-hidden: the name already carries the number. The 2px ring of the page colour keeps
-          // the badge legible over a current item's fill. Square, like every shape but the avatar.
+          // aria-hidden: the name already carries the number. The 2px ring (the surface's own colour)
+          // keeps the badge legible against the icon. Square, like every shape but the avatar.
           // Anchored by its left edge just past the icon's centre, so "99+" grows to the right and
           // leaves most of the icon showing; at 16px tall it still ends inside the 64px rail.
           <span
@@ -88,7 +94,7 @@ function RailItem({ item, renderLink }: { item: NavRailItem; renderLink: (props:
               'inline-flex items-center justify-center h-4 min-w-4 px-[3px]',
               'font-mono text-[11px] font-semibold leading-none tabular-nums',
               'bg-[var(--color-accent-signal-fill)] text-[var(--color-accent-signal-ink)]',
-              'shadow-[0_0_0_2px_var(--color-surface-base)]'
+              ring
             )}
           >
             {item.count! > COUNT_CAP ? `${COUNT_CAP}+` : item.count}
@@ -99,7 +105,8 @@ function RailItem({ item, renderLink }: { item: NavRailItem; renderLink: (props:
             aria-hidden="true"
             className={cn(
               'pointer-events-none absolute -top-0.5 -right-1 w-2 h-2',
-              'bg-[var(--color-accent-signal-indicator)] shadow-[0_0_0_2px_var(--color-surface-base)]'
+              'bg-[var(--color-accent-signal-indicator)]',
+              ring
             )}
           />
         ) : null}

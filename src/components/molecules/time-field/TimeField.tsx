@@ -86,7 +86,8 @@ const NAMES: Record<Kind, string> = { hour: 'Hour', minute: 'Minute', period: 'A
  * clock whatever is shown. Pair it with DatePicker for a date and a time.
  *
  * Contrast rows: as DateField for the field; the list "text.primary on surface.base", the picked
- * time "accent.signal.indicator-ink on accent.signal.indicator", the ring "focus.ring on surface.base".
+ * time "text.primary on surface.selected" with its bar "accent.signal.indicator bar on surface.selected", the
+ * ring "focus.ring on surface.base" and, on the picked time, "focus.ring on surface.selected".
  */
 export function TimeField({
   label,
@@ -342,13 +343,21 @@ function SlotList({ id, label, slots, value, cycle, onChoose }: { id: string; la
             onClick={() => onChoose(slot)}
             onFocus={() => setActive(i)}
             className={cn(
-              'flex min-h-[36px] cursor-pointer items-center px-3 transition-control',
+              'relative flex min-h-[36px] cursor-pointer items-center px-3 transition-control',
               'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]',
               picked
-                ? 'bg-[var(--color-accent-signal-indicator)] font-semibold text-[var(--color-accent-signal-indicator-ink)] focus-visible:outline-[var(--color-accent-signal-indicator-ink)]'
+                ? 'bg-[var(--color-surface-selected)] font-semibold text-[var(--color-text-primary)]'
                 : 'text-[var(--color-text-primary)] hover:bg-[var(--color-accent-signal-wash)]'
             )}
           >
+            {picked ? (
+              // The selected look's 2px inline-start line, the one NavRail and Sidebar draw.
+              <span
+                aria-hidden="true"
+                data-selected-indicator
+                className="pointer-events-none absolute inset-y-0 start-0 w-0.5 bg-[var(--color-accent-signal-indicator)]"
+              />
+            ) : null}
             {display(slot, cycle)}
           </li>
         )

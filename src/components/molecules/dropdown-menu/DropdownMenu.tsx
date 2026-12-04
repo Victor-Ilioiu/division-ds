@@ -25,7 +25,7 @@ const CONTENT_CLASSES =
 const ITEM_CLASSES = cn(
   'group relative flex items-center gap-2 min-h-[36px] px-2.5 font-body text-sm select-none outline-none cursor-default',
   'text-[var(--color-text-primary)]',
-  // Selection is fill, as on Select's highlighted row.
+  // A highlighted row is a pointer, not a place, so it is orange, as on Select's highlighted row.
   'data-[highlighted]:bg-[var(--color-accent-signal-indicator)] data-[highlighted]:text-[var(--color-accent-signal-indicator-ink)]',
   disabledText
 )

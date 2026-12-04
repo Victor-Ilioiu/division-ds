@@ -172,8 +172,8 @@ function Shell() {
       >
         Skip to content
       </a>
-      <div className="hidden md:block sticky top-0 h-screen border-r border-[var(--color-border-hairline)] px-3 py-5">
-        <CrmNav path={path} className="h-full" />
+      <div className="hidden md:block sticky top-0 h-screen">
+        <CrmNav path={path} className="h-full px-3 py-5" />
       </div>
       <div className="flex min-h-screen min-w-0 flex-col">
         <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-[var(--color-border-hairline)] bg-[var(--color-surface-base)] px-4 md:px-8">
@@ -194,7 +194,7 @@ function Shell() {
                   <Menu aria-hidden="true" className="w-5 h-5" />
                 </IconButton>
                 <SheetContent side="right" title="Menu">
-                  <CrmNav path={path} />
+                  <CrmNav path={path} className="border-e-0" />
                   <div className="mt-4 border-t border-[var(--color-border-hairline)] pt-4">
                     <BackToDocs />
                   </div>

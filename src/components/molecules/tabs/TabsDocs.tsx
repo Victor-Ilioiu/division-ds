@@ -108,6 +108,23 @@ export function TabsDocs() {
         </div>
       </Example>
 
+      <Example caption="Vertical, fill: the underline moves to the inline-end edge">
+        <div className="max-w-md w-full">
+          <Tabs defaultValue="profile" orientation="vertical">
+            <TabsList aria-label="Account settings">
+              <TabsTrigger value="profile" icon={<User />}>
+                Profile
+              </TabsTrigger>
+              <TabsTrigger value="security" icon={<Shield />}>
+                Security
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="profile">Callsign, squad and home field.</TabsContent>
+            <TabsContent value="security">Password and signed-in devices.</TabsContent>
+          </Tabs>
+        </div>
+      </Example>
+
       <Example caption="Vertical, line">
         <div className="max-w-md w-full">
           <Tabs defaultValue="profile" orientation="vertical" variant="line">

@@ -37,6 +37,12 @@ describe('NewsletterForm', () => {
     expect(subscribe()).toHaveAttribute('type', 'submit')
   })
 
+  it('draws the submit as a secondary button, so a footer sign-up never adds a second primary', () => {
+    const { container } = renderForm()
+    expect(subscribe().className).toContain('--component-button-secondary-border')
+    expect(container.querySelector('[class*="--component-button-primary-fill"]')).toBeNull()
+  })
+
   // Only the type-check matters, so the test is skipped: both have to fail `tsc -b`.
   it.skip('requires a label and a consent line at compile time', () => {
     // @ts-expect-error label is required: the form draws no heading to be named by

@@ -7,6 +7,7 @@ import { FormField } from '../form-field/FormField'
 import { Calendar } from './Calendar'
 import { DateField } from './DateField'
 import { DatePicker } from './DatePicker'
+import { today as todayIso } from './date-utils'
 
 const segments = (name: string) => within(screen.getByRole('group', { name })).getAllByRole('spinbutton')
 const texts = (name: string) => segments(name).map(s => s.textContent)
@@ -74,6 +75,31 @@ describe('Calendar', () => {
     const picked = screen.getByRole('button', { name: /14 November 2026/ })
     expect(picked).toHaveAttribute('tabindex', '0')
     expect(picked.closest('td')).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('draws the picked day with the neutral selected surface and a 2px signal underline, never an orange fill', () => {
+    const { container } = render(<Calendar value="2026-11-14" locale="en-GB" />)
+    const picked = screen.getByRole('button', { name: /14 November 2026/ })
+    const square = picked.querySelector('[aria-hidden="true"].absolute.inset-1')!
+    expect(square).toHaveClass('bg-[var(--color-surface-selected)]', 'shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]')
+    expect(picked.className).not.toContain('indicator-ink')
+    expect(picked.innerHTML).not.toContain('indicator-ink')
+    expect(picked.querySelector('span.relative')).toHaveClass('font-semibold', 'text-[var(--color-text-primary)]')
+    expect(container.querySelector('[class*="bg-[var(--color-accent-signal-indicator)]"]')).toBeNull()
+  })
+
+  it('lifts the today bar above the underline when the picked day is also today, and keeps it low otherwise', () => {
+    const today = todayIso()
+    const bar = (container: HTMLElement) =>
+      container.querySelector('button[aria-current="date"] > [aria-hidden="true"].w-3')!
+    const picked = render(<Calendar value={today} />)
+    expect(bar(picked.container)).toHaveClass('bottom-[9px]')
+    expect(bar(picked.container)).not.toHaveClass('bottom-1.5')
+    picked.unmount()
+    // Today shown but another day picked: there is no underline to clear, so the bar stays low.
+    const other = render(<Calendar value="2001-01-01" defaultMonth={today} />)
+    expect(bar(other.container)).toHaveClass('bottom-1.5')
+    expect(bar(other.container)).not.toHaveClass('bottom-[9px]')
   })
 
   it('moves by day, week and month with the keyboard, and picks with Enter', async () => {

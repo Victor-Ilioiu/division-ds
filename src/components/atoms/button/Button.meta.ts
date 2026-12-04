@@ -29,7 +29,7 @@ export const meta: ComponentMeta = {
     {
       part: 'Focus wrapper',
       description:
-        "A span that isn't clipped, carrying .bevel-focus-wrap. It draws the ring on :has(:focus-visible), so a mouse click doesn't show it, plus the reticle brackets (corner marks like a targeting sight) that close in on hover. It's always there and never optional.",
+        "A span that isn't clipped, carrying .bevel-focus-wrap. It is inline-flex, so it is exactly the button's height and the button lines up with an Input beside it without an align-top. It draws the ring on :has(:focus-visible), so a mouse click doesn't show it, plus the reticle brackets (corner marks like a targeting sight) that close in on hover. It's always there and never optional.",
     },
     { part: 'Button', description: "The clipped, bevelled control. It never carries its own outline." },
     {
@@ -125,7 +125,8 @@ export const meta: ComponentMeta = {
   useWhen: 'An action on this page, like submit, save or open a dialog.',
   notFor: "Going somewhere (use Link, or Button asChild around an anchor), or an action with no visible word (use IconButton).",
   dos: [
-    "One primary button per view. The signal colour only means something if it's rare.",
+    "At most one primary (filled orange) button per page; selected and current items use the neutral selected surface, never orange. The signal colour only means something if it's rare.",
+    'Show a toggle button as pressed (a filter tag, a page number, an open panel) by passing `pressedButtonClasses` as its className, together with aria-pressed or aria-current. It is the neutral selected surface and a 2px signal underline, never the orange fill.',
     'Use asChild for a link that should look like a button, so it stays a real link.',
     'Say what the button does: ‘Dispatch team’, not ‘Submit’.',
     'Use loading instead of disabling the button and swapping the label yourself.',

@@ -4,6 +4,7 @@
   "--color-surface-base": "The page background, and the opaque fill of every form and overlay. Start here: text and control colours are measured against it.",
   "--color-surface-sunken": "The opaque fill of a control you type or pick in (Input, Textarea, Select), and of small opaque surfaces: Kbd, Tag, Tooltip, menus, toasts. Not a card.",
   "--color-surface-raised": "The translucent fill of a Card or panel sitting on the page. Use the Card component; do not paint it by hand, and avoid nesting raised inside raised.",
+  "--color-surface-selected": "Background of any selected, current or pressed item: a picked option, a segment, the current page, a pressed toggle. Never orange.",
   "--color-surface-scrim": "The dimming layer behind a Dialog, Sheet or CommandPalette. Those components paint it; nothing else should.",
 
   "--color-border-hairline": "A quiet divider or panel edge that carries no information: row separators, card outlines.",

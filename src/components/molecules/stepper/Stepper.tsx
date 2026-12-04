@@ -29,9 +29,12 @@ const STATUS = { done: 'completed', current: 'current', upcoming: 'not started' 
  * decision (a Back button, or links the checkout organism adds) -- a clickable stepper invites
  * skipping ahead to steps whose inputs do not exist yet.
  *
- * Done and current both read as a 28px signal-filled square; only the glyph inside tells them
- * apart (a check versus the step's own index), alongside `aria-current` and the spoken status --
- * never colour alone. Upcoming is a `border.selection` outline with the index in `text.secondary`.
+ * Three 28px squares, told apart by shape and glyph as well as colour, alongside `aria-current`
+ * and the spoken status (never colour alone). Done is the signal fill with a check: a completed step
+ * is progress, the same job as a Progress fill, so it keeps the accent. The current step is the
+ * one "you are here" item, so it takes the neutral selected look every other current item has:
+ * `surface.selected`, `text.primary` and a 2px `accent.signal.indicator` underline, with its own
+ * index. Upcoming is a `border.selection` outline with the index in `text.secondary`.
  *
  * `role="list"` on the `list-none` `<ol>`: `list-none` drops list semantics in Safari/VoiceOver,
  * not just the marker glyph, the same pattern Breadcrumbs and Pagination already carry.
@@ -39,18 +42,19 @@ const STATUS = { done: 'completed', current: 'current', upcoming: 'not started' 
  * The leading-zero pad: every other hero numeral in this system (Progress, Stat, the Overview)
  * dims its pad with `text.numeral-pad` against `surface.base` or `surface.raised`, both banded
  * rows already gated in contrast-pairs.mjs at a 3:1 floor. The CURRENT step's marker sits on
- * `accent.signal.indicator`, not the page, and `numeral.pad` measures only ~1.08:1 (dark) / ~1.22:1
- * (light) there -- nowhere near that floor, and nothing like the "dimmed but present" relationship
- * the token exists for. So the pad is dropped on the filled (current) marker only: it shows its
- * bare digit ("2"), never a padded one ("02"). Logged in BUILD-LOG.md. The upcoming marker's pad
- * sits on the page or `surface.raised` like
+ * `surface.selected`, not the page, and `numeral.pad` is not gated there (it was ~1.08:1 dark /
+ * ~1.22:1 light on the signal fill the marker had until 0.17.1). So the pad is dropped on the
+ * current marker: it shows its bare digit ("2"), never a padded one ("02"). Logged in
+ * BUILD-LOG.md. The upcoming marker's pad sits on the page or `surface.raised` like
  * every other use, so it keeps the pad and reuses those two existing rows unchanged.
  *
  * Every colour painted here is an existing, reused pair in contrast-pairs.mjs:
- * - "accent.signal.indicator-ink on accent.signal.indicator" -- the current step's digit and the done check icon.
+ * - "accent.signal.indicator-ink on accent.signal.indicator" -- the done check icon.
  * - "checked/on fill (accent.signal.indicator) on surface.base" and "rating filled star
- *   (accent.signal.indicator) on surface.raised (over surface.base)" -- the done/current marker's fill
+ *   (accent.signal.indicator) on surface.raised (over surface.base)" -- the done marker's fill
  *   and the connector once the step before it is done, on both surfaces the docs render on.
+ * - "text.primary on surface.selected" and "accent.signal.indicator bar on surface.selected" -- the
+ *   current marker's digit and its 2px underline.
  * - "rating empty star (border.selection) on surface.base" and "rating empty star
  *   (border.selection) on surface.raised (over surface.base)" -- the upcoming marker's outline.
  * - "numeral.pad on surface.base (dimmed, banded)" and "numeral.pad on surface.raised (over
@@ -164,7 +168,6 @@ function Connector({ done, className }: { done: boolean; className: string }) {
 type StepState = 'done' | 'current' | 'upcoming'
 
 function Marker({ state, index }: { state: StepState; index: number }) {
-  const filled = state !== 'upcoming'
   const digits = String(index + 1)
   // The pad is dropped on the filled (current) marker -- see the block comment on Stepper.
   const pad = state === 'upcoming' && digits.length < 2 ? '0' : ''
@@ -173,9 +176,11 @@ function Marker({ state, index }: { state: StepState; index: number }) {
       aria-hidden="true"
       className={cn(
         'inline-flex items-center justify-center w-7 h-7 shrink-0 font-data font-bold text-sm',
-        filled
-          ? 'bg-[var(--color-accent-signal-indicator)] text-[var(--color-accent-signal-indicator-ink)]'
-          : 'border border-[var(--color-border-selection)] text-[var(--color-text-secondary)]'
+        state === 'done' && 'bg-[var(--color-accent-signal-indicator)] text-[var(--color-accent-signal-indicator-ink)]',
+        // The selected look, on a square marker: the neutral surface and its 2px signal underline.
+        state === 'current' &&
+          'bg-[var(--color-surface-selected)] text-[var(--color-text-primary)] shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]',
+        state === 'upcoming' && 'border border-[var(--color-border-selection)] text-[var(--color-text-secondary)]'
       )}
     >
       {state === 'done' ? (

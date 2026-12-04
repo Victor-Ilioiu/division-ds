@@ -144,5 +144,5 @@ Removing it from the page once it's decided drops focus back to the page and wip
 - **Label**: "Needs your approval" with a shield icon while pending, then "Approval".
 - **Title**: The action as a question: "Send this order to Arad depot?"
 - **Preview**: Exactly what will happen, beside a thin line.
-- **Actions**: Approve (primary) and Reject (secondary). Neither has focus when the request appears.
+- **Actions**: Approve and Reject, both secondary buttons: a thread repeats the request and a page has at most one primary button. Neither has focus when the request appears.
 - **Status line**: Takes the place of the buttons: "Approved by you" or "Rejected". It has tabIndex -1 so it can receive focus from code, and focus moves here when the decision was made here.

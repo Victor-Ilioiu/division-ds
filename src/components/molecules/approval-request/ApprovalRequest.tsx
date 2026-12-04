@@ -36,8 +36,8 @@ const RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visib
  * only approve what they can see.
  *
  * A `section` named by its title, outlined in the signal colour while pending so it reads as the
- * thing waiting on the reader. Approve is the primary button and Reject the secondary, side by
- * side; neither is pre-focused, because an approval that arrives while someone is typing must not
+ * thing waiting on the reader. Approve and Reject are both secondary buttons, side by
+ * side (a thread repeats the request, and a page has at most one primary button); neither is pre-focused, because an approval that arrives while someone is typing must not
  * take their Enter key.
  *
  * Resolved, the buttons are replaced by a status line ("Approved by you", "Rejected"), so the
@@ -116,7 +116,7 @@ export function ApprovalRequest({
       </div>
       {pending ? (
         <div className="flex flex-wrap gap-3">
-          <Button size="sm" onClick={decide(onApprove)}>
+          <Button size="sm" variant="secondary" onClick={decide(onApprove)}>
             {approveLabel}
           </Button>
           <Button size="sm" variant="secondary" onClick={decide(onReject)}>

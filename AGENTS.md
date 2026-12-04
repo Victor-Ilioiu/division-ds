@@ -51,7 +51,7 @@ installs these rules into that project's `AGENTS.md`, `GEMINI.md` and Cursor rul
 `.claude/skills/` (Claude Code).
 
 An agent that supports MCP can have the docs and the same checks as tools instead:
-`claude mcp add division-ds -- npx -y division-ds@0.17.0 mcp` (`list_components`, `get_component`,
+`claude mcp add division-ds -- npx -y division-ds@0.17.1 mcp` (`list_components`, `get_component`,
 `search`, `get_tokens`, `validate_code`, `check_contrast`, `get_add_command`,
 `get_review_checklist`, and two that report back: `request_change` and `report_drift`, which open
 an issue on the public repository instead of patching the installed copy).
@@ -127,7 +127,7 @@ behind it. In a project that uses the components, your own root does this
 is `font-mono text-xs font-semibold uppercase tracking-[0.18em]`. Tailwind's own size, weight
 and spacing utilities are fine; only colour is restricted to tokens.
 
-**Text size.** Secondary text is 14px or larger. 11 to 12px is for uppercase mono labels only.
+**Text size.** Secondary text is 14px or larger. 11 to 12px is for uppercase mono labels only, and NavRail item labels: 12px body, sentence case.
 
 **Cards.** To highlight or select a `Card`, set the border inline with a token:
 `style={{ border: '2px solid var(--color-accent-signal-fill)' }}`. A border utility class does
@@ -160,7 +160,9 @@ page). A date is `DatePicker` in a `FormField`; its value is 'YYYY-MM-DD'.
 **Buttons.** Two or more buttons side by side need a parent with a gap
 (`flex flex-wrap gap-3`); `DialogFooter` and `CardFooter` already are one. A `Button` is
 `type="button"` unless you say `type="submit"`. A busy button takes `loading`, not `disabled`.
-`disabled` is for an action that is not available; say why in text nearby.
+`disabled` is for an action that is not available; say why in text nearby. At most one primary
+(filled orange) button per page; selected and current items use the neutral selected surface
+(`surface.selected`), never orange.
 
 **Icon-only buttons** are `IconButton` with a required `label`. A `Tooltip` adds detail; it does
 not replace the label.
