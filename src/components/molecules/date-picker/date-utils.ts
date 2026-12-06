@@ -117,6 +117,16 @@ export function weekdayNames(weekStart: number, locale?: string) {
 
 export type SegmentKind = 'day' | 'month' | 'year'
 
+/** A field's own writing of a date: the order of its segments and the text between them. It
+ *  replaces what the locale would give; month and weekday names still come from the locale. */
+export type DateFieldFormat = { order: 'dmy' | 'mdy' | 'ymd'; separator: string }
+
+const ORDERS: Record<DateFieldFormat['order'], SegmentKind[]> = {
+  dmy: ['day', 'month', 'year'],
+  mdy: ['month', 'day', 'year'],
+  ymd: ['year', 'month', 'day'],
+}
+
 /** The order of day, month and year for a locale, and the separator between them: en-GB gives
  *  day / month / year with '/', en-US month / day / year, de day.month.year. */
 export function segmentOrder(locale?: string): { order: SegmentKind[]; separator: string } {
@@ -124,4 +134,9 @@ export function segmentOrder(locale?: string): { order: SegmentKind[]; separator
   const order = formatted.filter(part => part.type === 'day' || part.type === 'month' || part.type === 'year').map(part => part.type as SegmentKind)
   const separator = formatted.find(part => part.type === 'literal')?.value.trim() || '/'
   return { order: order.length === 3 ? order : ['day', 'month', 'year'], separator }
+}
+
+/** What a field writes: `fieldFormat` when given, otherwise whatever the locale writes. */
+export function fieldSegments(locale?: string, fieldFormat?: DateFieldFormat): { order: SegmentKind[]; separator: string } {
+  return fieldFormat ? { order: ORDERS[fieldFormat.order], separator: fieldFormat.separator } : segmentOrder(locale)
 }

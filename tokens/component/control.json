@@ -29,7 +29,7 @@
         "disabled": { "$type": "color", "$value": "{color.semantic.surface.raised}" }
       },
       "text": {
-        "rest": { "$type": "color", "$value": "{color.semantic.text.primary}" },
+        "rest": { "$type": "color", "$value": "{color.semantic.text.body}" },
         "placeholder": { "$type": "color", "$value": "{color.semantic.text.placeholder}" },
         "disabled": { "$type": "color", "$value": "{color.semantic.text.muted}" }
       }

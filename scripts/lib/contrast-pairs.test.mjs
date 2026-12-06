@@ -26,6 +26,45 @@ describe('the hover wash', () => {
   }
 })
 
+describe('text.body', () => {
+  const primitives = JSON.parse(readFileSync('tokens/primitive/color.json', 'utf8'))
+  const resolve = file => resolveTokens(primitives, JSON.parse(readFileSync(file, 'utf8')))
+
+  it('holds text.primary exactly in the light theme, so light mode looks the same', () => {
+    const t = resolve(THEMES.light)
+    expect(t['--color-text-body']).toBe(t['--color-text-primary'])
+  })
+
+  it('sits between 13:1 and 15:1 on the dark page, softer than text.primary', () => {
+    const t = resolve(THEMES.dark)
+    const ratio = contrastRatio(t['--color-text-body'], t['--color-surface-base'])
+    expect(ratio).toBeGreaterThanOrEqual(13)
+    expect(ratio).toBeLessThanOrEqual(15)
+    expect(ratio).toBeLessThan(contrastRatio(t['--color-text-primary'], t['--color-surface-base']))
+  })
+
+  it('is the control value colour', () => {
+    const control = JSON.parse(readFileSync('tokens/component/control.json', 'utf8'))
+    expect(control.component.control.text.rest.$value).toBe('{color.semantic.text.body}')
+  })
+
+  for (const [theme, file] of Object.entries(THEMES)) {
+    it(`is gated at 4.5:1 on surface.base, surface.raised and surface.sunken in ${theme} theme`, () => {
+      const results = checkPairs(pairsForTheme(file))
+      for (const name of [
+        'text.body on surface.base',
+        'text.body on surface.raised (over surface.base)',
+        'text.body on surface.sunken',
+      ]) {
+        const row = results.find(result => result.name === name)
+        expect(row, name).toBeDefined()
+        expect(row.minRatio, name).toBe(4.5)
+        expect(row.pass, `${name}: ${row.ratio.toFixed(2)}:1`).toBe(true)
+      }
+    })
+  }
+})
+
 describe('field errors', () => {
   const primitives = JSON.parse(readFileSync('tokens/primitive/color.json', 'utf8'))
   for (const [theme, file] of Object.entries(THEMES)) {

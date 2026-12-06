@@ -24,7 +24,7 @@ export function AppShell({ title = 'Division DS' }: { title?: string } = {}) {
   return (
     <TooltipProvider>
       <Toaster>
-        <div data-docs-shell="" className="min-h-screen bg-[var(--color-surface-base)] text-[var(--color-text-primary)] font-body">
+        <div data-docs-shell="" className="min-h-screen bg-[var(--color-surface-base)] text-[var(--color-text-body)] font-body">
           <a className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10 focus:bg-[var(--color-accent-signal-fill)] focus:text-[var(--color-accent-signal-ink)] focus:px-3 focus:py-2" href="#main">
             Skip to content
           </a>

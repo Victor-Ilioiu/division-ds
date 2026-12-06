@@ -37,6 +37,12 @@ describe('Sheet', () => {
     expect(sheet).toHaveAttribute('data-side', 'right')
   })
 
+  it('reads its content area in text.body', async () => {
+    render(<Filters />)
+    await openFilters()
+    expect(screen.getByRole('button', { name: 'Apply' }).closest('[class*="text-[var(--color-text-body)]"]')).not.toBeNull()
+  })
+
   it('can enter from the left', async () => {
     render(<Filters side="left" />)
     expect(await openFilters()).toHaveAttribute('data-side', 'left')

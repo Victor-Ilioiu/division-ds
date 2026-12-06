@@ -30,11 +30,12 @@ const STATUS = { done: 'completed', current: 'current', upcoming: 'not started' 
  * skipping ahead to steps whose inputs do not exist yet.
  *
  * Three 28px squares, told apart by shape and glyph as well as colour, alongside `aria-current`
- * and the spoken status (never colour alone). Done is the signal fill with a check: a completed step
- * is progress, the same job as a Progress fill, so it keeps the accent. The current step is the
- * one "you are here" item, so it takes the neutral selected look every other current item has:
- * `surface.selected`, `text.primary` and a 2px `accent.signal.indicator` underline, with its own
- * index. Upcoming is a `border.selection` outline with the index in `text.secondary`.
+ * and the spoken status (never colour alone). Done is quiet: `surface.selected` with a `text.primary`
+ * check and no orange, and the connector once the step before it is done is `border.selection`. The
+ * current step is the one "you are here" item, so it takes the neutral selected look every other
+ * current item has: `surface.selected`, `text.primary` and a 2px `accent.signal.indicator`
+ * underline, with its own index. That underline is the only orange in the Stepper. Upcoming is a
+ * `border.selection` outline with the index in `text.secondary`.
  *
  * `role="list"` on the `list-none` `<ol>`: `list-none` drops list semantics in Safari/VoiceOver,
  * not just the marker glyph, the same pattern Breadcrumbs and Pagination already carry.
@@ -49,14 +50,11 @@ const STATUS = { done: 'completed', current: 'current', upcoming: 'not started' 
  * every other use, so it keeps the pad and reuses those two existing rows unchanged.
  *
  * Every colour painted here is an existing, reused pair in contrast-pairs.mjs:
- * - "accent.signal.indicator-ink on accent.signal.indicator" -- the done check icon.
- * - "checked/on fill (accent.signal.indicator) on surface.base" and "rating filled star
- *   (accent.signal.indicator) on surface.raised (over surface.base)" -- the done marker's fill
- *   and the connector once the step before it is done, on both surfaces the docs render on.
- * - "text.primary on surface.selected" and "accent.signal.indicator bar on surface.selected" -- the
- *   current marker's digit and its 2px underline.
+ * - "text.primary on surface.selected" -- the done marker's check and the current marker's digit.
+ * - "accent.signal.indicator bar on surface.selected" -- the current marker's 2px underline.
  * - "rating empty star (border.selection) on surface.base" and "rating empty star
- *   (border.selection) on surface.raised (over surface.base)" -- the upcoming marker's outline.
+ *   (border.selection) on surface.raised (over surface.base)" -- the upcoming marker's outline, and
+ *   the done connector (same token, same surfaces).
  * - "numeral.pad on surface.base (dimmed, banded)" and "numeral.pad on surface.raised (over
  *   surface.base) (dimmed, banded)" -- the upcoming marker's pad.
  * - "text.primary on surface.base" and "text.primary on surface.raised (over surface.base)" --
@@ -159,7 +157,7 @@ function Connector({ done, className }: { done: boolean; className: string }) {
       data-part="connector"
       className={cn(
         className,
-        done ? 'bg-[var(--color-accent-signal-indicator)]' : 'bg-[var(--color-border-hairline-strong)]'
+        done ? 'bg-[var(--color-border-selection)]' : 'bg-[var(--color-border-hairline-strong)]'
       )}
     />
   )
@@ -176,7 +174,8 @@ function Marker({ state, index }: { state: StepState; index: number }) {
       aria-hidden="true"
       className={cn(
         'inline-flex items-center justify-center w-7 h-7 shrink-0 font-data font-bold text-sm',
-        state === 'done' && 'bg-[var(--color-accent-signal-indicator)] text-[var(--color-accent-signal-indicator-ink)]',
+        // Done is quiet: the neutral selected surface and a check, no orange. The underline is the current step's alone.
+        state === 'done' && 'bg-[var(--color-surface-selected)] text-[var(--color-text-primary)]',
         // The selected look, on a square marker: the neutral surface and its 2px signal underline.
         state === 'current' &&
           'bg-[var(--color-surface-selected)] text-[var(--color-text-primary)] shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]',

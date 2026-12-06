@@ -79,8 +79,12 @@
    would have been red against working code. The observable claim, and the one
    `e2e/button-hover.spec.ts` makes, is that the settled hover value is already in place on the
    first frame after the pointer arrives, with no intermediate value at all. */
-.transition-stepped {
+.transition-stepped,
+.anim-value-switch {
   --steps-arrival: 3;
+}
+
+.transition-stepped {
   transition-property: background-color, color, border-color, filter;
   transition-duration: var(--duration-stepped);
   /* `jump-start`, not the `jump-end` default: the first step lands in the frame the pointer
@@ -97,6 +101,26 @@
   .transition-stepped {
     transition-property: none;
   }
+}
+
+/* Value switch (added 2026-12-06). A value that changed in place, a Stat's figure or a Sidebar
+   item's count or badge, switches in with M5's staircase: opacity 0.35 to 1 in three steps over
+   --duration-stepped, the first step in the frame the new value lands (jump-start). It reads as
+   the readout switching, not as a fade, and it is the same cadence as the Button's hover.
+
+   Keyed, not toggled: the component gives the element a new React key on every change
+   (useValueSwitch in src/lib), so the element is new and the animation plays again each time. The
+   first render and a refresh with the same value keep the key, so nothing plays.
+
+   FLASH SAFETY, as M5 above: the staircase only climbs, 0.35 up to 1 and never back, so it holds
+   no pair of opposing luminance changes and is no flash at any rate. Keep it monotonic: a dip
+   below the old value first, or a return toward 0.35, makes it a flash under WCAG 2.3.1.
+
+   No reduced-motion override, on purpose: nothing moves, and the opacity step is what shows a
+   person who has motion reduced that the value changed. */
+@keyframes value-switch { from { opacity: 0.35; } to { opacity: 1; } }
+.anim-value-switch {
+  animation: value-switch var(--duration-stepped) steps(var(--steps-arrival), jump-start);
 }
 
 /* Spinner, ring variant. Two motions at different periods (a 2s turn and a 1.5s arc that grows
@@ -195,6 +219,43 @@
   .anim-route-in > * > * {
     animation: none !important;
   }
+}
+
+/* Content arrival (added 2026-12-06). What replaces a loading placeholder (the useDelayedLoading
+   hook in src/lib, the DataTable `loading` prop) fades in. Opacity only: no travel and no scale,
+   so nothing moves while a person is already reading the first row, and reduced motion keeps the
+   same fade with no second variant to maintain.
+
+   `.anim-arrive` is one block fading in over 160ms. `.anim-list-in` puts the same fade on each
+   child of a list, `min(index, 5) x 40ms` apart, so the fifth row and every row after it start
+   200ms behind the first: the same step and the same cap as route-in above, written out with
+   nth-child because CSS has no min() over a sibling index. The longest arrival is therefore 200ms
+   of stagger plus the 160ms fade. `both` holds a row waiting for its turn at its start frame, so
+   it is invisible rather than drawn and then hidden.
+
+   First load only. Put the class on while the content arrives and take it off after (DataTable
+   drops it 400ms in): a row that a later refresh adds would otherwise play the fade again, and a
+   refresh never replays an entrance.
+
+   Under prefers-reduced-motion the fade stays, because opacity is what says "this just
+   arrived", but it is quicker (--duration-fast, 120ms) and every delay is dropped, so the whole
+   list lands as one. */
+@keyframes arrive { from { opacity: 0; } to { opacity: 1; } }
+.anim-arrive { animation: arrive 160ms var(--ease-snap) both; }
+.anim-list-in > * { animation: arrive 160ms var(--ease-snap) both; }
+.anim-list-in > :nth-child(2) { animation-delay: 40ms; }
+.anim-list-in > :nth-child(3) { animation-delay: 80ms; }
+.anim-list-in > :nth-child(4) { animation-delay: 120ms; }
+.anim-list-in > :nth-child(5) { animation-delay: 160ms; }
+.anim-list-in > :nth-child(n + 6) { animation-delay: 200ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-arrive,
+  .anim-list-in > * {
+    animation-duration: var(--duration-fast);
+    animation-delay: 0s;
+  }
+  .anim-list-in > :nth-child(n) { animation-delay: 0s; }
 }
 
 /* M7 exits. Every surface that leaves the screen leaves with a motion of its own, chosen by what

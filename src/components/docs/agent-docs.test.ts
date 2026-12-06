@@ -101,7 +101,13 @@ describe('the generated agent docs', () => {
     // Moved to 64 kB with the NavRail's label-nav type role and its named exception to the
     // text-size rule (0.17.1): one front-matter entry, one table row and the rule's extra clause
     // in three places.
-    expect(design.length).toBeLessThan(64_000)
+    // Moved to 65 kB with the dense type roles (0.18.0): three front-matter entries, three table
+    // rows and the size rule's extra sentence.
+    // Moved to 65.5 kB with the content-arrival motion role (0.18.0): one front-matter entry and
+    // one table row.
+    // Moved to 66 kB with the value-switch and card-move motion roles (0.18.0, 2026-12-06): two
+    // front-matter entries and two table rows.
+    expect(design.length).toBeLessThan(66_000)
   })
 
   // DESIGN.md follows Google Labs' DESIGN.md format, and this runs the published linter on it, the
@@ -163,7 +169,7 @@ describe('the generated agent docs', () => {
   })
 
   it('read every DESIGN.md type role, motion and recipe off source that still sets it', () => {
-    const sources = new Map(sourceFiles(['src/components', 'src/styles'], /\.(tsx|css)$/).map(file => [file.path, file.text]))
+    const sources = new Map(sourceFiles(['src/components', 'src/styles', 'src/lib'], /\.(tsx?|css)$/).map(file => [file.path, file.text]))
     for (const role of TYPE_ROLES) {
       expect(sources.get(role.evidence.file), `${role.name}: ${role.evidence.file}`).toContain(role.evidence.classes)
     }
@@ -177,6 +183,26 @@ describe('the generated agent docs', () => {
     for (const recipe of COMPONENT_RECIPES) {
       expect(components.has(recipe.name) || (components.has(`${recipe.name}-dark`) && components.has(`${recipe.name}-light`)), recipe.name).toBe(true)
     }
+  })
+
+  it('define the dense type roles label, caption and micro, set by the theme and used by components', () => {
+    const dense = { label: ['13px', '0.8125rem', '1.125rem'], caption: ['12px', '0.75rem', '1rem'], micro: ['11px', '0.6875rem', '0.9375rem'] }
+    const theme = sourceFiles(['src/styles'], /^tailwind\.css$/)[0].text
+    for (const [name, [px, size, leading]] of Object.entries(dense)) {
+      const role = TYPE_ROLES.find(entry => entry.name === name)
+      expect(role, name).toBeDefined()
+      expect(role?.size).toBe(px)
+      expect(role?.evidence.classes, name).toContain(`text-${name}`)
+      // The role's own evidence is a real file and class (the test above checks it stays there).
+      expect(theme, name).toContain(`--text-${name}: ${size};`)
+      expect(theme, name).toContain(`--text-${name}--line-height: ${leading};`)
+    }
+    const text = (name: string) => (TYPE_ROLES.find(entry => entry.name === name)?.use ?? '').toLowerCase()
+    expect(text('label')).toContain('table cells')
+    expect(text('caption')).toContain('chips')
+    expect(text('micro')).toContain('counts')
+    // The size rule allows the three only for dense data and metadata, never prose.
+    expect(files['public/DESIGN.md']).toMatch(/`label`, `caption` and `micro`[^\n]*dense data and metadata[^\n]*never prose/)
   })
 
   it("restate in DESIGN.md's Do's and Don'ts only rules AGENTS.md still has", () => {
@@ -198,6 +224,8 @@ describe('the generated agent docs', () => {
     expect(files['public/llms.txt'].length).toBeLessThan(31_000)
     // 8 kB until the Assistant copy rule (2026-10-26) took it just over, trimmed to three lines.
     // 8.8 kB from 2026-12-04: the one-primary-button rule joined the Buttons paragraph.
-    expect(files['public/llms-guidelines.txt'].length).toBeLessThan(8_800)
+    // 8.9 kB from 0.18.0: the text-size rule names the dense type roles.
+    // 9 kB from 0.18.0: the loading and arrival rules name useDelayedLoading and the arrival classes.
+    expect(files['public/llms-guidelines.txt'].length).toBeLessThan(9_000)
   })
 })

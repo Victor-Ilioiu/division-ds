@@ -24,9 +24,14 @@ export const meta: ComponentMeta = {
         'An icon, a label and an optional badge and count. The current page gets the selected look the NavRail and Tabs share: the neutral surface.selected, primary text in semibold, and a 2px signal bar on its inline-start edge. Orange is only that bar, never a fill. It also gets aria-current, an ARIA attribute (Accessible Rich Internet Applications, the labels screen readers rely on) that tells screen readers this is the page you are on. Hovering a resting item adds a 12% signal tint.',
     },
     {
+      part: 'Item description',
+      description:
+        "Optional. A few words of context under or beside the label, such as the project a pinned task belongs to: micro size, text.secondary. It sits on the label's line when the label and the description both fit, and drops under the label when they do not, so a row grows to two lines as the Sidebar is made narrower. Each is cut short with an ellipsis on its own line. It never moves the badge, the count or the action. Screen readers read it as the link's description (aria-describedby) after its name, so the name stays the label.",
+    },
+    {
       part: 'Item badge',
       description:
-        'Optional. A solid Badge in a status tone, after the label and before the count, at the end of the row: "2" in warning for two tasks waiting in review. A long label is cut short with an ellipsis; the badge never is. Screen readers hear it as part of the link\'s name, after a comma: the badge\'s label when you give one ("Spring restock, 2 in review"), else its text ("Spring restock, 2"). Give a label whenever the text is a bare number.',
+        'Optional. A solid Badge in a status tone, after the label and before the count, at the end of the row: "2" in warning for two tasks waiting in review. A long label is cut short with an ellipsis; the badge never is. Screen readers hear it as part of the link\'s name, after a comma: the badge\'s label when you give one ("Spring restock, 2 in review"), else its text ("Spring restock, 2"). Give a label whenever the text is a bare number. When the badge text or the item count changes, the new value switches in: its opacity steps up from 35% in three steps over 180ms, never on the first render. It also switches in when a count or badge first appears on an item that had none.',
     },
     {
       part: 'Nested items',
@@ -65,7 +70,7 @@ export const meta: ComponentMeta = {
       name: 'groups',
       type: 'SidebarGroup[]',
       description:
-        'Required. Each group has title, icon, items, collapsible and defaultOpen, and optionally action (a small icon button at the right end of the title row, beside the fold toggle, never inside it) footer (under the items, lined up with them, hidden while the group is folded), count (a short right-aligned readout in the data font, such as "2/2", read as part of the toggle’s name) onOpenChange (called with the new state when the reader folds or unfolds it) and open (controls the fold from outside, paired with onOpenChange, for a page that opens one group and folds the rest). Each item can carry count (a number in the data font), badge ({ text, tone, label? }: a solid Badge in a status tone after the label and before the count, never cut short, heard after a comma as label, or text when there is no label), bar (a 2px MeterBar under the item), children (pages under it, indented one level behind a fold toggle named "<label> items"; one level only), defaultOpen (whether those children start shown, false by default, always true when one of them is current) and action (a small icon button at the right of the row, shown on hover and on focus). Labels truncate in a narrow column instead of pushing the count out.',
+        'Required. Each group has title, icon, items, collapsible and defaultOpen, and optionally action (a small icon button at the right end of the title row, beside the fold toggle, never inside it) footer (under the items, lined up with them, hidden while the group is folded), count (a short right-aligned readout in the data font, such as "2/2", read as part of the toggle’s name) onOpenChange (called with the new state when the reader folds or unfolds it) and open (controls the fold from outside, paired with onOpenChange, for a page that opens one group and folds the rest). Each item can carry count (a number in the data font), badge ({ text, tone, label? }: a solid Badge in a status tone after the label and before the count, never cut short, heard after a comma as label, or text when there is no label), description (a few words of context in the micro size, such as a pinned task’s project: on the label’s line when both fit, under it when not, never cut into the badge or count, and read as the link’s description, not its name), bar (a 2px MeterBar under the item), children (pages under it, indented one level behind a fold toggle named "<label> items"; one level only), defaultOpen (whether those children start shown, false by default, always true when one of them is current) and action (a small icon button at the right of the row, shown on hover and on focus). Labels truncate in a narrow column instead of pushing the count out.',
     },
     { name: 'header', type: 'ReactNode', description: 'Sits above the groups: a product name, a workspace switcher.' },
     {
@@ -79,7 +84,7 @@ export const meta: ComponentMeta = {
       type: '(props: LinkRenderProps) => ReactNode',
       default: 'a plain anchor',
       description:
-        "Pass your router's link component here. Map href to its own prop, and pass className, aria-current and onClick through.",
+        "Pass your router's link component here. Map href to its own prop, and pass className, aria-current, aria-describedby and onClick through. If aria-describedby is left out it is dropped silently: the link's name stays correct, but screen readers lose the item's description.",
     },
     {
       name: 'width',
@@ -118,6 +123,7 @@ export const meta: ComponentMeta = {
   useWhen: 'App navigation down the side: grouped pages with icons and counts.',
   notFor: 'A site header with a few links: use Navbar.',
   dos: [
+    'Use a description to tell apart items whose labels repeat across groups or projects: the project a pinned task belongs to.',
     'Only show counts for things that need attention: open orders, not total products.',
     'Keep the group that holds the current page open.',
     'On a narrow screen, put the whole sidebar in a Sheet behind a button.',
@@ -125,6 +131,7 @@ export const meta: ComponentMeta = {
     'Remember the width people drag it to.',
   ],
   donts: [
+    "Don't write a sentence in a description. A few words: a project, a place, an owner.",
     "Don't nest groups inside groups, or items more than one level deep.",
     "Don't give the action a second job. It does one thing to its item, such as New task.",
     "Don't show a count of zero, or a badge of zero. Leave it off.",

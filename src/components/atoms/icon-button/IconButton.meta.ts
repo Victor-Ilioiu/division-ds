@@ -23,7 +23,7 @@ export const meta: ComponentMeta = {
     },
     {
       part: 'Icon',
-      description: "Always aria-hidden, an ARIA attribute (Accessible Rich Internet Applications, the labels that tell screen readers what things are) that hides it from screen readers. The label gives the button its name.",
+      description: "Always aria-hidden, an ARIA attribute (Accessible Rich Internet Applications, the labels that tell screen readers what things are) that hides it from screen readers. The label gives the button its name. It is 16px at sm, 18px at md and 20px at lg, unless the icon sets its own size class. On secondary and ghost it rests in text.body (a step dimmer in dark mode; in light mode text.body equals text.primary) and turns text.primary on hover, while the button is expanded (aria-expanded) or pressed (aria-pressed).",
     },
     {
       part: 'aria-label',
@@ -53,7 +53,7 @@ export const meta: ComponentMeta = {
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
-      description: "32 / 40 / 48px (pixels), all above the 24px minimum target size, the smallest area people can reliably click or tap. Button’s xs isn't offered: 32px is the smallest this control goes.",
+      description: "32 / 40 / 48px (pixels), all above the 24px minimum target size, the smallest area people can reliably click or tap, with a 16 / 18 / 20px icon. Button’s xs isn't offered: 32px is the smallest this control goes.",
     },
     {
       name: 'count',

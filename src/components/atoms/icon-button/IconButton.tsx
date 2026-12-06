@@ -10,6 +10,26 @@ const SQUARE = {
   lg: 'w-[var(--component-control-height-lg)]',
 } as const
 
+/** The icon box per size. `:where(&)` takes the selector's own class out of its specificity, so
+ *  the rule is only (0,0,1): an svg that sizes itself (`h-4 w-4`, or the button set to `h-7 w-7`
+ *  around a smaller icon) wins over it, and so does the width and height attribute lucide puts on
+ *  every icon. A plain `[&_svg]:size-4` is (0,1,1) and would beat a consumer's own size class. */
+const ICON_SIZE = {
+  sm: '[:where(&)_svg]:size-4',
+  md: '[:where(&)_svg]:size-[18px]',
+  lg: '[:where(&)_svg]:size-5',
+} as const
+
+/** Secondary and ghost dim their icon at rest to `text.body` and bring it to `text.primary` on
+ *  hover and while the button is open or pressed (the colour is the icon's: this button holds no
+ *  text). Primary and danger keep their own ink. Disabled stays the button's 50% opacity. */
+const ICON_TONE = {
+  secondary:
+    'text-[var(--color-text-body)] hover:text-[var(--color-text-primary)] aria-expanded:text-[var(--color-text-primary)] aria-pressed:text-[var(--color-text-primary)]',
+  ghost:
+    'text-[var(--color-text-body)] hover:text-[var(--color-text-primary)] aria-expanded:text-[var(--color-text-primary)] aria-pressed:text-[var(--color-text-primary)]',
+} as const
+
 type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>
 type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>['size']>
 
@@ -106,6 +126,8 @@ export function IconButton({
           buttonVariants({ variant, size }),
           'p-0 shrink-0',
           SQUARE[squareSize],
+          ICON_SIZE[squareSize],
+          variant === 'secondary' || variant === 'ghost' ? ICON_TONE[variant] : null,
           className
         )}
         {...rest}

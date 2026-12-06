@@ -29,7 +29,8 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `min` | `string` |  | Earliest date, 'YYYY-MM-DD'. Earlier days are struck through; typing one marks the field invalid. |
 | `max` | `string` |  | Latest date, 'YYYY-MM-DD'. |
 | `isDateDisabled` | `(date: string) => boolean` |  | Days that cannot be picked, such as weekends or holidays. |
-| `locale` | `string` |  | A language tag such as 'en-GB' or 'de'. Sets the segment order, the separator, the month and day names and the first day of the week. Defaults to the browser's. |
+| `locale` | `string` |  | A language tag such as 'en-GB' or 'de'. Sets the segment order, the separator, the month and day names and the first day of the week; `fieldFormat` overrides the order and the separator. Defaults to the browser's. |
+| `fieldFormat` | `{ order: 'dmy' \| 'mdy' \| 'ymd'; separator: string }` |  | Overrides only the segment order and the separator, for example { order: 'dmy', separator: '.' } for 06.12.2026. Month and day names still come from the locale. Defaults to what the locale writes. |
 | `weekStartsOn` | `number` |  | 0 Sunday to 6 Saturday. Defaults to the locale's. |
 | `showToday` | `boolean` | `true` | Shows the Today button under the calendar when today can be picked. |
 | `disabled` | `boolean` | `false` | Disables the field and the calendar button. |
@@ -117,6 +118,14 @@ const weekend = (date: string) => [0, 6].includes(new Date(`${date}T12:00:00Z`).
 </div>
 ```
 
+### Your own order and separator: 06.12.2026, with English names
+
+```tsx
+<div className="w-full max-w-xs">
+  <DatePicker label="Due date" locale="en-GB" fieldFormat={{ order: 'dmy', separator: '.' }} defaultValue="2026-12-06" />
+</div>
+```
+
 ### The calendar on its own
 
 ```tsx
@@ -162,5 +171,5 @@ function InlineCalendar() {
 
 - **Field (DateField)**: A group named by the label, holding three spinbuttons (Day, Month, Year). Each says its value or "Empty". A date that does not exist (31 February) or falls outside min and max marks the field invalid.
 - **Calendar button**: A ghost IconButton inside the field. Its name includes the picked date: "Choose date, Saturday, 14 November 2026".
-- **Calendar**: A grid with one tab stop. Each day is a button named with the full date. The picked day is a solid accent square with a cut corner; today has aria-current and a short bar under its number. Days that can't be picked stay visible, struck through and announced as unavailable.
+- **Calendar**: A grid with one tab stop. Each day is a button named with the full date. The picked day is the neutral selected square with a 2px orange underline (in a range, the two ends are a solid neutral square with a 2px underline in the page colour); today has aria-current and a short bar under its number. Days that can't be picked stay visible, struck through and announced as unavailable.
 - **Today**: A secondary Button under the calendar, shown only when today can be picked.

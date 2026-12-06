@@ -49,6 +49,7 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `emptyColumnMessage` | `string` | `'Nothing here'` | Shown in a column with no cards, and in an empty table. |
 | `columnHeadingLevel` | `2 \| 3 \| 4` | `3` | The heading level of the column titles. Pick one that sits under the page's own heading outline. |
 | `selectedItemId` | `string \| null` |  | The card whose details are open beside the board, in a SidePanel. It gets a 2px accent.signal.fill border and aria-current, so the board shows which card the panel is about. |
+| `loading` | `boolean` | `false` | The first load. While it is true and items is empty, each column shows three placeholder cards, after a 200ms delay so a fast load shows nothing extra. The cards then fade in, on the first load only. It does nothing once cards are on the board, so a refresh keeps them. If the load fails, set it to false and show the error in an Alert: never leave it true, or the placeholder shows for good. |
 | `className` | `string` |  | Goes on the region. |
 | `applyKanbanMove()` | `(items, itemId, toColumnId, toIndex, { getItemId, getColumnId, setColumnId }) => T[]` |  | The parent's half of onMove. It returns a new items array with the card in its new column and place. |
 | `applyKanbanColumnMove()` | `(columns, columnId, toIndex) => columns` |  | The parent's half of onColumnMove: the columns with that one at toIndex. |
@@ -533,6 +534,190 @@ function IssueBoard() {
 <IssueBoard />
 ```
 
+### Changes from outside: a moved card slides to its place, a new one snaps in
+
+```tsx
+type Task = { id: string; title: string; owner: string; column: string; points: number }
+
+const SPRINT_COLUMNS: KanbanColumn[] = [
+  { id: 'todo', title: 'To do', color: 'gray' },
+  { id: 'doing', title: 'In progress', color: 'blue', limit: 2 },
+  { id: 'review', title: 'Review', color: 'purple', limit: 2 },
+  { id: 'done', title: 'Done', color: 'green' },
+]
+
+const TASKS: Task[] = [
+  { id: 't1', title: 'Restock bay 4 labels', owner: 'Dana Holm', column: 'todo', points: 2 },
+  { id: 't2', title: 'Count returns crate', owner: 'Radu Mares', column: 'todo', points: 1 },
+  { id: 't3', title: 'Fix scanner sync', owner: 'Ana Petrescu', column: 'doing', points: 5 },
+  { id: 't4', title: 'Driver rota for May', owner: 'Dana Holm', column: 'doing', points: 3 },
+  { id: 't5', title: 'Dock door checklist', owner: 'Jon Arvid', column: 'doing', points: 2 },
+  { id: 't6', title: 'Pallet audit, Cluj', owner: 'Radu Mares', column: 'review', points: 3 },
+  { id: 't7', title: 'Forklift service log', owner: 'Ana Petrescu', column: 'done', points: 1 },
+]
+
+const taskAccessors = {
+  getItemId: (task: Task) => task.id,
+  getColumnId: (task: Task) => task.column,
+  setColumnId: (task: Task, column: string) => ({ ...task, column }),
+}
+
+function SmallSprintBoard({
+  label,
+  tasks,
+  setTasks,
+  loading,
+}: {
+  label: string
+  tasks: Task[]
+  setTasks: (update: (current: Task[]) => Task[]) => void
+  loading?: boolean
+}) {
+  return (
+    <KanbanBoard
+      label={label}
+      columns={SPRINT_COLUMNS}
+      items={tasks}
+      getItemId={taskAccessors.getItemId}
+      getColumnId={taskAccessors.getColumnId}
+      getItemLabel={task => task.title}
+      renderCard={task => (
+        <div className="flex flex-col gap-1">
+          <p className="font-semibold">{task.title}</p>
+          <p className="text-[var(--color-text-secondary)]">{task.points === 1 ? '1 point' : `${task.points} points`}</p>
+        </div>
+      )}
+      onMove={(id, column, index) => setTasks(current => applyKanbanMove(current, id, column, index, taskAccessors))}
+      loading={loading}
+      columnHeadingLevel={4}
+    />
+  )
+}
+
+const NEXT_COLUMN: Record<string, string | undefined> = { todo: 'doing', doing: 'review', review: 'done' }
+
+function ChangesFromOutside() {
+  const [tasks, setTasks] = useState(TASKS.slice(0, 5))
+  const [arrived, setArrived] = useState(0)
+  const moveOn = () =>
+    setTasks(current => {
+      const task = current.find(candidate => NEXT_COLUMN[candidate.column] !== undefined)
+      return task ? applyKanbanMove(current, task.id, NEXT_COLUMN[task.column]!, 0, taskAccessors) : current
+    })
+  const arrive = () => {
+    const n = arrived + 1
+    setArrived(n)
+    setTasks(current => [{ id: `arrived-${n}`, title: `Check delivery ${n}`, owner: 'Jon Arvid', column: 'todo', points: 1 }, ...current])
+  }
+  return (
+    <div className="w-full min-w-0 flex flex-col gap-3">
+      <div className="flex flex-wrap gap-3">
+        <Button variant="secondary" size="sm" onClick={moveOn}>
+          Someone moves a task on
+        </Button>
+        <Button variant="secondary" size="sm" onClick={arrive}>
+          A task arrives
+        </Button>
+      </div>
+      <SmallSprintBoard label="Sprint board, changed from outside" tasks={tasks} setTasks={setTasks} />
+    </div>
+  )
+}
+
+<ChangesFromOutside />
+```
+
+### Loading: placeholder cards after 200ms, then the cards fade in (first load only)
+
+```tsx
+type Task = { id: string; title: string; owner: string; column: string; points: number }
+
+const SPRINT_COLUMNS: KanbanColumn[] = [
+  { id: 'todo', title: 'To do', color: 'gray' },
+  { id: 'doing', title: 'In progress', color: 'blue', limit: 2 },
+  { id: 'review', title: 'Review', color: 'purple', limit: 2 },
+  { id: 'done', title: 'Done', color: 'green' },
+]
+
+const TASKS: Task[] = [
+  { id: 't1', title: 'Restock bay 4 labels', owner: 'Dana Holm', column: 'todo', points: 2 },
+  { id: 't2', title: 'Count returns crate', owner: 'Radu Mares', column: 'todo', points: 1 },
+  { id: 't3', title: 'Fix scanner sync', owner: 'Ana Petrescu', column: 'doing', points: 5 },
+  { id: 't4', title: 'Driver rota for May', owner: 'Dana Holm', column: 'doing', points: 3 },
+  { id: 't5', title: 'Dock door checklist', owner: 'Jon Arvid', column: 'doing', points: 2 },
+  { id: 't6', title: 'Pallet audit, Cluj', owner: 'Radu Mares', column: 'review', points: 3 },
+  { id: 't7', title: 'Forklift service log', owner: 'Ana Petrescu', column: 'done', points: 1 },
+]
+
+const taskAccessors = {
+  getItemId: (task: Task) => task.id,
+  getColumnId: (task: Task) => task.column,
+  setColumnId: (task: Task, column: string) => ({ ...task, column }),
+}
+
+function SmallSprintBoard({
+  label,
+  tasks,
+  setTasks,
+  loading,
+}: {
+  label: string
+  tasks: Task[]
+  setTasks: (update: (current: Task[]) => Task[]) => void
+  loading?: boolean
+}) {
+  return (
+    <KanbanBoard
+      label={label}
+      columns={SPRINT_COLUMNS}
+      items={tasks}
+      getItemId={taskAccessors.getItemId}
+      getColumnId={taskAccessors.getColumnId}
+      getItemLabel={task => task.title}
+      renderCard={task => (
+        <div className="flex flex-col gap-1">
+          <p className="font-semibold">{task.title}</p>
+          <p className="text-[var(--color-text-secondary)]">{task.points === 1 ? '1 point' : `${task.points} points`}</p>
+        </div>
+      )}
+      onMove={(id, column, index) => setTasks(current => applyKanbanMove(current, id, column, index, taskAccessors))}
+      loading={loading}
+      columnHeadingLevel={4}
+    />
+  )
+}
+
+function LoadingBoard() {
+  const [tasks, setTasks] = useState<Task[]>(() => TASKS.slice(0, 5))
+  const [loading, setLoading] = useState(false)
+  const [loadCount, setLoadCount] = useState(0)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const load = () => {
+    clearTimeout(timer.current)
+    setTasks([])
+    setLoading(true)
+    setLoadCount(count => count + 1)
+    timer.current = setTimeout(() => {
+      setTasks(TASKS.slice(0, 5))
+      setLoading(false)
+    }, 1200)
+  }
+  useEffect(() => () => clearTimeout(timer.current), [])
+  return (
+    <div className="w-full min-w-0 flex flex-col gap-3">
+      <div>
+        <Button variant="secondary" size="sm" onClick={load}>
+          Load again
+        </Button>
+      </div>
+      <SmallSprintBoard key={loadCount} label="Sprint board, loading" tasks={tasks} setTasks={setTasks} loading={loading} />
+    </div>
+  )
+}
+
+<LoadingBoard />
+```
+
 ## Keyboard
 
 | Keys | Result |
@@ -552,6 +737,8 @@ function IssueBoard() {
 - Apply onMove with applyKanbanMove, or with anything that leaves the card at toIndex in its new column.
 - Save every column change as it happens (order, name, colour, limit). The board has no Save button of its own.
 - Set a card limit on the columns where work piles up, such as In progress or Review.
+- Pass loading for the first load only. On a refresh, pass the new items and let the board slide the cards that moved.
+- Give the board a new key when a different dataset loads in the same place (another project, another filter): a board remembers it has arrived for as long as it is mounted, so only a new instance shows the placeholder and the fade-in again.
 
 ## Don't
 
@@ -620,4 +807,6 @@ The confirm asks where the column's cards go. If the parent drops only the colum
 - **Move control**: An IconButton named "Move <label>". Enter or a click opens the menu of other columns. Space lifts the card for a keyboard drag.
 - **Empty column**: A dashed box with emptyColumnMessage. It's where you drop a card into an empty column.
 - **Lifted card**: The copy being dragged, with a 2px (pixel) signal border, over a dashed outline showing where the card will land.
+- **Change from outside**: When the parent's items change without a move here (a poll brings someone else's move), each card whose place changed slides from where it was to its new place, 320ms, by transform only. A card that wasn't on the board before snaps in. Nothing slides while a card is held, and a card you moved yourself lands without a slide when the data confirms it. With reduced motion, a moved or new card steps its opacity up instead of travelling.
+- **Loading**: Three placeholder cards in each column, shaped like a card, in one SkeletonGroup labelled Loading tasks. They appear 200ms into the load and stay at least 300ms, and the cards then fade in once.
 - **Lifted column**: With onColumnMove, a press on a column header lifts the whole column, cards and all, with the same signal border and dashed outline. The other columns make room as it passes.

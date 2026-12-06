@@ -289,6 +289,8 @@ export type LinkRenderProps = {
   className: string
   children: ReactNode
   'aria-current'?: 'page'
+  /** The id of the text that describes the link (an item's secondary line). */
+  'aria-describedby'?: string
   onClick?: () => void
 }
 ```
@@ -298,9 +300,11 @@ export type LinkRenderProps = {
  * The default `renderLink`: a plain anchor. An app with a router passes its own link component
  * instead, mapping `href` to that component's prop, e.g. for React Router:
  * `renderLink={({ href, ...rest }) => <RouterLink to={href} {...rest} />}`. Whatever replaces the
- * anchor must still pass `className`, `aria-current` and `onClick` through to the rendered
- * element: the organism computes each one (the resting/current styling, the current-page state,
- * and, inside a menu sheet, the close-on-choose handler) and relies on it landing on the DOM node.
+ * anchor must still pass `className`, `aria-current`, `aria-describedby` and `onClick` through to
+ * the rendered element: the organism computes each one (the resting/current styling, the
+ * current-page state, a description's id, and, inside a menu sheet, the close-on-choose handler)
+ * and relies on it landing on the DOM node. An adapter that drops `aria-describedby` loses it
+ * silently: the link's name stays correct, but a screen reader no longer hears the description.
  */
 export function renderAnchor(props: LinkRenderProps): ReactNode
 ```
@@ -398,4 +402,125 @@ export type Tone = 'info' | 'ok' | 'warning' | 'hostile'
  *  The class strings are written out in full rather than built from the tone name, because
  *  Tailwind finds classes by scanning source text and cannot see a template literal's result. */
 export const TONES: Record<Tone, { icon: LucideIcon; word: string; text: string; border: string }> = { …
+```
+
+## src/lib/use-delayed-loading
+
+```tsx
+import { useDelayedLoading } from 'src/lib/use-delayed-loading'
+import type { DelayedLoadingOptions } from 'src/lib/use-delayed-loading'
+```
+
+```ts
+export type DelayedLoadingOptions = {
+  /** Milliseconds a load must last before the placeholder shows. @default 200 */
+  delay?: number
+  /** Milliseconds the placeholder stays once it has shown. @default 300 */
+  minVisible?: number
+}
+```
+
+```ts
+/**
+ * Whether to show a loading placeholder for a `loading` flag. A load that ends within `delay`
+ * never shows one, so a fast response does not flash a skeleton; one that does show stays for at
+ * least `minVisible`, so it does not blink away the moment data lands.
+ *
+ * Pass the first load only. A refresh keeps its content: do not feed it a refetch flag.
+ */
+export function useDelayedLoading(loading: boolean, { delay = 200, minVisible = 300 }: DelayedLoadingOptions = {}): boolean
+```
+
+## src/lib/use-flip
+
+```tsx
+import { FLIP_MOVE, flipKeyframes, translationOf, useFlip } from 'src/lib/use-flip'
+import type { FlipOptions } from 'src/lib/use-flip'
+```
+
+```ts
+/** A card move: 320ms on an ease-out that lands softly. Transform only, so nothing lays out. */
+export const FLIP_MOVE = { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' } as const
+```
+
+```ts
+/** The keyframes that take an item from `dx`, `dy` (where it was, relative to where it is now)
+ *  to its place. Under reduced motion it does not travel: it steps its opacity up instead. */
+export function flipKeyframes(dx: number, dy: number, reduced: boolean): Keyframe[]
+```
+
+```ts
+export type FlipOptions = {
+  /** The items are measured against this element, so a scroll between two renders is no move. */
+  container: RefObject<HTMLElement | null>
+  /** The attribute that names each item, `data-kanban-card` for a board. */
+  attribute: string
+  /** Each item's place: any string, such as "column:index". An item plays only when its place
+   *  changed since the last commit, so a resize or a taller neighbour is not a move. */
+  places: ReadonlyMap<string, string>
+  /** False while nothing may play (a drag is on, and what it shows is the move). The commit right
+   *  after one with this false does not play either: the drag has already shown that change. */
+  enabled: boolean
+  /** Items that land without playing this time: the move the person made themselves. */
+  skip?: (id: string) => boolean
+  /** Items the caller gives an entrance of its own (a class). Under reduced motion that entrance
+   *  is off, so an item here that is new in this commit gets the opacity step instead. */
+  entering?: ReadonlySet<string>
+  reduced: boolean
+}
+```
+
+```ts
+/** The translation part of a computed `transform` ('none', `matrix(...)` or `matrix3d(...)`). Read
+ *  by hand: jsdom has no DOMMatrix. */
+export function translationOf(transform: string): Point
+```
+
+```ts
+/**
+ * FLIP for items whose place changed: after each commit, measure every item, compare with the last
+ * commit, and play each moved item from where it was to where it is (First, Last, Invert, Play).
+ * Under reduced motion a moved item steps its opacity instead of travelling, so the change still
+ * shows. Elements without the Web Animations API (jsdom) are skipped.
+ *
+ * What it records is each item's place in the layout, not where it is drawn: the centre of its box
+ * less the translation of its computed transform. A slide still running, a drag library's settle
+ * transform or a scale-in (about the centre) would otherwise be taken for the item's place, and
+ * the next slide would start from a point the item is not at. An item moved again while it is still
+ * sliding starts from where the running slide has it at that moment, and that slide is cancelled,
+ * so there is one slide per item and no jump. Every running slide is cancelled when `enabled`
+ * turns false: a drag starting draws its own transforms, and a slide must not mask them.
+ */
+export function useFlip({ container, attribute, places, enabled, skip, entering, reduced }: FlipOptions): void
+```
+
+## src/lib/use-value-switch
+
+```tsx
+import { useValueSwitch } from 'src/lib/use-value-switch'
+import type { ValueSwitch } from 'src/lib/use-value-switch'
+```
+
+```ts
+export type ValueSwitch = {
+  /** Put on the element that shows the value: a new key on every change makes a new element, so
+   *  the animation plays again. */
+  key: number
+  /** `anim-value-switch` once the value has changed at least once; undefined before. */
+  className: string | undefined
+}
+```
+
+```ts
+/**
+ * The M5 value switch for a value that changes in place (a Stat figure, a Sidebar count). The
+ * first render and a re-render with the same value change nothing; each new value gets a new key
+ * and the `.anim-value-switch` class, so the element is replaced and switches in with the stepped
+ * opacity of `src/styles/motion.css`. A value that appears (undefined, then a value: a count shown
+ * for the first time) is a change too, and switches in.
+ *
+ * Pass a string or a number, not a React element: a new element on every render is never equal to
+ * the last, and would switch on every render.
+ */
+export function useValueSwitch(value: string | number | undefined): ValueSwitch
 ```

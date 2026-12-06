@@ -371,7 +371,7 @@ export function DemoLayout() {
                 src/styles/tailwind.css), so the brand, the hero copy, the headings and every
                 grid start on one left edge and end on one right edge. This is the demo store's
                 gutter. The docs shell does not set it. */}
-            <div data-demo-shell="" className="[--page-gutter:1rem] lg:[--page-gutter:4rem] min-h-screen flex flex-col bg-[var(--color-surface-base)] text-[var(--color-text-primary)] font-body">
+            <div data-demo-shell="" className="[--page-gutter:1rem] lg:[--page-gutter:4rem] min-h-screen flex flex-col bg-[var(--color-surface-base)] text-[var(--color-text-body)] font-body">
               <a
                 className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-40 focus:bg-[var(--color-accent-signal-fill)] focus:text-[var(--color-accent-signal-ink)] focus:px-3 focus:py-2"
                 href="#main"

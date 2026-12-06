@@ -197,7 +197,7 @@ export function CommentThread({
                 onCancel={() => setEditing(null)}
               />
             ) : (
-              <div className="min-w-0 whitespace-pre-wrap break-words text-sm text-[var(--color-text-primary)]">
+              <div className="min-w-0 whitespace-pre-wrap break-words text-sm text-[var(--color-text-body)]">
                 {renderBody ? renderBody(comment) : comment.body}
               </div>
             )}

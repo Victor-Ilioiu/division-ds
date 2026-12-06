@@ -316,6 +316,21 @@ test('DataTable: at 320px the empty message stays inside the visible region, how
   }
 })
 
+// A placeholder row is as tall as the row that replaces it, so the swap does not move the page.
+test('DataTable: placeholder rows are as tall as the real rows that replace them', async ({ page }) => {
+  await page.goto('/components/data-table')
+  const example = page.getByRole('button', { name: 'Load again' }).locator('xpath=ancestor::div[.//table][1]')
+  await expect(example.locator('tbody tr').first()).toBeVisible() // the first load has finished
+  const realHeight = await example.locator('tbody tr').first().evaluate(row => row.getBoundingClientRect().height)
+  await example.getByRole('button', { name: 'Load again' }).click()
+  const placeholder = example.locator('[data-skeleton-row]').first()
+  await expect(placeholder).toBeVisible()
+  const placeholderHeight = await placeholder.evaluate(row => row.getBoundingClientRect().height)
+  await expect(example.locator('tbody tr[data-skeleton-row]')).toHaveCount(0)
+  expect(Math.abs(placeholderHeight - realHeight)).toBeLessThanOrEqual(0.5)
+  console.log(`DataTable row height: placeholder ${placeholderHeight}px, real ${realHeight}px`)
+})
+
 test('DataTable: a sort button works from the keyboard and keeps focus', async ({ page }) => {
   await page.goto('/components/data-table')
   const table = page.getByRole('table', { name: 'Shipments, sortable' })
@@ -1496,6 +1511,11 @@ test('NavRail: the Settings label fits its item whole, with no ellipsis', async 
 test.describe('KanbanBoard', () => {
   const board = (page: Page) => page.getByRole('region', { name: 'Hiring board' })
   const column = (page: Page, title: string) => board(page).getByRole('list', { name: title })
+  // dnd-kit's KeyboardSensor attaches its keydown listener in a setTimeout(0) after the lift, and
+  // the "Picked up" announcement is in the page before that task runs. On a busy main thread an
+  // arrow pressed right after the announcement can land before the listener and be lost, so each
+  // keyboard drag yields one task after the lift before its first arrow.
+  const afterPickup = (page: Page) => page.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0)))
 
   test('a pointer drag moves a card into an empty column', async ({ page }) => {
     await page.goto('/components/kanban-board')
@@ -1523,6 +1543,7 @@ test.describe('KanbanBoard', () => {
     await move.focus()
     await page.keyboard.press('Space')
     await expect(page.getByText('Picked up Tomas Reyes. It is in Applied, position 2 of 3.')).toBeAttached()
+    await afterPickup(page)
     await page.keyboard.press('ArrowRight')
     await expect(page.getByText(/^Tomas Reyes is over Screening, position \d of 2\.$/)).toBeAttached()
     // Arrows belong to the drag while the card is lifted: the Move menu never opens.
@@ -1538,9 +1559,9 @@ test.describe('KanbanBoard', () => {
     await page.goto('/components/kanban-board')
     await board(page).getByRole('button', { name: 'Move Mara Lind' }).focus()
     await page.keyboard.press('Space')
-    // dnd-kit starts listening for the next key a task after the lift (a setTimeout in its
-    // KeyboardSensor), so each key waits for the announcement of the last, as a person would.
+    // Each key waits for the announcement of the last, as a person would.
     await expect(page.getByText('Picked up Mara Lind. It is in Applied, position 3 of 3.')).toBeAttached()
+    await afterPickup(page)
     await page.keyboard.press('ArrowRight')
     await expect(page.getByText(/^Mara Lind is over Screening/)).toBeAttached()
     // The card now sits in Screening, and its Move control there has focus.
@@ -1568,6 +1589,7 @@ test.describe('KanbanBoard', () => {
     await move.focus()
     await page.keyboard.press('Space')
     await expect(page.getByText('Picked up Oskar Behn. It is in Screening, position 1 of 1.')).toBeAttached()
+    await afterPickup(page)
     const transition = await column(page, 'Screening')
       .getByRole('listitem')
       .first()
@@ -1577,6 +1599,90 @@ test.describe('KanbanBoard', () => {
     await expect(page.getByText(/^Oskar Behn is over Interview/)).toBeAttached()
     await page.keyboard.press('Space')
     await expect(column(page, 'Interview').getByText('Oskar Behn')).toBeVisible()
+  })
+
+  // The animations the board started itself (Element.animate), not CSS animations or transitions.
+  const ownAnimations = (card: ReturnType<Page['locator']>) =>
+    card.evaluate(el =>
+      el
+        .getAnimations()
+        .filter(animation => !(animation instanceof CSSAnimation) && !(animation instanceof CSSTransition))
+        .map(animation => ({
+          frames: (animation.effect as KeyframeEffect).getKeyframes().map(frame => ({ transform: frame.transform, opacity: frame.opacity })),
+          duration: animation.effect?.getTiming().duration,
+          transform: getComputedStyle(el).transform,
+        }))
+    )
+
+  test('a card moved from outside slides to its new place on a transform, mid-way when sampled', async ({ page }) => {
+    await page.goto('/components/kanban-board')
+    const live = page.getByRole('region', { name: 'Sprint board, changed from outside' })
+    await live.scrollIntoViewIfNeeded()
+    await page.getByRole('button', { name: 'Someone moves a task on' }).click()
+    // Restock bay 4 labels went from To do to the top of In progress, with no onMove: a poll.
+    await expect(live.getByRole('list', { name: 'In progress' }).getByRole('listitem').first()).toContainText('Restock bay 4 labels')
+    const [slide] = await ownAnimations(live.locator('[data-kanban-card="t1"]'))
+    expect(slide.duration).toBe(320)
+    expect(slide.frames[0].transform).toMatch(/^translate\(-?\d/)
+    expect(slide.frames[0].transform).not.toBe('translate(0px, 0px)')
+    expect(slide.frames.at(-1)!.transform).toBe('translate(0px, 0px)')
+    // Sampled while it plays: the card is still on its way.
+    expect(slide.transform).not.toBe('none')
+  })
+
+  test('a card moved again mid-slide carries on from where it is drawn: no jump, one slide per card', async ({ page }) => {
+    await page.goto('/components/kanban-board')
+    const live = page.getByRole('region', { name: 'Sprint board, changed from outside' })
+    await live.scrollIntoViewIfNeeded()
+    await page.getByRole('button', { name: 'Someone moves a task on' }).click()
+    await page.waitForTimeout(80)
+    // The second move and both samples run in one task: the animation clock only advances between
+    // frames, so a restart that continues from where each card is drawn leaves every card in place.
+    const restart = await live.evaluate(async board => {
+      const own = (el: Element) =>
+        el.getAnimations().filter(animation => !(animation instanceof CSSAnimation) && !(animation instanceof CSSTransition) && animation.playState !== 'finished')
+      const sample = () =>
+        new Map(
+          [...board.querySelectorAll<HTMLElement>('[data-kanban-card]')].map(el => {
+            const rect = el.getBoundingClientRect()
+            const place = `${el.closest('[data-kanban-column]')!.getAttribute('data-kanban-column')}:${[...el.parentElement!.children].indexOf(el)}`
+            return [el.dataset.kanbanCard!, { x: rect.left, y: rect.top, place, slides: own(el).length }]
+          })
+        )
+      const before = sample()
+      ;[...board.querySelectorAll('button'), ...document.querySelectorAll('button')]
+        .find(button => button.textContent === 'Someone moves a task on')!
+        .click()
+      // React commits a click's update in a microtask; no frame runs in between.
+      for (let i = 0; i < 20; i++) await Promise.resolve()
+      const after = sample()
+      return [...before].map(([id, was]) => {
+        const now = after.get(id)!
+        return { id, sliding: was.slides, moved: was.place !== now.place, jump: Math.hypot(now.x - was.x, now.y - was.y), slides: now.slides }
+      })
+    })
+    // The first move's card (Restock bay 4 labels, now top of In progress) was still sliding, and the
+    // second (the next To do card on to the top of In progress) pushed it down a place.
+    const t1 = restart.find(card => card.id === 't1')!
+    expect(t1.sliding).toBe(1)
+    expect(t1.moved).toBe(true)
+    for (const card of restart) {
+      expect(card.jump, `${card.id} jumped at the restart`).toBeLessThanOrEqual(2)
+      expect(card.slides, `${card.id} runs one slide at most`).toBeLessThanOrEqual(1)
+    }
+  })
+
+  test('under reduced motion an outside move steps opacity and moves nothing', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/components/kanban-board')
+    const live = page.getByRole('region', { name: 'Sprint board, changed from outside' })
+    await live.scrollIntoViewIfNeeded()
+    await page.getByRole('button', { name: 'Someone moves a task on' }).click()
+    await expect(live.getByRole('list', { name: 'In progress' }).getByRole('listitem').first()).toContainText('Restock bay 4 labels')
+    const [step] = await ownAnimations(live.locator('[data-kanban-card="t1"]'))
+    expect(step.frames.map(frame => Number(frame.opacity))).toEqual([0.35, 1])
+    expect(step.frames.every(frame => frame.transform === undefined)).toBe(true)
+    expect(step.transform).toBe('none')
   })
 
   test('the columns scroll inside the board at 320px, never the page', async ({ page }) => {
@@ -1604,4 +1710,99 @@ test.describe('KanbanBoard', () => {
       await expectAxeClean(page)
     })
   }
+})
+
+test.describe('SidePanel', () => {
+  test('grows over the list instead of squeezing it past minPageWidth, and the list stays usable', async ({ page }) => {
+    await page.setViewportSize({ width: 1100, height: 900 })
+    await page.goto('/components/side-panel')
+    // The second example sets minPageWidth={360} and opens at 600px.
+    const example = page.getByRole('list').filter({ hasText: 'Restock the north depot' }).last()
+    await example.getByRole('button', { name: 'Restock the north depot' }).click()
+    const aside = page.getByRole('complementary', { name: 'Restock the north depot' })
+    await expect(aside).toBeVisible()
+    await expect(aside).toHaveAttribute('data-overlapping', '')
+    await settleAnimations(page)
+    const row = aside.locator('xpath=..')
+    const [rowBox, asideBox, surfaceBox] = await Promise.all([
+      row.boundingBox(),
+      aside.boundingBox(),
+      aside.locator('[data-part="surface"]').boundingBox(),
+    ])
+    // The panel's box leaves the list its 360px; its surface paints wider, over the list.
+    expect(rowBox!.width - asideBox!.width).toBeGreaterThanOrEqual(358)
+    expect(surfaceBox!.width).toBeGreaterThan(asideBox!.width + 20)
+    expect(surfaceBox!.x + surfaceBox!.width).toBeCloseTo(asideBox!.x + asideBox!.width, 0)
+    // Above positioned page content (z-10), so a sticky header in the page cannot paint over it.
+    expect(await aside.evaluate(node => getComputedStyle(node).zIndex)).toBe('20')
+    // The visible part of the page behind it still takes clicks.
+    const other = example.getByRole('button', { name: 'Count the replica shelf' })
+    await other.click({ position: { x: 4, y: 8 } })
+    await expect(page.getByRole('complementary', { name: 'Count the replica shelf' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'Count the replica shelf' })).toBeFocused()
+  })
+
+  // While the panel overlaps, the page keeps its layout width and the panel covers its last pixels.
+  // The board pads its end by --side-panel-overlap, so nothing on it is left under the panel.
+  test('beside an overlapping panel, the board scrolls its last column and a focused card clear of it', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/components/side-panel')
+    const board = page.getByRole('region', { name: 'Depot tasks' })
+    await board.getByRole('button', { name: 'Reprint pallet labels', exact: true }).click()
+    const aside = page.getByRole('complementary', { name: 'Reprint pallet labels' })
+    await expect(aside).toHaveAttribute('data-overlapping', '')
+    await settleAnimations(page)
+    const overlap = await aside.evaluate(node => getComputedStyle(node.parentElement!).getPropertyValue('--side-panel-overlap'))
+    expect(parseFloat(overlap)).toBeGreaterThan(60)
+    const surfaceLeft = (await aside.locator('[data-part="surface"]').boundingBox())!.x
+    const track = board.locator('[data-kanban-track]')
+    const done = board.getByRole('list', { name: 'Done' })
+    // Scrolled to the end, the last column sits wholly in the part of the page that shows.
+    await track.evaluate(node => { node.scrollLeft = node.scrollWidth })
+    const last = (await done.boundingBox())!
+    expect(last.x + last.width).toBeLessThanOrEqual(surfaceLeft)
+    // From the start, focusing a card in the last column scrolls it out from under the panel.
+    await track.evaluate(node => { node.scrollLeft = 0 })
+    const move = board.getByRole('button', { name: 'Move File the scanner warranty' })
+    await move.focus()
+    const control = (await move.boundingBox())!
+    expect(control.x + control.width).toBeLessThanOrEqual(surfaceLeft)
+    const card = (await done.getByRole('listitem').filter({ hasText: 'File the scanner warranty' }).boundingBox())!
+    expect(card.x + card.width).toBeLessThanOrEqual(surfaceLeft)
+    console.log(`SidePanel overlap ${overlap}: last column ends at ${Math.round(last.x + last.width)}, focused card at ${Math.round(card.x + card.width)}, panel from ${Math.round(surfaceLeft)}`)
+  })
+
+  // At a phone's width the panel covers the screen, and its header's first row has the eyebrow
+  // beside three controls. The eyebrow stays on one line and gives way; the controls keep their size.
+  test('at 320px the eyebrow stays on one line beside the actions, cut with an ellipsis', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.goto('/components/side-panel')
+    const board = page.getByRole('region', { name: 'Depot tasks' })
+    await board.getByRole('button', { name: 'Reprint pallet labels', exact: true }).click()
+    const aside = page.getByRole('complementary', { name: 'Reprint pallet labels' })
+    await expect(aside).toBeVisible()
+    await settleAnimations(page)
+    const eyebrow = aside.getByText('#8 · Backlog')
+    const fit = await eyebrow.evaluate(node => ({
+      height: node.getBoundingClientRect().height,
+      line: parseFloat(getComputedStyle(node).lineHeight),
+      scroll: node.scrollWidth,
+      client: node.clientWidth,
+      ellipsis: getComputedStyle(node).textOverflow,
+    }))
+    expect(fit.height).toBeLessThanOrEqual(fit.line + 0.5)
+    expect(fit.ellipsis).toBe('ellipsis')
+    expect(fit.scroll).toBeGreaterThan(fit.client)
+    // Every control in the row is one line and as wide as its content.
+    const assign = aside.getByRole('button', { name: 'Assign to me' })
+    const own = await assign.evaluate(node => ({ scroll: node.scrollWidth, client: node.clientWidth, height: node.getBoundingClientRect().height }))
+    expect(own.scroll).toBeLessThanOrEqual(own.client + 1)
+    expect(own.height).toBeLessThanOrEqual(36)
+    for (const name of ['Pin', 'Copy link', 'Close']) {
+      expect((await aside.getByRole('button', { name, exact: true }).boundingBox())!.width).toBeGreaterThanOrEqual(31.5)
+    }
+    const row = (await eyebrow.boundingBox())!
+    const close = (await aside.getByRole('button', { name: 'Close', exact: true }).boundingBox())!
+    expect(Math.abs(row.y + row.height / 2 - (close.y + close.height / 2))).toBeLessThanOrEqual(2)
+  })
 })

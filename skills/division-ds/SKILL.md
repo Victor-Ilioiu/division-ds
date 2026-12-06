@@ -78,7 +78,7 @@ provider. A project that uses the components mounts both itself (step 4 of `inst
 
 **Page title, empty, loading.** Plan these before writing a screen. A page title is `PageHeader`
 (it renders the `h1`). An empty list or result is `EmptyState`; inside a `DataTable`, pass it as
-`emptyMessage`. A loading region is `Skeleton` shapes inside a `SkeletonGroup`. The demo's
+`emptyMessage`. A loading region is `Skeleton` shapes inside a `SkeletonGroup`; show it through `useDelayedLoading`. The demo's
 `src/demo/states/` files are not part of the system.
 
 **What the system does not have.** No Popover, no Combobox (single value: use `Select`; several:

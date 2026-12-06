@@ -49,6 +49,14 @@ describe('CommentThread', () => {
     expect(within(reply).getByText('Edited')).toBeInTheDocument()
   })
 
+  it('reads a comment body in text.body, and the author name in text.primary', () => {
+    renderThread()
+    const body = screen.getByText(/The login form loses the email/)
+    expect(body).toHaveClass('text-[var(--color-text-body)]')
+    expect(body).not.toHaveClass('text-[var(--color-text-primary)]')
+    expect(screen.getByRole('article', { name: 'Ilse Varga' }).querySelector('span[id]')).toHaveClass('text-[var(--color-text-primary)]')
+  })
+
   it('shows an empty state with no comments, and no box without onAdd', () => {
     renderThread({ comments: [] })
     expect(screen.getByRole('heading', { name: 'No comments yet' })).toBeInTheDocument()

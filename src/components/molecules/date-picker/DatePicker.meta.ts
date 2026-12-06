@@ -17,7 +17,7 @@ export const meta: ComponentMeta = {
     {
       part: 'Calendar',
       description:
-        "A grid with one tab stop. Each day is a button named with the full date. The picked day is a solid accent square with a cut corner; today has aria-current and a short bar under its number. Days that can't be picked stay visible, struck through and announced as unavailable.",
+        "A grid with one tab stop. Each day is a button named with the full date. The picked day is the neutral selected square with a 2px orange underline (in a range, the two ends are a solid neutral square with a 2px underline in the page colour); today has aria-current and a short bar under its number. Days that can't be picked stay visible, struck through and announced as unavailable.",
     },
     { part: 'Today', description: 'A secondary Button under the calendar, shown only when today can be picked.' },
   ],
@@ -33,7 +33,8 @@ export const meta: ComponentMeta = {
     { name: 'min', type: 'string', description: "Earliest date, 'YYYY-MM-DD'. Earlier days are struck through; typing one marks the field invalid." },
     { name: 'max', type: 'string', description: "Latest date, 'YYYY-MM-DD'." },
     { name: 'isDateDisabled', type: '(date: string) => boolean', description: 'Days that cannot be picked, such as weekends or holidays.' },
-    { name: 'locale', type: 'string', description: "A language tag such as 'en-GB' or 'de'. Sets the segment order, the separator, the month and day names and the first day of the week. Defaults to the browser's." },
+    { name: 'locale', type: 'string', description: "A language tag such as 'en-GB' or 'de'. Sets the segment order, the separator, the month and day names and the first day of the week; `fieldFormat` overrides the order and the separator. Defaults to the browser's." },
+    { name: 'fieldFormat', type: "{ order: 'dmy' | 'mdy' | 'ymd'; separator: string }", description: "Overrides only the segment order and the separator, for example { order: 'dmy', separator: '.' } for 06.12.2026. Month and day names still come from the locale. Defaults to what the locale writes." },
     { name: 'weekStartsOn', type: 'number', description: "0 Sunday to 6 Saturday. Defaults to the locale's." },
     { name: 'showToday', type: 'boolean', default: 'true', description: 'Shows the Today button under the calendar when today can be picked.' },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables the field and the calendar button.' },

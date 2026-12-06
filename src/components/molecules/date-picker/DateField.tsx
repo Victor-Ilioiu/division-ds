@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { cn } from '../../../lib/cn'
-import { daysInMonth, isValidDate, makeDate, parts, segmentOrder, today, type IsoDate, type SegmentKind } from './date-utils'
+import { daysInMonth, isValidDate, makeDate, fieldSegments, parts, today, type DateFieldFormat, type IsoDate, type SegmentKind } from './date-utils'
 
 type Segments = Record<SegmentKind, string>
 
@@ -33,8 +33,11 @@ export type DateFieldProps = {
   max?: IsoDate
   /** A typed date this returns true for marks the field invalid. */
   isDateDisabled?: (date: IsoDate) => boolean
-  /** A BCP 47 language tag. Sets the order of day, month and year and the separator. @default the browser's */
+  /** A BCP 47 language tag. Sets the order of day, month and year and the separator; `fieldFormat` overrides those two. @default the browser's */
   locale?: string
+  /** Overrides the order of the segments and the separator the locale gives; nothing else. A
+   *  Command Center style 06.12.2026 is `{ order: 'dmy', separator: '.' }`. @default the locale's */
+  fieldFormat?: DateFieldFormat
   /** Required. The field's accessible name. Inside a FormField, FormField sets it. */
   label?: string
   disabled?: boolean
@@ -54,11 +57,11 @@ export type DateFieldProps = {
 }
 
 /**
- * A date typed in three segments, in the order the locale writes them. Each segment is a
- * spinbutton: type digits and it moves on by itself once the segment is full or no further digit
- * could fit ("4" in the day is the 4th), the arrow keys step it, Backspace clears it. Left and
- * Right move between segments, and typing the separator jumps ahead. It cannot hold a string
- * that is not a date.
+ * A date typed in three segments, in the order the locale writes them, or the order `fieldFormat`
+ * gives. Each segment is a spinbutton: type digits and it moves on by itself once the segment is
+ * full or no further digit could fit ("4" in the day is the 4th), the arrow keys step it,
+ * Backspace clears it. Left and Right move between segments, and typing the separator jumps
+ * ahead. It cannot hold a string that is not a date.
  *
  * Contrast rows: segments "text.primary on control fill" (component.control.text.rest); the
  * empty placeholders "control placeholder text on control fill"; the separators the same; the
@@ -72,6 +75,7 @@ export function DateField({
   max,
   isDateDisabled,
   locale,
+  fieldFormat,
   label,
   disabled = false,
   invalid = false,
@@ -90,7 +94,7 @@ export function DateField({
   const reported = useRef<string>(toIso(segments))
   const buffer = useRef('')
   const refs = useRef<Partial<Record<SegmentKind, HTMLSpanElement | null>>>({})
-  const { order, separator } = useMemo(() => segmentOrder(locale), [locale])
+  const { order, separator } = useMemo(() => fieldSegments(locale, fieldFormat), [locale, fieldFormat?.order, fieldFormat?.separator])
 
   useEffect(() => {
     if (value === undefined || value === reported.current) return

@@ -45,9 +45,12 @@ import { CSS } from '@dnd-kit/utilities'
 import { ArrowLeft, ArrowRight, Ellipsis, GripVertical, Pencil, Plus, SquareKanban, Table2, Trash2, TriangleAlert } from 'lucide-react'
 import { cn } from '../../../lib/cn'
 import { readCssVar } from '../../../lib/tokens-runtime'
+import { useDelayedLoading } from '../../../lib/use-delayed-loading'
+import { useFlip } from '../../../lib/use-flip'
 import type { CategoryColor } from '../../atoms/badge/Badge'
 import { Button } from '../../atoms/button/Button'
 import { IconButton } from '../../atoms/icon-button/IconButton'
+import { Skeleton, SkeletonGroup } from '../../atoms/skeleton/Skeleton'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -145,6 +148,12 @@ export type KanbanBoardProps<T> = {
   /** The card whose details are open beside the board (in a SidePanel): it gets the selection
    *  border and aria-current, so the board shows which card the panel is about. */
   selectedItemId?: string | null
+  /** The first load: while it is true and `items` is empty, each column shows three placeholder
+   *  cards, after 200ms (a fast load shows none) and for at least 300ms once shown; then the cards
+   *  fade in, once. With cards on the board it does nothing, so a refresh keeps them. If the load
+   *  fails, set it to false and show the error: left true, the placeholder never goes away.
+   *  @default false */
+  loading?: boolean
   className?: string
 }
 
@@ -336,6 +345,18 @@ const collisionDetection: CollisionDetection = args => {
   return (lane ? closestCenter : closestCorners)({ ...args, droppableContainers })
 }
 
+/** Placeholder cards per column while the first load shows. */
+const PLACEHOLDER_CARDS = 3
+/** How long a class entrance stays on: the column cascade (.anim-list-in, up to 200ms of delay and
+ *  a 160ms fade) and the new card's snap-in, rounded up. Off after it, so a card that later remounts
+ *  (moved to another column) does not play it again. */
+const ENTRANCE_MS = 400
+const NO_IDS: ReadonlySet<string> = new Set()
+/** How long the board waits for the parent's items to bring a move it reported: longer than a poll
+ *  and a save, short enough that a failed save cannot leave the record behind to swallow a later
+ *  move of the same card by someone else. */
+const OWN_MOVE_MS = 10_000
+
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)'
 
 function subscribeReducedMotion(onChange: () => void) {
@@ -370,7 +391,7 @@ const FRAME = 'panel flex items-start gap-2 p-3 pr-2 font-body text-sm text-[var
 const SIDE = 'relative flex flex-col items-center justify-between gap-2 self-stretch shrink-0'
 const COLUMN = 'crosshair flex flex-col flex-1 min-w-[18rem] border border-[var(--color-border-hairline)]'
 const TITLE = 'font-mono text-xs font-semibold uppercase tracking-[0.18em]'
-const META = 'whitespace-nowrap font-mono text-xs tabular-nums text-[var(--color-text-secondary)]'
+const META = 'whitespace-nowrap font-mono text-caption tabular-nums text-[var(--color-text-secondary)]'
 
 /** The colour's fill laid over whatever is under it at `opacity`. A layer rather than a mixed
  *  colour, so every value on screen is still a token, and the contrast gate can composite it. */
@@ -495,6 +516,18 @@ const EMPTY_BOARD = '\u0000empty-board'
  * Motion: the cards and columns making room and the drop settle on `--duration-base` and
  * `--ease-snap`; under reduced motion both are off and a card or column lands at once.
  *
+ * A change from outside (the parent's next `items`, a poll that brings someone else's move) is
+ * animated: each card whose place changed slides from where it was (FLIP, `useFlip` in src/lib,
+ * transform only, 320ms), and a card that was not on the board before snaps in (`.anim-snap-in`).
+ * Never while a card or column is held, nor on the commit that ends the drag (the drag has shown
+ * that move), and never for the card the board itself last reported through `onMove` when it
+ * arrives in that column: the person's own move does not replay when the data confirms it. That
+ * record goes once the parent has applied the move (at any index) or after 10 seconds. Under
+ * reduced motion nothing travels or scales; a moved or new card steps its opacity up instead.
+ *
+ * `loading` is the first load: three placeholder cards per column in a SkeletonGroup labelled
+ * "Loading tasks" (through `useDelayedLoading`), then the cards fade in once (`.anim-list-in`).
+ *
  * Contrast rows, by exact name. Column titles: "text.primary on surface.base" and "text.primary
  * on surface.raised (over surface.base)"; a coloured title "kanban title (category.<c>.text) on a
  * <c> column"; column meta, the ghost buttons and the empty message: "text.secondary on
@@ -537,6 +570,7 @@ export function KanbanBoard<T>({
   emptyColumnMessage = 'Nothing here',
   columnHeadingLevel = 3,
   selectedItemId = null,
+  loading = false,
   className,
 }: KanbanBoardProps<T>) {
   const reduced = useReducedMotion()
@@ -557,6 +591,44 @@ export function KanbanBoard<T>({
   const layout = preview ?? base
   const view: KanbanView = tableColumns === undefined ? 'board' : (viewProp ?? internalView)
 
+  // The first load, as DataTable's: `awaiting` is the flag while there is nothing to show, and the
+  // placeholder follows it with a delay and a minimum. The cards that end it fade in, once.
+  const awaiting = loading && items.length === 0
+  const placeholder = useDelayedLoading(awaiting)
+  const contentVisible = !placeholder && !awaiting
+  const [waited, setWaited] = useState(false)
+  if (awaiting && !waited) setWaited(true)
+  const [arrived, setArrived] = useState(false)
+  const firstLoad = waited && !arrived
+  const arriving = firstLoad && contentVisible && items.length > 0
+  useEffect(() => {
+    if (!waited || arrived || !contentVisible) return
+    if (items.length === 0) {
+      setArrived(true) // Loaded empty: nothing arrived, and a later card is a new card.
+      return
+    }
+    const timer = setTimeout(() => setArrived(true), ENTRANCE_MS)
+    return () => clearTimeout(timer)
+  }, [waited, arrived, contentVisible, items.length])
+
+  // Cards the board has not shown before snap in. Those on the first render, and those the first
+  // load brings (they fade in with their column instead), are known from the start. Adjusted during
+  // render, so the first frame of a new card already carries its class.
+  const [known, setKnown] = useState<ReadonlySet<string>>(() => new Set(byId.keys()))
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(NO_IDS)
+  if (contentVisible) {
+    const unseen = [...byId.keys()].filter(id => !known.has(id))
+    if (unseen.length > 0) {
+      setKnown(new Set([...known, ...unseen]))
+      if (!firstLoad) setFresh(new Set([...fresh, ...unseen]))
+    }
+  }
+  useEffect(() => {
+    if (fresh.size === 0) return
+    const timer = setTimeout(() => setFresh(NO_IDS), ENTRANCE_MS)
+    return () => clearTimeout(timer)
+  }, [fresh])
+
   // The announcements run inside dnd-kit's event dispatch, before this component renders again,
   // so they read the current layout and names through a ref rather than a stale closure.
   // Written in a layout effect, not during render (React's rules, and a fresh project's linter,
@@ -571,6 +643,49 @@ export function KanbanBoard<T>({
     // The position a drag starts from, and what a cancel returns to: the parent's layout, frozen
     // while a card is held.
     if (activeId === null) live.current.origin = base
+  })
+
+  // The move this board last reported through onMove, where the card was then, and when. When the
+  // parent's items bring that card into that column, it lands without a slide: the person already
+  // saw it go there.
+  const ownMove = useRef<{
+    itemId: string
+    columnId: string
+    from: { columnId: string; index: number } | undefined
+    at: number
+  } | null>(null)
+  const reportMove = (itemId: string, toColumnId: string, toIndex: number) => {
+    ownMove.current = { itemId, columnId: toColumnId, from: kanbanPosition(base, itemId), at: Date.now() }
+    onMove(itemId, toColumnId, toIndex)
+  }
+  const ownMoveFresh = (own: { at: number }) => Date.now() - own.at < OWN_MOVE_MS
+  const boardRef = useRef<HTMLOListElement | null>(null)
+  const places = useMemo(
+    () => new Map(Object.entries(layout).flatMap(([columnId, ids]) => ids.map((id, index) => [id, `${columnId}:${index}`] as const))),
+    [layout]
+  )
+  useFlip({
+    container: boardRef,
+    attribute: 'data-kanban-card',
+    places,
+    enabled: activeId === null && activeLane === null,
+    reduced,
+    entering: fresh,
+    skip: id => {
+      const own = ownMove.current
+      if (own === null || own.itemId !== id || kanbanPosition(layout, id)?.columnId !== own.columnId) return false
+      ownMove.current = null
+      return ownMoveFresh(own)
+    },
+  })
+  useLayoutEffect(() => {
+    // Done once the parent has applied the move (the card is in that column and no longer where it
+    // was; a parent that sorts may put it at another index), or once it has waited too long.
+    const own = ownMove.current
+    if (own === null || activeId !== null) return
+    const position = kanbanPosition(layout, own.itemId)
+    const moved = position?.columnId === own.columnId && !(position.columnId === own.from?.columnId && position.index === own.from.index)
+    if (moved || !ownMoveFresh(own)) ownMove.current = null
   })
 
   const moveButtons = useRef(new Map<string, HTMLButtonElement>())
@@ -707,7 +822,7 @@ export function KanbanBoard<T>({
     setPreview(null)
     setActiveId(null)
     if (after && (before?.columnId !== after.columnId || before.index !== after.index)) {
-      onMove(itemId, after.columnId, after.index)
+      reportMove(itemId, after.columnId, after.index)
     }
   }
 
@@ -724,7 +839,7 @@ export function KanbanBoard<T>({
     const item = byId.get(itemId)
     pendingFocus.current = itemId
     setStatus(kanbanMessages.moved(item === undefined ? itemId : getItemLabel(item), titleOf(toColumnId), toIndex + 1, toIndex + 1))
-    onMove(itemId, toColumnId, toIndex)
+    reportMove(itemId, toColumnId, toIndex)
   }
 
   const moveColumnByMenu = (columnId: string, toIndex: number) => {
@@ -810,6 +925,9 @@ export function KanbanBoard<T>({
   const activeColumn = activeId === null ? undefined : columns.find(column => layout[column.id]?.includes(activeId))
   const draggedLane = activeLane === null ? undefined : columns.find(column => column.id === activeLane)
   const Heading = `h${columnHeadingLevel}` as const
+  // While the placeholder shows, the columns sit in one SkeletonGroup: the board is busy, and says
+  // so once rather than once per column.
+  const wrapLoading = (lanes: ReactNode) => (placeholder ? <SkeletonGroup label="Loading tasks">{lanes}</SkeletonGroup> : lanes)
 
   const dialogColumn = dialog && dialog.kind !== 'add' ? columns.find(column => column.id === dialog.columnId) : undefined
   const dialogIndex = dialogColumn ? columns.indexOf(dialogColumn) : -1
@@ -837,6 +955,7 @@ export function KanbanBoard<T>({
         label={itemLabel}
         color={column.color}
         selected={selectedItemId === itemId}
+        entering={fresh.has(itemId)}
         dragging={activeId !== null}
         laneDragging={activeLane !== null}
         motion={motion}
@@ -900,7 +1019,7 @@ export function KanbanBoard<T>({
             const toIndex = base[columnId]?.length ?? 0
             const item = byId.get(itemId)
             setStatus(kanbanMessages.moved(item === undefined ? itemId : getItemLabel(item), titleOf(columnId), toIndex + 1, toIndex + 1))
-            onMove(itemId, columnId, toIndex)
+            reportMove(itemId, columnId, toIndex)
           }}
         />
       ) : (
@@ -914,8 +1033,17 @@ export function KanbanBoard<T>({
           onDragCancel={onDragCancel}
         >
           {/* 6px of padding so the columns' crosshair arms, drawn 5px outside them, are not cut by
-              the scroll container. */}
-          <div className="overflow-x-auto p-1.5">
+              the scroll container. During a first load nothing inside is focusable (no Move
+              controls yet), so the track is the tab stop that lets the keyboard scroll it. Its end
+              pads by --side-panel-overlap, the part of the page an overlapping SidePanel covers, so
+              the last column and a focused card can scroll clear of the panel. The list is as wide
+              as its columns when they overflow (w-fit min-w-full): end padding only lands after a
+              child's own box, not after what overflows it. */}
+          <div
+            data-kanban-track=""
+            tabIndex={contentVisible ? undefined : 0}
+            className="overflow-x-auto p-1.5 pe-[calc(0.375rem+var(--side-panel-overlap,0px))] scroll-pe-[var(--side-panel-overlap,0px)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
+          >
             {columns.length === 0 && onColumnAdd ? (
               <div className="flex items-center justify-center min-h-40 border border-dashed border-[var(--color-border-hairline-strong)] p-6">
                 <Button
@@ -930,84 +1058,88 @@ export function KanbanBoard<T>({
               </div>
             ) : null}
             <SortableContext id="kanban-lanes" items={columns.map(column => laneKey(column.id))} strategy={horizontalListSortingStrategy}>
-              <ol role="list" className="flex gap-4 list-none m-0 p-0">
-                {columns.map((column, index) => {
-                  const ids = layout[column.id] ?? []
-                  return (
-                    <KanbanColumnView
-                      key={column.id}
-                      column={column}
-                      count={ids.length}
-                      sortableIds={ids.map(cardKey)}
-                      Heading={Heading}
-                      emptyMessage={emptyColumnMessage}
-                      motion={motion}
-                      movable={Boolean(onColumnMove)}
-                      cardDragging={activeId !== null}
-                      metaRow={metaRow}
-                      actions={
-                        hasHeaderActions ? (
-                          <>
-                            {onColumnAdd ? (
-                              <IconButton
-                                label={`Add a column after ${column.title}`}
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => openDialog({ kind: 'add', afterColumnId: column.id })}
-                              >
-                                <Plus aria-hidden="true" className="w-4 h-4" />
-                              </IconButton>
-                            ) : null}
-                            {hasMenu ? (
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <IconButton
-                                    ref={button => {
-                                      if (button) moreButtons.current.set(column.id, button)
-                                      else if (moreButtons.current.get(column.id)?.isConnected === false) moreButtons.current.delete(column.id)
-                                    }}
-                                    label={`${column.title} column options`}
-                                    variant="ghost"
-                                    size="sm"
-                                    onFocus={() => {
-                                      if (pendingDelete.current?.columnId === column.id) flushDelete()
-                                    }}
-                                  >
-                                    <Ellipsis aria-hidden="true" className="w-4 h-4" />
-                                  </IconButton>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" onCloseAutoFocus={event => onColumnMenuCloseAutoFocus(column.id, event)}>
-                                  {columnMenu(column, index)}
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            ) : null}
-                          </>
-                        ) : null
-                      }
-                      footer={
-                        onAddCard ? (
-                          // The name starts with the visible words (SC 2.5.3), then says which column.
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            fullWidth
-                            iconStart={<Plus />}
-                            aria-label={`${addCardLabel} to ${column.title}`}
-                            onClick={() => onAddCard(column.id)}
-                          >
-                            {addCardLabel}
-                          </Button>
-                        ) : null
-                      }
-                    >
-                      {ids.map(itemId => {
-                        const item = byId.get(itemId)
-                        return item === undefined ? null : card(item, itemId, column)
-                      })}
-                    </KanbanColumnView>
-                  )
-                })}
-              </ol>
+              {wrapLoading(
+                <ol ref={boardRef} role="list" className="flex w-fit min-w-full gap-4 list-none m-0 p-0">
+                  {columns.map((column, index) => {
+                    const ids = layout[column.id] ?? []
+                    return (
+                      <KanbanColumnView
+                        key={column.id}
+                        column={column}
+                        count={ids.length}
+                        sortableIds={ids.map(cardKey)}
+                        Heading={Heading}
+                        emptyMessage={emptyColumnMessage}
+                        body={placeholder ? 'placeholder' : contentVisible ? 'cards' : 'none'}
+                        arriving={arriving}
+                        motion={motion}
+                        movable={Boolean(onColumnMove)}
+                        cardDragging={activeId !== null}
+                        metaRow={metaRow}
+                        actions={
+                          hasHeaderActions ? (
+                            <>
+                              {onColumnAdd ? (
+                                <IconButton
+                                  label={`Add a column after ${column.title}`}
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => openDialog({ kind: 'add', afterColumnId: column.id })}
+                                >
+                                  <Plus aria-hidden="true" className="w-4 h-4" />
+                                </IconButton>
+                              ) : null}
+                              {hasMenu ? (
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <IconButton
+                                      ref={button => {
+                                        if (button) moreButtons.current.set(column.id, button)
+                                        else if (moreButtons.current.get(column.id)?.isConnected === false) moreButtons.current.delete(column.id)
+                                      }}
+                                      label={`${column.title} column options`}
+                                      variant="ghost"
+                                      size="sm"
+                                      onFocus={() => {
+                                        if (pendingDelete.current?.columnId === column.id) flushDelete()
+                                      }}
+                                    >
+                                      <Ellipsis aria-hidden="true" className="w-4 h-4" />
+                                    </IconButton>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end" onCloseAutoFocus={event => onColumnMenuCloseAutoFocus(column.id, event)}>
+                                    {columnMenu(column, index)}
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                              ) : null}
+                            </>
+                          ) : null
+                        }
+                        footer={
+                          onAddCard ? (
+                            // The name starts with the visible words (SC 2.5.3), then says which column.
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              fullWidth
+                              iconStart={<Plus />}
+                              aria-label={`${addCardLabel} to ${column.title}`}
+                              onClick={() => onAddCard(column.id)}
+                            >
+                              {addCardLabel}
+                            </Button>
+                          ) : null
+                        }
+                      >
+                        {ids.map(itemId => {
+                          const item = byId.get(itemId)
+                          return item === undefined ? null : card(item, itemId, column)
+                        })}
+                      </KanbanColumnView>
+                    )
+                  })}
+                </ol>
+              )}
             </SortableContext>
           </div>
           {typeof document === 'undefined'
@@ -1111,6 +1243,8 @@ function KanbanColumnView({
   sortableIds,
   Heading,
   emptyMessage,
+  body,
+  arriving,
   motion,
   movable,
   cardDragging,
@@ -1124,6 +1258,9 @@ function KanbanColumnView({
   sortableIds: string[]
   Heading: 'h2' | 'h3' | 'h4'
   emptyMessage: string
+  /** `none` during the first 200ms of a first load: neither cards nor the empty message. */
+  body: 'cards' | 'placeholder' | 'none'
+  arriving: boolean
   motion: Motion
   movable: boolean
   cardDragging: boolean
@@ -1210,7 +1347,13 @@ function KanbanColumnView({
       </div>
       <div ref={setNodeRef} className={cn('relative flex flex-col grow gap-2 p-2 min-h-24', placeholder && 'opacity-0')}>
         <SortableContext id={column.id} items={sortableIds} strategy={verticalListSortingStrategy}>
-          {count === 0 ? (
+          {body === 'placeholder' ? (
+            <div className="flex flex-col gap-2">
+              {Array.from({ length: PLACEHOLDER_CARDS }, (_, i) => (
+                <PlaceholderCard key={i} />
+              ))}
+            </div>
+          ) : body === 'none' ? null : count === 0 ? (
             <p
               className="grow flex items-center justify-center p-4 text-center font-body text-sm text-[var(--color-text-secondary)] border border-dashed"
               style={{ borderColor: isOver ? 'var(--color-accent-signal-indicator)' : 'var(--color-border-hairline-strong)' }}
@@ -1218,7 +1361,11 @@ function KanbanColumnView({
               {emptyMessage}
             </p>
           ) : (
-            <ul role="list" aria-labelledby={headingId} className="flex flex-col gap-2 list-none m-0 p-0">
+            <ul
+              role="list"
+              aria-labelledby={headingId}
+              className={cn('flex flex-col gap-2 list-none m-0 p-0', arriving && 'anim-list-in')}
+            >
               {children}
             </ul>
           )}
@@ -1226,6 +1373,25 @@ function KanbanColumnView({
         {footer}
       </div>
     </li>
+  )
+}
+
+/** A loading placeholder in a card's frame: two lines of body (each a 20px line box, as the card
+ *  text's) and the Move control's 32px square, so a typical two-line card replaces it without the
+ *  column changing height. */
+function PlaceholderCard() {
+  return (
+    <div data-skeleton-card="" aria-hidden="true" className={FRAME}>
+      <div className="flex min-w-0 grow flex-col gap-1">
+        <div className="flex h-5 items-center">
+          <Skeleton shape="block" className="h-3 min-h-0 w-3/4" />
+        </div>
+        <div className="flex h-5 items-center">
+          <Skeleton shape="block" className="h-3 min-h-0 w-1/2" />
+        </div>
+      </div>
+      <Skeleton shape="block" className="h-8 min-h-0 w-8" />
+    </div>
   )
 }
 
@@ -1267,6 +1433,7 @@ function KanbanCard({
   label,
   color,
   selected,
+  entering,
   dragging,
   laneDragging,
   motion,
@@ -1281,6 +1448,8 @@ function KanbanCard({
   label: string
   color?: CategoryColor
   selected: boolean
+  /** New on the board since the last render: M1's snap-in (off under reduced motion). */
+  entering: boolean
   dragging: boolean
   laneDragging: boolean
   motion: Motion
@@ -1307,7 +1476,7 @@ function KanbanCard({
       data-kanban-card={itemId}
       aria-current={selected ? 'true' : undefined}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className="relative"
+      className={cn('relative', entering && 'anim-snap-in')}
     >
       <div
         {...pointerListeners}

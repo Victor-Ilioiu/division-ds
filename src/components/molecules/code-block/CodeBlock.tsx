@@ -97,7 +97,7 @@ export function CodeBlock({ code, label, title, language = 'text', lineNumbers, 
         role="region"
         aria-label={title ? `${title}, ${label}` : label}
         className={cn(
-          'max-h-[32rem] overflow-auto py-3 font-mono text-sm leading-relaxed text-[var(--color-text-primary)]',
+          'max-h-[32rem] overflow-auto py-3 font-mono text-sm leading-relaxed text-[var(--color-text-body)]',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]',
           !numbered && 'px-4'
         )}

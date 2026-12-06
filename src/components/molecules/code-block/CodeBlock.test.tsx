@@ -18,6 +18,11 @@ describe('CodeBlock', () => {
     expect(screen.getByText('index.css')).toBeInTheDocument()
   })
 
+  it('reads the code in text.body', () => {
+    renderIn(<CodeBlock code="npm run verify" label="the check" />)
+    expect(screen.getByRole('region', { name: /the check/ })).toHaveClass('text-[var(--color-text-body)]')
+  })
+
   it('numbers lines only when there is more than one, unless told otherwise', () => {
     const { unmount } = renderIn(<CodeBlock code="npm run verify" label="the check" />)
     expect(screen.getByRole('region', { name: 'the check' })).not.toHaveTextContent(/^1/)

@@ -25,6 +25,13 @@ describe('DateField', () => {
     expect(segments('GB')[0]).toHaveAttribute('aria-valuetext', 'Empty')
   })
 
+  it('writes the segments in the field format and keeps the names from the locale', () => {
+    render(<DateField label="Date" locale="en-US" fieldFormat={{ order: 'dmy', separator: '.' }} value="2026-12-06" />)
+    expect(segments('Date').map(s => s.getAttribute('aria-label'))).toEqual(['Day', 'Month', 'Year'])
+    expect(texts('Date')).toEqual(['06', '12', '2026'])
+    expect(screen.getByRole('group', { name: 'Date' })).toHaveTextContent('06.12.2026')
+  })
+
   it('moves on by itself as digits are typed, and reports the whole date once', async () => {
     const onValueChange = vi.fn()
     render(<DateField label="Date" locale="en-GB" onValueChange={onValueChange} />)
@@ -34,6 +41,25 @@ describe('DateField', () => {
     expect(texts('Date')).toEqual(['04', '11', '2026'])
     expect(onValueChange).toHaveBeenCalledTimes(1)
     expect(onValueChange).toHaveBeenCalledWith('2026-11-04')
+  })
+
+  it('types a date in the field format, and its separator jumps to the next segment', async () => {
+    const onValueChange = vi.fn()
+    const { unmount } = render(<DateField label="Date" locale="en-US" fieldFormat={{ order: 'dmy', separator: '.' }} onValueChange={onValueChange} />)
+    await userEvent.click(segments('Date')[0])
+    await userEvent.keyboard('06122026')
+    expect(texts('Date')).toEqual(['06', '12', '2026'])
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(onValueChange).toHaveBeenCalledWith('2026-12-06')
+    unmount()
+
+    render(<DateField label="Date" locale="en-US" fieldFormat={{ order: 'dmy', separator: '.' }} />)
+    const [day, month] = segments('Date')
+    await userEvent.click(day)
+    // "1" could still become 10 to 19, so only the separator moves on.
+    await userEvent.keyboard('1.')
+    expect(day).toHaveTextContent('1')
+    expect(month).toHaveFocus()
   })
 
   it('steps a segment with the arrow keys and clears it with Backspace', async () => {
@@ -88,6 +114,52 @@ describe('Calendar', () => {
     expect(container.querySelector('[class*="bg-[var(--color-accent-signal-indicator)]"]')).toBeNull()
   })
 
+  it('draws a range band on surface.selected, never the orange wash, and the ends as solid neutral squares', () => {
+    const state = (d: string) => (d === '2026-11-09' ? 'start' : d === '2026-11-12' ? 'end' : d > '2026-11-09' && d < '2026-11-12' ? 'middle' : undefined)
+    const { container } = render(<Calendar dayState={state} defaultMonth="2026-11-01" locale="en-GB" />)
+    const cell = (re: RegExp) => screen.getByRole('button', { name: re }).closest('td')!
+    const squareOf = (re: RegExp) => screen.getByRole('button', { name: re }).querySelector('[aria-hidden="true"].absolute.inset-1')
+    const numberOf = (re: RegExp) => screen.getByRole('button', { name: re }).querySelector('span.relative')!
+    expect(cell(/ 10 November 2026/)).toHaveClass('bg-[var(--color-surface-selected)]')
+    expect(cell(/ 9 November 2026/).className).toContain('var(--color-surface-selected)_50%')
+    expect(cell(/ 12 November 2026/).className).toContain('var(--color-surface-selected)_50%')
+    container.querySelectorAll('td').forEach(td => expect(td.className).not.toContain('accent-signal-wash'))
+    // The ends are a solid neutral square, not the band's own colour, with base ink and a base-ink underline
+    // (the signal underline measures 1.45:1 and 1.24:1 on border.selection, under the 3:1 a line needs).
+    for (const re of [/ 9 November 2026/, / 12 November 2026/]) {
+      const square = squareOf(re)!
+      expect(square).toHaveClass('bg-[var(--color-border-selection)]', 'shadow-[inset_0_-2px_0_var(--color-surface-base)]')
+      expect(square).not.toHaveClass('bg-[var(--color-surface-selected)]')
+      expect(square.className).not.toContain('accent-signal-indicator')
+      expect(numberOf(re)).toHaveClass('font-semibold', 'text-[var(--color-surface-base)]')
+      expect(numberOf(re)).not.toHaveClass('text-[var(--color-text-primary)]')
+    }
+    // A middle day has no square of its own: the band is the cell.
+    expect(squareOf(/ 10 November 2026/)).toBeNull()
+    // A day outside the range still takes the wash on hover.
+    expect(screen.getByRole('button', { name: / 20 November 2026/ }).className).toContain('hover:bg-[var(--color-accent-signal-wash)]')
+  })
+
+  it('draws a one-day range as a single solid end, and keeps a single picked day on its tint', () => {
+    const { unmount } = render(<Calendar dayState={d => (d === '2026-11-09' ? 'start-end' : undefined)} defaultMonth="2026-11-01" locale="en-GB" />)
+    expect(screen.getByRole('button', { name: / 9 November 2026/ }).querySelector('.inset-1')).toHaveClass('bg-[var(--color-border-selection)]')
+    unmount()
+    render(<Calendar value="2026-11-09" defaultMonth="2026-11-01" locale="en-GB" />)
+    const single = screen.getByRole('button', { name: / 9 November 2026/ })
+    expect(single.querySelector('.inset-1')).toHaveClass('bg-[var(--color-surface-selected)]', 'shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]')
+    expect(single.querySelector('span.relative')).toHaveClass('text-[var(--color-text-primary)]')
+  })
+
+  it('draws the today bar in base ink on a solid end, and in text.primary on a single picked day', () => {
+    const today = todayIso()
+    const bar = (container: HTMLElement) => container.querySelector('button[aria-current="date"] > [aria-hidden="true"].w-3')!
+    const end = render(<Calendar dayState={d => (d === today ? 'end' : undefined)} defaultMonth={today} />)
+    expect(bar(end.container)).toHaveClass('bottom-[9px]', 'bg-[var(--color-surface-base)]')
+    end.unmount()
+    const single = render(<Calendar value={today} />)
+    expect(bar(single.container)).toHaveClass('bg-[var(--color-text-primary)]')
+  })
+
   it('lifts the today bar above the underline when the picked day is also today, and keeps it low otherwise', () => {
     const today = todayIso()
     const bar = (container: HTMLElement) =>
@@ -139,6 +211,15 @@ describe('DatePicker', () => {
     expect(texts('Delivery')).toEqual(['15', '11', '2026'])
     expect(screen.queryByRole('grid')).not.toBeInTheDocument()
     expect(document.activeElement).toHaveAccessibleName(/Choose date, Sunday,? 15 November 2026/)
+  })
+
+  it('shows a field format on the segments while the calendar keeps the locale names', async () => {
+    render(<DatePicker label="Delivery" locale="en-GB" fieldFormat={{ order: 'dmy', separator: '.' }} value="2026-12-06" />)
+    expect(texts('Delivery')).toEqual(['06', '12', '2026'])
+    expect(screen.getByRole('group', { name: 'Delivery' })).toHaveTextContent('06.12.2026')
+    await userEvent.click(screen.getByRole('button', { name: /Choose date/ }))
+    expect(screen.getAllByText('December 2026').some(el => el.getAttribute('aria-live') === 'polite')).toBe(true)
+    expect(screen.getByRole('grid', { name: 'December 2026' })).toBeInTheDocument()
   })
 
   it('takes its name and description from a FormField', () => {

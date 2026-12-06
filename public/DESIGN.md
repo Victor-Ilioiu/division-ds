@@ -62,6 +62,7 @@ colors:
     border-control: "#646b72"
     border-selection: "#8a939e"
     text-primary: "#e9eef4"
+    text-body: "#d0d7e0"
     text-secondary: "#a3adba"
     text-muted: "#7b8592"
     text-placeholder: "#747f8d"
@@ -109,6 +110,7 @@ colors:
     border-control: "#616874"
     border-selection: "#616874"
     text-primary: "#0b0e13"
+    text-body: "#0b0e13"
     text-secondary: "#19212c"
     text-muted: "#283445"
     text-placeholder: "#283445"
@@ -155,6 +157,9 @@ typography:
   label-sm: {fontFamily: "JetBrains Mono", fontSize: "12px", fontWeight: 400, lineHeight: 1.33, letterSpacing: "0.12em"}
   label-nav: {fontFamily: "Saira", fontSize: "12px", fontWeight: 500, lineHeight: 1.33}
   label-xs: {fontFamily: "JetBrains Mono", fontSize: "11px", fontWeight: 600}
+  label: {fontFamily: "Saira", fontSize: "13px", fontWeight: 400, lineHeight: 1.38}
+  caption: {fontFamily: "JetBrains Mono", fontSize: "12px", fontWeight: 400, lineHeight: 1.33, fontFeature: "\"tnum\""}
+  micro: {fontFamily: "JetBrains Mono", fontSize: "11px", fontWeight: 400, lineHeight: 1.36}
   button-md: {fontFamily: "Oxanium", fontSize: "14px", fontWeight: 600, lineHeight: 1.43, letterSpacing: "0.025em"}
   data-md: {fontFamily: "JetBrains Mono", fontSize: "14px", fontWeight: 400, lineHeight: 1.43, fontFeature: "\"tnum\""}
 rounded:
@@ -179,6 +184,9 @@ motion:
   sheet-exit: {duration: "180ms", delay: "0ms", timingFunction: "cubic-bezier(0.4, 0, 1, 1)"}
   tooltip-enter: {duration: "120ms", delay: "0ms", timingFunction: "cubic-bezier(0.2, 0.8, 0.2, 1)"}
   route-enter: {duration: "320ms", delay: "0ms", timingFunction: "cubic-bezier(0.2, 0.8, 0.2, 1)"}
+  content-arrival: {duration: "160ms", delay: "0ms", timingFunction: "cubic-bezier(0.2, 0.8, 0.2, 1)"}
+  value-switch: {duration: "180ms", delay: "0ms", timingFunction: "steps(3, jump-start)"}
+  card-move: {duration: "320ms", delay: "0ms", timingFunction: "cubic-bezier(0.16, 1, 0.3, 1)"}
 components:
   button-primary: {backgroundColor: "{colors.accent-signal-fill}", textColor: "{colors.accent-signal-ink}", typography: "{typography.button-md}", rounded: "{rounded.none}", height: "40px", padding: "0px 20px"}
   button-secondary-dark: {backgroundColor: "{colors.dark.surface-base}", textColor: "{colors.dark.text-primary}", typography: "{typography.button-md}", rounded: "{rounded.none}", height: "40px", padding: "0px 20px"}
@@ -192,8 +200,8 @@ components:
   button-danger: {backgroundColor: "{colors.accent-hostile-fill}", textColor: "{colors.accent-hostile-ink}", typography: "{typography.button-md}", rounded: "{rounded.none}", height: "40px", padding: "0px 20px"}
   button-sm: {height: "32px", padding: "0px 12px"}
   button-lg: {height: "48px", padding: "0px 28px"}
-  input-dark: {backgroundColor: "{colors.dark.surface-sunken}", textColor: "{colors.dark.text-primary}", typography: "{typography.body-sm}", rounded: "{rounded.none}", height: "40px", padding: "0px 12px"}
-  input-light: {backgroundColor: "{colors.light.surface-sunken}", textColor: "{colors.light.text-primary}", typography: "{typography.body-sm}", rounded: "{rounded.none}", height: "40px", padding: "0px 12px"}
+  input-dark: {backgroundColor: "{colors.dark.surface-sunken}", textColor: "{colors.dark.text-body}", typography: "{typography.body-sm}", rounded: "{rounded.none}", height: "40px", padding: "0px 12px"}
+  input-light: {backgroundColor: "{colors.light.surface-sunken}", textColor: "{colors.light.text-body}", typography: "{typography.body-sm}", rounded: "{rounded.none}", height: "40px", padding: "0px 12px"}
   input-placeholder-dark: {backgroundColor: "{colors.dark.surface-sunken}", textColor: "{colors.dark.text-placeholder}"}
   input-placeholder-light: {backgroundColor: "{colors.light.surface-sunken}", textColor: "{colors.light.text-placeholder}"}
   input-disabled-dark: {backgroundColor: "{colors.dark.surface-raised}"}
@@ -203,8 +211,8 @@ components:
   tab-light: {backgroundColor: "{colors.light.surface-base}", textColor: "{colors.light.text-secondary}", typography: "{typography.label-sm}", height: "40px", padding: "0px 16px"}
   tab-active-dark: {backgroundColor: "{colors.dark.surface-base}", textColor: "{colors.dark.text-primary}"}
   tab-active-light: {backgroundColor: "{colors.light.surface-base}", textColor: "{colors.light.text-primary}"}
-  card-dark: {backgroundColor: "{colors.dark.surface-raised}", textColor: "{colors.dark.text-primary}", typography: "{typography.body-sm}", rounded: "{rounded.none}", padding: "20px"}
-  card-light: {backgroundColor: "{colors.light.surface-raised}", textColor: "{colors.light.text-primary}", typography: "{typography.body-sm}", rounded: "{rounded.none}", padding: "20px"}
+  card-dark: {backgroundColor: "{colors.dark.surface-raised}", textColor: "{colors.dark.text-body}", typography: "{typography.body-sm}", rounded: "{rounded.none}", padding: "20px"}
+  card-light: {backgroundColor: "{colors.light.surface-raised}", textColor: "{colors.light.text-body}", typography: "{typography.body-sm}", rounded: "{rounded.none}", padding: "20px"}
   alert-dark: {backgroundColor: "{colors.dark.surface-raised}", textColor: "{colors.dark.text-primary}", padding: "16px 8px"}
   alert-light: {backgroundColor: "{colors.light.surface-raised}", textColor: "{colors.light.text-primary}", padding: "16px 8px"}
   toast-dark: {backgroundColor: "{colors.dark.surface-sunken}", textColor: "{colors.dark.text-primary}", padding: "16px"}
@@ -215,8 +223,8 @@ components:
   tag-light: {backgroundColor: "{colors.light.surface-sunken}", textColor: "{colors.light.text-secondary}"}
   stat-value-dark: {backgroundColor: "{colors.dark.surface-base}", textColor: "{colors.dark.text-primary}", typography: "{typography.display-lg}"}
   stat-value-light: {backgroundColor: "{colors.light.surface-base}", textColor: "{colors.light.text-primary}", typography: "{typography.display-lg}"}
-  page-dark: {backgroundColor: "{colors.dark.surface-base}", textColor: "{colors.dark.text-primary}", typography: "{typography.body-md}"}
-  page-light: {backgroundColor: "{colors.light.surface-base}", textColor: "{colors.light.text-primary}", typography: "{typography.body-md}"}
+  page-dark: {backgroundColor: "{colors.dark.surface-base}", textColor: "{colors.dark.text-body}", typography: "{typography.body-md}"}
+  page-light: {backgroundColor: "{colors.light.surface-base}", textColor: "{colors.light.text-body}", typography: "{typography.body-md}"}
   surface-selected-dark: {backgroundColor: "{colors.dark.surface-selected}"}
   surface-selected-light: {backgroundColor: "{colors.light.surface-selected}"}
   surface-scrim-dark: {backgroundColor: "{colors.dark.surface-scrim}"}
@@ -352,14 +360,15 @@ Write a colour as `bg-[var(--color-surface-base)]` or `text-[var(--color-text-pr
 | `--color-surface-sunken` | The opaque fill of a control you type or pick in (Input, Textarea, Select), and of small opaque surfaces: Kbd, Tag, Tooltip, menus, toasts. Not a card. |
 | `--color-surface-raised` | The translucent fill of a Card or panel sitting on the page. Use the Card component; do not paint it by hand, and avoid nesting raised inside raised. |
 | `--color-surface-selected` | Background of any selected, current or pressed item: a picked option, a segment, the current page, a pressed toggle. Never orange. |
-| `--color-surface-scrim` | The dimming layer behind a Dialog, Sheet or CommandPalette. Those components paint it; nothing else should. |
+| `--color-surface-scrim` | The dimming layer behind a Dialog, Sheet or CommandPalette. Those components paint it; nothing else should, bar the cast shadow of a SidePanel that overlaps the page. |
 | `--color-surface-overlay` | A translucent panel floating over a canvas, such as the KnowledgeGraph callout and cluster pills. Not for a page section or a dialog. |
 | `--color-border-hairline` | A quiet divider or panel edge that carries no information: row separators, card outlines. |
 | `--color-border-hairline-strong` | A stronger decorative rule: table header underlines, section rules. Still decorative, never the only sign of a control. |
 | `--color-border-control` | The boundary of an interactive control at rest (Input, Select, secondary Button). The one border that has to be seen to find the control. |
 | `--color-border-selection` | The boundary of the small selection controls at rest: Checkbox, Radio, Switch track. |
-| `--color-text-primary` | Body text, headings, values. The default text colour. |
-| `--color-text-secondary` | Supporting text beside primary text: descriptions, help text, metadata. Keep it at 14px or larger. |
+| `--color-text-primary` | Text that names, states or acts: headings and titles, Stat and chart values, button and tab labels, selected, current or active items, hover and focus states. |
+| `--color-text-body` | Reading text at rest: paragraphs, descriptions, table cells, list labels, message text, input values. Titles, values, buttons, tabs and selected or active items stay text.primary. |
+| `--color-text-secondary` | Supporting text beside primary text: descriptions, help text, metadata. 14px or larger, with three exceptions: uppercase mono labels at 11 to 12px; NavRail item labels at 12px body, sentence case; and the label, caption and micro roles (13, 12 and 11px), for dense data and metadata (table cells, chips, counts, timestamps), never prose. |
 | `--color-text-muted` | The quietest readable text: captions, timestamps, disabled-looking labels. Not for anything the user must read to act. |
 | `--color-text-placeholder` | Placeholder text inside a control, on surface.sunken. Only there. |
 | `--color-text-label` | Group labels that head a list of items (the command palette's group titles). Uppercase mono, never body text. |
@@ -452,7 +461,7 @@ Three typefaces, all under the SIL Open Font License: Oxanium for display (headi
 - `font-mono`: `"JetBrains Mono", ui-monospace, monospace`
 - `font-data`: `"JetBrains Mono", ui-monospace, monospace`
 
-The 12 roles in the front matter, as the components set them:
+The 15 roles in the front matter, as the components set them:
 
 | Role | Face | Size | Use |
 |---|---|---|---|
@@ -464,12 +473,15 @@ The 12 roles in the front matter, as the components set them:
 | `body-sm` | `font-body` 400 | 14px | Supporting and help text. The smallest size for text.secondary. |
 | `label-md` | `font-mono` 600 | 12px | An eyebrow over a title, uppercase (PageHeader). |
 | `label-sm` | `font-mono` 400 | 12px | A tab label, uppercase (Tabs). |
-| `label-nav` | `font-body` 500 | 12px | A NavRail item label, in sentence case, truncated with an ellipsis. The one 12px body text: the exception to "11 to 12px is for mono labels". |
+| `label-nav` | `font-body` 500 | 12px | A NavRail item label, in sentence case, truncated with an ellipsis. The one 12px body text: an exception to the 14px floor for secondary text. |
 | `label-xs` | `font-data` 600 | 11px | The one word of a StatusChip, uppercase, on an 18px chip. The smallest text in the system. |
+| `label` | `font-body` 400 | 13px | Text read in place in dense data: table cells, property and metadata rows. Dense data only, never prose. |
+| `caption` | `font-mono` 400 | 12px | Chips, hints, card metadata (the Kanban card line). Dense data only, never prose. |
+| `micro` | `font-data` 400 | 11px | Counts, badges, timestamps (the Sidebar item count). Dense data only, never prose. |
 | `button-md` | `font-display` 600 | 14px | A Button label, uppercase. 12px at sizes xs and sm, 16px at lg. |
 | `data-md` | `font-data` 400 | 14px | Numbers, ids, timestamps and logs, with tabular figures (LogFeed, ListItem meta). |
 
-The format has no text case: `headline-md`, `label-md`, `label-sm`, `label-xs`, `button-md` are set in uppercase. Secondary text is 14px or larger; 11 to 12px is for uppercase mono labels only, and NavRail item labels: 12px body, sentence case.
+The format has no text case: `headline-md`, `label-md`, `label-sm`, `label-xs`, `button-md` are set in uppercase. Secondary text is 14px or larger, with three exceptions: uppercase mono labels at 11 to 12px; NavRail item labels at 12px body, sentence case; and the `label`, `caption` and `micro` roles (13, 12 and 11px), for dense data and metadata (table cells, chips, counts, timestamps), never prose.
 
 ## Layout
 
@@ -512,6 +524,9 @@ The components animate themselves. The front matter's `motion` names each moveme
 | `sheet-exit` | 180ms | `--ease-accelerate` | A Sheet sliding out, and the scrim behind an overlay fading. |
 | `tooltip-enter` | 120ms | `--ease-snap` | A Tooltip appearing. |
 | `route-enter` | 320ms | `--ease-snap` | A new route's view rising into place, and a hairline drawing on (.anim-draw-on). |
+| `content-arrival` | 160ms | `--ease-snap` | Content replacing a loading placeholder: opacity only, list rows 40ms apart (.anim-arrive). |
+| `value-switch` | 180ms | `steps(3, jump-start)` | A value changed in place (a Stat, a Sidebar count): opacity steps up from 0.35 (.anim-value-switch). |
+| `card-move` | 320ms | `cubic-bezier(0.16, 1, 0.3, 1)` | A board card another change moved, sliding to its place (FLIP, transform only). |
 
 For anything you animate yourself, use the classes in `src/styles/motion.css` (`anim-snap-in` for an element arriving, `anim-draw-on` for a hairline) and these tokens:
 
@@ -520,7 +535,7 @@ For anything you animate yourself, use the classes in `src/styles/motion.css` (`
 | `--duration-fast` | 120ms. Hover and press feedback: colour and border changes on a control. | `120ms` |
 | `--duration-base` | 180ms. The default for anything that is not hover feedback: a menu or tooltip entering, a collapse. | `180ms` |
 | `--duration-slow` | 320ms. A larger change: a section expanding, a progress bar filling, the Switch thumb settling into shape after it arrives. | `320ms` |
-| `--duration-stepped` | 180ms, run in steps. The Button's stepped hover arrival. Used by .transition-stepped only. | `180ms` |
+| `--duration-stepped` | 180ms, run in steps. The Button's stepped hover arrival (.transition-stepped), and a value that changed in place switching in (.anim-value-switch). | `180ms` |
 | `--ease-snap` | The default easing curve: quick out, soft landing. Use it for every transition that is not a physical object changing shape. | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
 | `--ease-accelerate` | Starts slow, gathers speed and stops at the end. For a small object that travels into a boundary and gives slightly against it (the Switch thumb). Not for anything that should land softly: that is --ease-snap. | `cubic-bezier(0.4, 0, 1, 1)` |
 
@@ -669,7 +684,7 @@ The rules in full, with the reasons: `@llms-guidelines.txt` ([llms-guidelines.tx
 - Don't write a hex, `rgb()`, a Tailwind palette class (`bg-red-500`, `text-white`) or a token name that is not in `llms-tokens.txt`.
 - Don't put `text.primary` on a fill.
 - Don't let colour alone carry a status.
-- Don't set secondary text below 14px. 11 to 12px is for uppercase mono labels only, and NavRail item labels: 12px body, sentence case.
+- Don't set secondary text below 14px, with three exceptions: uppercase mono labels at 11 to 12px; NavRail item labels at 12px body, sentence case; and the `label`, `caption` and `micro` roles (13, 12 and 11px), for dense data and metadata (table cells, chips, counts, timestamps), never prose.
 - Don't mount a second `Toaster` or `TooltipProvider`: one of each sits at the root.
 - Don't build a Popover or a Combobox. A single value is `Select`; several are `MultiSelect`.
 - Don't confirm a destructive action in a `Dialog` (that is `AlertDialog`), and don't open a dialog from a dialog, a sheet from a sheet, or either from a `DropdownMenu` item.

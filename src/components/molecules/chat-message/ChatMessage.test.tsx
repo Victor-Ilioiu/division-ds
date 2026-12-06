@@ -17,6 +17,20 @@ describe('ChatMessage', () => {
     expect(message).toHaveTextContent('How much stock is at Depot 4?')
   })
 
+  it('reads message text in text.body, in both the user message and the assistant reply', () => {
+    render(
+      <>
+        <ChatMessage role="user" author="You">Question text</ChatMessage>
+        <ChatMessage role="assistant" author="Assistant">Reply text</ChatMessage>
+      </>
+    )
+    for (const text of ['Question text', 'Reply text']) {
+      const body = screen.getByText(text).closest('[data-part="body"]')
+      expect(body).toHaveClass('text-[var(--color-text-body)]')
+      expect(body).not.toHaveClass('text-[var(--color-text-primary)]')
+    }
+  })
+
   it('is aria-busy with a caret while streaming, and neither once it stops', () => {
     const { rerender, container } = render(
       <ChatMessage role="assistant" author="Assistant" streaming>

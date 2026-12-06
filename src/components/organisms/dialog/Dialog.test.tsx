@@ -182,6 +182,12 @@ describe('Dialog', () => {
     expect(dialog).toHaveAccessibleDescription('Changes apply to every open manifest.')
   })
 
+  it('reads its content area in text.body', async () => {
+    render(<EditDepot />)
+    await openEditDepot()
+    expect(screen.getByLabelText('Depot name').closest('[class*="text-[var(--color-text-body)]"]')).not.toBeNull()
+  })
+
   it('focuses the first control inside, and keeps the close button last', async () => {
     render(<EditDepot />)
     const dialog = await openEditDepot()

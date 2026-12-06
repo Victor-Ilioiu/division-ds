@@ -264,7 +264,9 @@ const DESIGN_YAML_SKIP = /^terminal-/
  *  that string leaves the file, so a changed component cannot leave a stale role here. `font` is
  *  a `--font-*` name from src/styles/tailwind.css. Sizes are px at the 16px root the system never
  *  overrides; line heights are Tailwind's (`leading-tight` 1.25, `leading-relaxed` 1.625, and the
- *  `text-sm` / `text-xs` defaults of 20/14 and 16/12). */
+ *  `text-sm` / `text-xs` defaults of 20/14 and 16/12). `label`, `caption` and `micro` are the
+ *  exception: they are theme utilities (`--text-*` in src/styles/tailwind.css) with their own line
+ *  heights of 18, 16 and 15px. */
 export const TYPE_ROLES = [
   {
     name: 'display-lg', font: 'display', size: '36px', weight: 700, lineHeight: 1, fontFeature: '"tnum"',
@@ -308,13 +310,28 @@ export const TYPE_ROLES = [
   },
   {
     name: 'label-nav', font: 'body', size: '12px', weight: 500, lineHeight: 1.33,
-    use: 'A NavRail item label, in sentence case, truncated with an ellipsis. The one 12px body text: the exception to "11 to 12px is for mono labels".',
+    use: 'A NavRail item label, in sentence case, truncated with an ellipsis. The one 12px body text: an exception to the 14px floor for secondary text.',
     evidence: { file: 'src/components/organisms/nav-rail/NavRail.tsx', classes: 'block max-w-full truncate font-body text-xs leading-4' },
   },
   {
     name: 'label-xs', font: 'data', size: '11px', weight: 600,
     use: 'The one word of a StatusChip, uppercase, on an 18px chip. The smallest text in the system.',
     evidence: { file: 'src/components/atoms/status-chip/StatusChip.tsx', classes: 'h-[18px] px-1.5 font-data text-[11px] font-semibold uppercase' },
+  },
+  {
+    name: 'label', font: 'body', size: '13px', weight: 400, lineHeight: 1.38,
+    use: 'Text read in place in dense data: table cells, property and metadata rows. Dense data only, never prose.',
+    evidence: { file: 'src/components/organisms/data-table/DataTable.tsx', classes: "compact: { pad: 'py-1.5', type: 'text-label'" },
+  },
+  {
+    name: 'caption', font: 'mono', size: '12px', weight: 400, lineHeight: 1.33, fontFeature: '"tnum"',
+    use: 'Chips, hints, card metadata (the Kanban card line). Dense data only, never prose.',
+    evidence: { file: 'src/components/organisms/kanban-board/KanbanBoard.tsx', classes: 'whitespace-nowrap font-mono text-caption tabular-nums' },
+  },
+  {
+    name: 'micro', font: 'data', size: '11px', weight: 400, lineHeight: 1.36,
+    use: 'Counts, badges, timestamps (the Sidebar item count). Dense data only, never prose.',
+    evidence: { file: 'src/components/organisms/sidebar/Sidebar.tsx', classes: 'shrink-0 font-data text-micro' },
   },
   {
     name: 'button-md', font: 'display', size: '14px', weight: 600, lineHeight: 1.43, letterSpacing: '0.025em',
@@ -373,6 +390,21 @@ export const MOTION_ROLES = [
     name: 'route-enter', duration: '--duration-slow', timing: '--ease-snap',
     use: 'A new route\'s view rising into place, and a hairline drawing on (.anim-draw-on).',
     evidence: { file: 'src/styles/motion.css', classes: ['animation: route-in var(--duration-slow) var(--ease-snap) both;'] },
+  },
+  {
+    name: 'content-arrival', duration: '160ms', timing: '--ease-snap',
+    use: 'Content replacing a loading placeholder: opacity only, list rows 40ms apart (.anim-arrive).',
+    evidence: { file: 'src/styles/motion.css', classes: ['.anim-arrive { animation: arrive 160ms var(--ease-snap) both; }'] },
+  },
+  {
+    name: 'value-switch', duration: '--duration-stepped', timing: 'steps(3, jump-start)',
+    use: 'A value changed in place (a Stat, a Sidebar count): opacity steps up from 0.35 (.anim-value-switch).',
+    evidence: { file: 'src/styles/motion.css', classes: ['animation: value-switch var(--duration-stepped) steps(var(--steps-arrival), jump-start);'] },
+  },
+  {
+    name: 'card-move', duration: '320ms', timing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    use: 'A board card another change moved, sliding to its place (FLIP, transform only).',
+    evidence: { file: 'src/lib/use-flip.ts', classes: ["FLIP_MOVE = { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }"] },
   },
 ]
 
@@ -462,9 +494,9 @@ export const COMPONENT_RECIPES = [
   },
   {
     name: 'card', doc: 'Card',
-    colours: { backgroundColor: 'surface-raised', textColor: 'text-primary' },
+    colours: { backgroundColor: 'surface-raised', textColor: 'text-body' },
     props: { typography: 'body-sm', rounded: 'none', padding: '20px' },
-    evidence: { file: 'src/components/molecules/card/Card.tsx', classes: ["'p-5 font-body text-sm text-[var(--color-text-primary)] grow'"] },
+    evidence: { file: 'src/components/molecules/card/Card.tsx', classes: ["'p-5 font-body text-sm text-[var(--color-text-body)] grow'"] },
   },
   {
     name: 'alert', doc: 'Alert',
@@ -517,7 +549,7 @@ export const DESIGN_RULES = {
     ['Colour', 'Don\'t write a hex, `rgb()`, a Tailwind palette class (`bg-red-500`, `text-white`) or a token name that is not in `llms-tokens.txt`.'],
     ['Fill, text, ink', 'Don\'t put `text.primary` on a fill.'],
     ['Status tones', 'Don\'t let colour alone carry a status.'],
-    ['Text size', 'Don\'t set secondary text below 14px. 11 to 12px is for uppercase mono labels only, and NavRail item labels: 12px body, sentence case.'],
+    ['Text size', 'Don\'t set secondary text below 14px, with three exceptions: uppercase mono labels at 11 to 12px; NavRail item labels at 12px body, sentence case; and the `label`, `caption` and `micro` roles (13, 12 and 11px), for dense data and metadata (table cells, chips, counts, timestamps), never prose.'],
     ['Providers', 'Don\'t mount a second `Toaster` or `TooltipProvider`: one of each sits at the root.'],
     ['What the system does not have', 'Don\'t build a Popover or a Combobox. A single value is `Select`; several are `MultiSelect`.'],
     ['Overlays', 'Don\'t confirm a destructive action in a `Dialog` (that is `AlertDialog`), and don\'t open a dialog from a dialog, a sheet from a sheet, or either from a `DropdownMenu` item.'],
@@ -623,7 +655,7 @@ export function designTokens(manifest, { fonts }) {
     if (recipe.colours) pair(recipe.name, Object.fromEntries(Object.entries(recipe.colours).map(([prop, colour]) => [prop, semantic(colour)])), extra)
     else components[recipe.name] = extra
   }
-  pair('page', { backgroundColor: 'surface-base', textColor: 'text-primary' }, { typography: '{typography.body-md}' })
+  pair('page', { backgroundColor: 'surface-base', textColor: 'text-body' }, { typography: '{typography.body-md}' })
   for (const token of colours) {
     const name = key(token)
     if (covered.has(name)) continue
@@ -762,7 +794,7 @@ export function designFile(entries, manifest, { fonts, rules }) {
     '|---|---|---|---|',
     ...TYPE_ROLES.map(role => `| ${code(role.name)} | ${code(`font-${role.font}`)} ${role.weight} | ${role.size} | ${cell(role.use)} |`),
     '',
-    `The format has no text case: ${TYPE_ROLES.filter(role => /uppercase/.test(role.use)).map(role => code(role.name)).join(', ')} are set in uppercase. Secondary text is 14px or larger; 11 to 12px is for uppercase mono labels only, and NavRail item labels: 12px body, sentence case.`,
+    `The format has no text case: ${TYPE_ROLES.filter(role => /uppercase/.test(role.use)).map(role => code(role.name)).join(', ')} are set in uppercase. Secondary text is 14px or larger, with three exceptions: uppercase mono labels at 11 to 12px; NavRail item labels at 12px body, sentence case; and the \`label\`, \`caption\` and \`micro\` roles (13, 12 and 11px), for dense data and metadata (table cells, chips, counts, timestamps), never prose.`,
     '',
     '## Layout',
     '',
@@ -1078,7 +1110,7 @@ const SKILL_COMMANDS = {
       '- [ ] **Forms.** Every `Input`, `Textarea`, `Select`, `MultiSelect` and `QuantityStepper` is inside a `FormField`; `Switch`, `Checkbox` and `Radio` have an `id` and a `<label htmlFor>`. A failed submit shows `ErrorSummary` and focuses it.',
       '- [ ] **Status.** Every status has a word, not only a colour.',
       '- [ ] **Focus.** Everything interactive is reached by Tab in reading order and shows the focus ring; anything styled by hand has the `focus-visible:outline-*` classes. An overlay hands focus back to what opened it. A button that removes its own row or item (Acknowledge, Delete, Dismiss) moves focus to the next one, else the previous one, else the empty state; focus never drops to the page.',
-      '- [ ] **Text size.** Secondary text is 14px or larger; 11 to 12px only for uppercase mono labels and NavRail item labels (12px body, sentence case).',
+      '- [ ] **Text size.** Secondary text is 14px or larger, with three exceptions: uppercase mono labels (11 to 12px), NavRail item labels (12px body, sentence case), and the `label`, `caption` and `micro` roles, for dense data and metadata only, never prose.',
       '- [ ] **320px.** At 320px wide nothing scrolls sideways (`document.documentElement.scrollWidth <= 320`) and button rows wrap.',
       '- [ ] **Both themes.** It reads in dark and in light (`data-theme="light"` on `<html>`).',
       '- [ ] **Motion.** Anything animated by hand stops under reduced motion; nothing moves on its own.',

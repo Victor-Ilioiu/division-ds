@@ -9,6 +9,24 @@ const day = (pattern: RegExp) => screen.getByRole('button', { name: pattern })
 const cell = (pattern: RegExp) => day(pattern).closest('td')!
 
 describe('DateRangePicker', () => {
+  it('shows a field format on both ends while the calendars keep the locale names', async () => {
+    render(
+      <DateRangePicker
+        label="Stay"
+        locale="en-GB"
+        fieldFormat={{ order: 'dmy', separator: '.' }}
+        value={{ start: '2026-12-06', end: '2026-12-20' }}
+      />
+    )
+    const start = screen.getByRole('group', { name: 'Start date' })
+    const end = screen.getByRole('group', { name: 'End date' })
+    expect(within(start).getAllByRole('spinbutton').map(s => s.textContent)).toEqual(['06', '12', '2026'])
+    expect(start).toHaveTextContent('06.12.2026')
+    expect(end).toHaveTextContent('20.12.2026')
+    await userEvent.click(screen.getByRole('button', { name: /Choose dates/ }))
+    expect(screen.getByText('December 2026 – January 2027')).toBeInTheDocument()
+  })
+
   it('picks a start, previews the band, and closes on the end', async () => {
     const onValueChange = vi.fn()
     render(<DateRangePicker label="Stay" locale="en-GB" defaultValue={{ start: '2026-11-04', end: '' }} onValueChange={onValueChange} />)

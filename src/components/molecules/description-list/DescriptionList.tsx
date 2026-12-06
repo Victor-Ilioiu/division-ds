@@ -53,7 +53,7 @@ export function DescriptionList({ items, columns = 1, className, ref }: Descript
             <dt className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-text-secondary)]">
               {item.term}
             </dt>
-            <dd className="m-0 font-body text-sm text-[var(--color-text-primary)] break-words">{item.description}</dd>
+            <dd className="m-0 font-body text-sm text-[var(--color-text-body)] break-words">{item.description}</dd>
           </div>
         ))}
       </dl>

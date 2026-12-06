@@ -9,7 +9,7 @@ export const meta: ComponentMeta = {
     'One number that matters, and how it has moved. The number is the star of the show. The label is small, set in a monospaced font and kept quiet.',
   anatomy: [
     { part: 'Label', description: 'A dt (the "term" element of an HTML description list), in text.secondary.' },
-    { part: 'Value', description: 'A dd (the matching "description" element) at 36px (pixels), set in Oxanium with tabular figures, so every digit is the same width.' },
+    { part: 'Value', description: 'A dd (the matching "description" element) at 36px (pixels), set in Oxanium with tabular figures, so every digit is the same width. When the value changes, the new one switches in: its opacity steps up from 35% in three steps over 180ms. Not on the first render, and not when the same value comes again.' },
     {
       part: 'Pad',
       description:
@@ -34,6 +34,11 @@ export const meta: ComponentMeta = {
       name: 'padTo',
       type: 'number',
       description: 'Pads a whole-number value to this many digits with dimmed zeros that screen readers skip (aria-hidden).',
+    },
+    {
+      name: 'formatNumber',
+      type: '(value: number) => string',
+      description: "Formats a number value, for example (n) => n.toLocaleString('de-DE') gives '1.234,5'. Defaults to en-US grouping ('1,234.5'). Ignored when padTo is set or the value is a string.",
     },
     {
       name: 'delta',

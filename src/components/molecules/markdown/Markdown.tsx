@@ -21,8 +21,8 @@ const RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visib
 const HEADING = 'font-display font-semibold text-[var(--color-text-primary)] mt-8 mb-3 first:mt-0'
 // DataTable's header and body cells, so a table in a note reads as a table in the app.
 const HEADER_CELL =
-  'px-3 py-2 text-left align-bottom font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-secondary)]'
-const CELL = 'px-3 py-2.5 text-left align-middle text-[var(--color-text-primary)]'
+  'px-3 py-2 text-left align-bottom font-mono text-micro font-semibold uppercase tracking-[0.12em] text-[var(--color-text-secondary)]'
+const CELL = 'px-3 py-2.5 text-left align-middle text-[var(--color-text-body)]'
 
 /** Drops the hast node react-markdown hands every component, so it never reaches the DOM. */
 function own<T extends ExtraProps>(props: T): Omit<T, 'node'> {
@@ -80,7 +80,7 @@ function makeComponents(renderLink: RefObject<RenderLink>): Components {
         tabIndex={0}
         className={cn(
           'my-4 p-4 overflow-x-auto font-mono text-sm leading-6',
-          'bg-[var(--color-surface-sunken)] border border-[var(--color-border-hairline)] text-[var(--color-text-primary)]',
+          'bg-[var(--color-surface-sunken)] border border-[var(--color-border-hairline)] text-[var(--color-text-body)]',
           '[&>code]:p-0 [&>code]:bg-transparent [&>code]:border-0 [&>code]:text-[length:inherit] [&>code]:break-normal',
           RING
         )}
@@ -157,7 +157,7 @@ export function Markdown({ children, className, renderLink = renderAnchor, ref }
   link.current = renderLink
   const [components] = useState(() => makeComponents(link))
   return (
-    <div ref={ref} className={cn('min-w-0 font-body text-base leading-7 text-[var(--color-text-primary)] break-words', className)}>
+    <div ref={ref} className={cn('min-w-0 font-body text-base leading-7 text-[var(--color-text-body)] break-words', className)}>
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
         {children}
       </ReactMarkdown>

@@ -177,7 +177,7 @@ export function AlertDialogContent({
             {description}
           </RadixDialog.Description>
         </div>
-        <div className="px-6 pb-6 font-body text-sm text-[var(--color-text-primary)]">{children}</div>
+        <div className="px-6 pb-6 font-body text-sm text-[var(--color-text-body)]">{children}</div>
       </OverlayFrame>
     </CancelRefContext.Provider>
   )

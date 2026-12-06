@@ -72,6 +72,13 @@ describe('CommandPalette', () => {
     await waitFor(() => expect(field()).toHaveFocus())
   })
 
+  it('reads the search text and resting rows in text.body', async () => {
+    render(<Page />)
+    await openWithShortcut()
+    expect(field()).toHaveClass('text-[var(--color-text-body)]')
+    expect(screen.getByRole('option', { name: /Go to shipments/ })).toHaveClass('text-[var(--color-text-body)]')
+  })
+
   it('opens with Cmd+K too', async () => {
     render(<Page />)
     await userEvent.keyboard('{Meta>}k{/Meta}')

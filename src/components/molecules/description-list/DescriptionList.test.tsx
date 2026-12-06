@@ -30,6 +30,12 @@ describe('DescriptionList', () => {
     expect(screen.getAllByRole('definition')).toHaveLength(3)
   })
 
+  it('reads each description in text.body, and each term stays secondary', () => {
+    render(<DescriptionList items={ITEMS} />)
+    expect(screen.getByText('HS-4471-B')).toHaveClass('text-[var(--color-text-body)]')
+    expect(screen.getByText('Serial')).toHaveClass('text-[var(--color-text-secondary)]')
+  })
+
   it('is one column by default and collapses to one in a narrow container', () => {
     const { container, rerender } = render(<DescriptionList items={ITEMS} />)
     expect(container.querySelector('dl')).toHaveClass('grid-cols-1')

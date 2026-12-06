@@ -26,7 +26,8 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `min` | `string` |  | Earliest date, 'YYYY-MM-DD'. |
 | `max` | `string` |  | Latest date, 'YYYY-MM-DD'. |
 | `isDateDisabled` | `(date: string) => boolean` |  | Days that cannot be picked. |
-| `locale` | `string` |  | Segment order, names and first day of the week. Defaults to the browser's. |
+| `locale` | `string` |  | Segment order, names and first day of the week; `fieldFormat` overrides the order and the separator. Defaults to the browser's. |
+| `fieldFormat` | `{ order: 'dmy' \| 'mdy' \| 'ymd'; separator: string }` |  | Overrides only the segment order and the separator of both ends, for example { order: 'dmy', separator: '.' }. Month and day names still come from the locale. Defaults to what the locale writes. |
 | `weekStartsOn` | `number` |  | 0 Sunday to 6 Saturday. Defaults to the locale's. |
 | `aside` | `ReactNode` |  | Beside the months, in the popover. DatePresets reads and sets the range by itself here. |
 | `partLabels` | `[string, string]` | `['Start date', 'End date']` | The names of the two dates. |
@@ -68,6 +69,14 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 ```tsx
 <div className="w-full max-w-sm">
   <DateRangePicker label="Stay" />
+</div>
+```
+
+### Your own order and separator: 06.12.2026, with English names
+
+```tsx
+<div className="w-full max-w-sm">
+  <DateRangePicker label="Stay" locale="en-GB" fieldFormat={{ order: 'dmy', separator: '.' }} defaultValue={{ start: '2026-12-06', end: '2026-12-20' }} />
 </div>
 ```
 
@@ -130,6 +139,6 @@ function Controlled() {
 ## Anatomy
 
 - **Field**: A group named by the label, holding two segmented dates (Start date, End date) and the calendar button. A typed end before the start marks it invalid.
-- **Calendar**: Two months, stacked on narrow screens. The ends are solid accent squares, the days between a light accent band.
+- **Calendar**: Two months, stacked on narrow screens. The ends are solid neutral squares (border.selection, a step stronger than the band in both themes) with a 2px underline in the page colour, the days between a neutral selected band.
 - **Hint**: "Pick the first day." or "Pick the last day.", under the months, announced when it changes.
 - **Aside**: An optional column beside the months, for DatePresets.

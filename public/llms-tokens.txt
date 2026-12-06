@@ -14,14 +14,15 @@ Choose by what the colour is doing, not by how it looks. Values differ by theme 
 | `--color-surface-sunken` | The opaque fill of a control you type or pick in (Input, Textarea, Select), and of small opaque surfaces: Kbd, Tag, Tooltip, menus, toasts. Not a card. | `dark #0d1016, light #e3e8ef` |
 | `--color-surface-raised` | The translucent fill of a Card or panel sitting on the page. Use the Card component; do not paint it by hand, and avoid nesting raised inside raised. | `dark rgba(40, 52, 69, 0.42), light rgba(255, 255, 255, 0.6)` |
 | `--color-surface-selected` | Background of any selected, current or pressed item: a picked option, a segment, the current page, a pressed toggle. Never orange. | `dark #202a38, light #dee3ec` |
-| `--color-surface-scrim` | The dimming layer behind a Dialog, Sheet or CommandPalette. Those components paint it; nothing else should. | `dark rgba(0, 0, 0, 0.6), light rgba(11, 14, 19, 0.48)` |
+| `--color-surface-scrim` | The dimming layer behind a Dialog, Sheet or CommandPalette. Those components paint it; nothing else should, bar the cast shadow of a SidePanel that overlaps the page. | `dark rgba(0, 0, 0, 0.6), light rgba(11, 14, 19, 0.48)` |
 | `--color-surface-overlay` | A translucent panel floating over a canvas, such as the KnowledgeGraph callout and cluster pills. Not for a page section or a dialog. | `dark rgba(13, 16, 22, 0.85), light rgba(227, 232, 239, 0.85)` |
 | `--color-border-hairline` | A quiet divider or panel edge that carries no information: row separators, card outlines. | `dark rgba(214, 226, 240, 0.16), light rgba(11, 14, 19, 0.12)` |
 | `--color-border-hairline-strong` | A stronger decorative rule: table header underlines, section rules. Still decorative, never the only sign of a control. | `dark rgba(214, 226, 240, 0.32), light rgba(11, 14, 19, 0.22)` |
 | `--color-border-control` | The boundary of an interactive control at rest (Input, Select, secondary Button). The one border that has to be seen to find the control. | `dark #646b72, light #616874` |
 | `--color-border-selection` | The boundary of the small selection controls at rest: Checkbox, Radio, Switch track. | `dark #8a939e, light #616874` |
-| `--color-text-primary` | Body text, headings, values. The default text colour. | `dark #e9eef4, light #0b0e13` |
-| `--color-text-secondary` | Supporting text beside primary text: descriptions, help text, metadata. Keep it at 14px or larger. | `dark #a3adba, light #19212c` |
+| `--color-text-primary` | Text that names, states or acts: headings and titles, Stat and chart values, button and tab labels, selected, current or active items, hover and focus states. | `dark #e9eef4, light #0b0e13` |
+| `--color-text-body` | Reading text at rest: paragraphs, descriptions, table cells, list labels, message text, input values. Titles, values, buttons, tabs and selected or active items stay text.primary. | `dark #d0d7e0, light #0b0e13` |
+| `--color-text-secondary` | Supporting text beside primary text: descriptions, help text, metadata. 14px or larger, with three exceptions: uppercase mono labels at 11 to 12px; NavRail item labels at 12px body, sentence case; and the label, caption and micro roles (13, 12 and 11px), for dense data and metadata (table cells, chips, counts, timestamps), never prose. | `dark #a3adba, light #19212c` |
 | `--color-text-muted` | The quietest readable text: captions, timestamps, disabled-looking labels. Not for anything the user must read to act. | `dark #7b8592, light #283445` |
 | `--color-text-placeholder` | Placeholder text inside a control, on surface.sunken. Only there. | `dark #747f8d, light #283445` |
 | `--color-text-label` | Group labels that head a list of items (the command palette's group titles). Uppercase mono, never body text. | `dark #6f7a88, light #445875` |
@@ -141,7 +142,7 @@ What the controls are built from. Use the component; reach for these only when b
 | `--component-control-progress-fill-hostile` | A Progress bar's fill at tone hostile. | `var(--color-accent-hostile-text)` |
 | `--component-control-fill-rest` | A text control's fill. | `var(--color-surface-sunken)` |
 | `--component-control-fill-disabled` | A disabled control's fill. | `var(--color-surface-raised)` |
-| `--component-control-text-rest` | The text typed into a control. | `var(--color-text-primary)` |
+| `--component-control-text-rest` | The text typed into a control. | `var(--color-text-body)` |
 | `--component-control-text-placeholder` | A control's placeholder text. | `var(--color-text-placeholder)` |
 | `--component-control-text-disabled` | A disabled control's text. | `var(--color-text-muted)` |
 | `--component-button-primary-fill` | The primary Button's fill. Use the Button; do not rebuild it. | `var(--color-accent-signal-fill)` |
@@ -175,7 +176,7 @@ Tailwind's own spacing utilities sit on the same 4px grid (`gap-3` is 12px, `p-4
 | `--duration-fast` | 120ms. Hover and press feedback: colour and border changes on a control. | `120ms` |
 | `--duration-base` | 180ms. The default for anything that is not hover feedback: a menu or tooltip entering, a collapse. | `180ms` |
 | `--duration-slow` | 320ms. A larger change: a section expanding, a progress bar filling, the Switch thumb settling into shape after it arrives. | `320ms` |
-| `--duration-stepped` | 180ms, run in steps. The Button's stepped hover arrival. Used by .transition-stepped only. | `180ms` |
+| `--duration-stepped` | 180ms, run in steps. The Button's stepped hover arrival (.transition-stepped), and a value that changed in place switching in (.anim-value-switch). | `180ms` |
 | `--ease-snap` | The default easing curve: quick out, soft landing. Use it for every transition that is not a physical object changing shape. | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
 | `--ease-accelerate` | Starts slow, gathers speed and stops at the end. For a small object that travels into a boundary and gives slightly against it (the Switch thumb). Not for anything that should land softly: that is --ease-snap. | `cubic-bezier(0.4, 0, 1, 1)` |
 

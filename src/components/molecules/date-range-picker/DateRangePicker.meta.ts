@@ -9,7 +9,7 @@ export const meta: ComponentMeta = {
     "A start and an end date in one field, an add-on to DatePicker. Type both, or open two months side by side: the first day you pick is the start, the band follows you to the second, which sets the end and closes the calendar. Put DatePresets in `aside` for one-click periods like Last 7 days. Installs DatePicker with it.",
   anatomy: [
     { part: 'Field', description: 'A group named by the label, holding two segmented dates (Start date, End date) and the calendar button. A typed end before the start marks it invalid.' },
-    { part: 'Calendar', description: 'Two months, stacked on narrow screens. The ends are solid accent squares, the days between a light accent band.' },
+    { part: 'Calendar', description: 'Two months, stacked on narrow screens. The ends are solid neutral squares (border.selection, a step stronger than the band in both themes) with a 2px underline in the page colour, the days between a neutral selected band.' },
     { part: 'Hint', description: '"Pick the first day." or "Pick the last day.", under the months, announced when it changes.' },
     { part: 'Aside', description: 'An optional column beside the months, for DatePresets.' },
   ],
@@ -21,7 +21,8 @@ export const meta: ComponentMeta = {
     { name: 'min', type: 'string', description: "Earliest date, 'YYYY-MM-DD'." },
     { name: 'max', type: 'string', description: "Latest date, 'YYYY-MM-DD'." },
     { name: 'isDateDisabled', type: '(date: string) => boolean', description: 'Days that cannot be picked.' },
-    { name: 'locale', type: 'string', description: "Segment order, names and first day of the week. Defaults to the browser's." },
+    { name: 'locale', type: 'string', description: "Segment order, names and first day of the week; `fieldFormat` overrides the order and the separator. Defaults to the browser's." },
+    { name: 'fieldFormat', type: "{ order: 'dmy' | 'mdy' | 'ymd'; separator: string }", description: "Overrides only the segment order and the separator of both ends, for example { order: 'dmy', separator: '.' }. Month and day names still come from the locale. Defaults to what the locale writes." },
     { name: 'weekStartsOn', type: 'number', description: "0 Sunday to 6 Saturday. Defaults to the locale's." },
     { name: 'aside', type: 'ReactNode', description: 'Beside the months, in the popover. DatePresets reads and sets the range by itself here.' },
     { name: 'partLabels', type: '[string, string]', default: "['Start date', 'End date']", description: 'The names of the two dates.' },

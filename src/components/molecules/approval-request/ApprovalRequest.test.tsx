@@ -38,6 +38,12 @@ describe('ApprovalRequest', () => {
     expect(region).toHaveAttribute('data-chat-block')
   })
 
+  it('reads the preview in text.body and the title in text.primary', () => {
+    render(<Controlled />)
+    expect(screen.getByText('Twelve replicas, collected Thursday.')).toHaveClass('text-[var(--color-text-body)]')
+    expect(screen.getByText('Send this order to Arad depot?')).toHaveClass('text-[var(--color-text-primary)]')
+  })
+
   it('draws Approve and Reject as secondary buttons, so a thread of requests holds no primary button', () => {
     const { container } = render(<ApprovalRequest title="Send it?" state="pending" onApprove={() => {}} onReject={() => {}}>x</ApprovalRequest>)
     for (const name of ['Approve', 'Reject']) {

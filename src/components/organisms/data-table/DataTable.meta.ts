@@ -20,6 +20,10 @@ export const meta: ComponentMeta = {
       description: "A checkbox per row, one to select all, and a count above the table. Selected rows don't get a tint.",
     },
     { part: 'Empty', description: 'One cell that spans every column.' },
+    {
+      part: 'Loading',
+      description: "Five placeholder rows in a SkeletonGroup labelled Loading rows. They appear 200ms into the load and stay at least 300ms, and the rows then fade in once.",
+    },
   ],
   props: [
     { name: 'caption', type: 'string', description: "Required. Names the table and its scroll region." },
@@ -46,6 +50,18 @@ export const meta: ComponentMeta = {
       name: 'onSortChange',
       type: '(sort: DataTableSort) => void',
       description: 'Called with the next sort on every header click, whether sort is controlled or not.',
+    },
+    {
+      name: 'density',
+      type: "'default' | 'compact'",
+      default: "'default'",
+      description: "Compact sets cells in the label type role (13px) on tighter padding, for a table read like a log or a queue. Default cells stay at the body size.",
+    },
+    {
+      name: 'loading',
+      type: 'boolean',
+      default: 'false',
+      description: "The first load. While it is true and rows is empty, placeholder rows stand in for the data, after a 200ms delay so a fast load shows nothing extra. The fade-in plays on the first load only. It does nothing once rows are on screen, so a refresh keeps its rows and never replays it. If the load fails, set it to false and show the error (an Alert, or the error as emptyMessage): never leave it true, or the placeholder shows for good.",
     },
     { name: 'emptyMessage', type: 'ReactNode', default: "'Nothing to show.'", description: 'Shown across every column when rows is empty.' },
     { name: 'selectable', type: 'boolean', default: 'false', description: 'Turns on the checkbox column.' },
@@ -76,6 +92,8 @@ export const meta: ComponentMeta = {
     'Right-align numbers and mark their column as numeric.',
     'Say how many rows there are near the table, and put Pagination below it.',
     "Keep a bulk action's button a tab stop (a place the Tab key lands) while nothing is selected, and mark it aria-disabled so screen readers say it's unavailable.",
+    "Pass loading for the first load only. On a refresh, keep showing the rows you have. On a failed load, set loading to false and show the error.",
+    'Give the table a new key when a different dataset loads in the same place (another project, another filter): a table remembers it has arrived for as long as it is mounted, so only a new instance shows the placeholder and the fade-in again.',
     "You can page or filter the rows freely. Select-all acts on the rows shown and keeps what was selected elsewhere, and the count says how many selected rows are out of view.",
   ],
   donts: [

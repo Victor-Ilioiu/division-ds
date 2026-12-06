@@ -74,7 +74,7 @@ export function ShortcutList({ groups, onEdit, headingLevel = 3, className, ref 
                 data-shortcut-row=""
                 className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 py-2 border-t border-[var(--color-border-hairline)]"
               >
-                <dt className="col-start-1 font-body text-sm text-[var(--color-text-primary)] break-words">{shortcut.label}</dt>
+                <dt className="col-start-1 font-body text-sm text-[var(--color-text-body)] break-words">{shortcut.label}</dt>
                 {shortcut.description && (
                   <dd className="col-start-1 row-start-2 m-0 font-body text-sm text-[var(--color-text-secondary)] break-words">
                     {shortcut.description}

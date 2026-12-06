@@ -946,7 +946,7 @@
           "name": "size",
           "type": "'sm' | 'md' | 'lg'",
           "default": "'md'",
-          "description": "32 / 40 / 48px (pixels), all above the 24px minimum target size, the smallest area people can reliably click or tap. Button’s xs isn't offered: 32px is the smallest this control goes."
+          "description": "32 / 40 / 48px (pixels), all above the 24px minimum target size, the smallest area people can reliably click or tap, with a 16 / 18 / 20px icon. Button’s xs isn't offered: 32px is the smallest this control goes."
         },
         {
           "name": "count",
@@ -1043,7 +1043,7 @@
         },
         {
           "part": "Icon",
-          "description": "Always aria-hidden, an ARIA attribute (Accessible Rich Internet Applications, the labels that tell screen readers what things are) that hides it from screen readers. The label gives the button its name."
+          "description": "Always aria-hidden, an ARIA attribute (Accessible Rich Internet Applications, the labels that tell screen readers what things are) that hides it from screen readers. The label gives the button its name. It is 16px at sm, 18px at md and 20px at lg, unless the icon sets its own size class. On secondary and ghost it rests in text.body (a step dimmer in dark mode; in light mode text.body equals text.primary) and turns text.primary on hover, while the button is expanded (aria-expanded) or pressed (aria-pressed)."
         },
         {
           "part": "aria-label",
@@ -2659,7 +2659,8 @@
         "Wrap one region’s placeholders in one SkeletonGroup, and remove it when the content arrives.",
         "Name what’s loading in the group label: Loading orders, not just Loading.",
         "Match the layout of the real content, so nothing jumps when it replaces the placeholder.",
-        "Use shape=\"avatar\" with the size the real Avatar will have."
+        "Use shape=\"avatar\" with the size the real Avatar will have.",
+        "Show the placeholders through useDelayedLoading (src/lib): it holds them back for 200ms and keeps them for 300ms once shown. Fade the content in with anim-arrive, or anim-list-in on a list, for the first load only."
       ],
       "donts": [
         "Don't round a skeleton or draw a circle. The system has square corners, and Avatar is a square too.",
@@ -5235,7 +5236,12 @@
         {
           "name": "locale",
           "type": "string",
-          "description": "A language tag such as 'en-GB' or 'de'. Sets the segment order, the separator, the month and day names and the first day of the week. Defaults to the browser's."
+          "description": "A language tag such as 'en-GB' or 'de'. Sets the segment order, the separator, the month and day names and the first day of the week; `fieldFormat` overrides the order and the separator. Defaults to the browser's."
+        },
+        {
+          "name": "fieldFormat",
+          "type": "{ order: 'dmy' | 'mdy' | 'ymd'; separator: string }",
+          "description": "Overrides only the segment order and the separator, for example { order: 'dmy', separator: '.' } for 06.12.2026. Month and day names still come from the locale. Defaults to what the locale writes."
         },
         {
           "name": "weekStartsOn",
@@ -5432,7 +5438,7 @@
         },
         {
           "part": "Calendar",
-          "description": "A grid with one tab stop. Each day is a button named with the full date. The picked day is a solid accent square with a cut corner; today has aria-current and a short bar under its number. Days that can't be picked stay visible, struck through and announced as unavailable."
+          "description": "A grid with one tab stop. Each day is a button named with the full date. The picked day is the neutral selected square with a 2px orange underline (in a range, the two ends are a solid neutral square with a 2px underline in the page colour); today has aria-current and a short bar under its number. Days that can't be picked stay visible, struck through and announced as unavailable."
         },
         {
           "part": "Today",
@@ -5459,6 +5465,10 @@
         {
           "caption": "US order and a Sunday start, from the locale",
           "source": "<div className=\"w-full max-w-xs\">\n  <DatePicker label=\"Ship date\" locale=\"en-US\" defaultValue=\"2026-11-14\" />\n</div>"
+        },
+        {
+          "caption": "Your own order and separator: 06.12.2026, with English names",
+          "source": "<div className=\"w-full max-w-xs\">\n  <DatePicker label=\"Due date\" locale=\"en-GB\" fieldFormat={{ order: 'dmy', separator: '.' }} defaultValue=\"2026-12-06\" />\n</div>"
         },
         {
           "caption": "The calendar on its own",
@@ -5647,7 +5657,12 @@
         {
           "name": "locale",
           "type": "string",
-          "description": "Segment order, names and first day of the week. Defaults to the browser's."
+          "description": "Segment order, names and first day of the week; `fieldFormat` overrides the order and the separator. Defaults to the browser's."
+        },
+        {
+          "name": "fieldFormat",
+          "type": "{ order: 'dmy' | 'mdy' | 'ymd'; separator: string }",
+          "description": "Overrides only the segment order and the separator of both ends, for example { order: 'dmy', separator: '.' }. Month and day names still come from the locale. Defaults to what the locale writes."
         },
         {
           "name": "weekStartsOn",
@@ -5784,7 +5799,7 @@
         },
         {
           "part": "Calendar",
-          "description": "Two months, stacked on narrow screens. The ends are solid accent squares, the days between a light accent band."
+          "description": "Two months, stacked on narrow screens. The ends are solid neutral squares (border.selection, a step stronger than the band in both themes) with a 2px underline in the page colour, the days between a neutral selected band."
         },
         {
           "part": "Hint",
@@ -5799,6 +5814,10 @@
         {
           "caption": "Default",
           "source": "<div className=\"w-full max-w-sm\">\n  <DateRangePicker label=\"Stay\" />\n</div>"
+        },
+        {
+          "caption": "Your own order and separator: 06.12.2026, with English names",
+          "source": "<div className=\"w-full max-w-sm\">\n  <DateRangePicker label=\"Stay\" locale=\"en-GB\" fieldFormat={{ order: 'dmy', separator: '.' }} defaultValue={{ start: '2026-12-06', end: '2026-12-20' }} />\n</div>"
         },
         {
           "caption": "With DatePresets beside the months",
@@ -8851,6 +8870,11 @@
           "description": "Pads a whole-number value to this many digits with dimmed zeros that screen readers skip (aria-hidden)."
         },
         {
+          "name": "formatNumber",
+          "type": "(value: number) => string",
+          "description": "Formats a number value, for example (n) => n.toLocaleString('de-DE') gives '1.234,5'. Defaults to en-US grouping ('1,234.5'). Ignored when padTo is set or the value is a string."
+        },
+        {
           "name": "delta",
           "type": "{ value: string; direction: 'up' | 'down'; sentiment: 'positive' | 'negative' | 'neutral'; period: string }",
           "description": "value comes already formatted (for example \"12%\"). direction picks the arrow. sentiment picks the colour, and it doesn't depend on direction: fewer failed syncs is down, and that's positive. period is what the number is compared with, for example \"last week\". It's both shown and spoken."
@@ -8910,7 +8934,7 @@
         },
         {
           "part": "Value",
-          "description": "A dd (the matching \"description\" element) at 36px (pixels), set in Oxanium with tabular figures, so every digit is the same width."
+          "description": "A dd (the matching \"description\" element) at 36px (pixels), set in Oxanium with tabular figures, so every digit is the same width. When the value changes, the new one switches in: its opacity steps up from 35% in three steps over 180ms. Not on the first render, and not when the same value comes again."
         },
         {
           "part": "Pad",
@@ -8933,6 +8957,14 @@
         {
           "caption": "Without a delta",
           "source": "<div className=\"max-w-[10rem] w-full\">\n  <Stat label=\"Kits dispatched\" value={18} padTo={3} />\n</div>"
+        },
+        {
+          "caption": "Your own number format: 1.234,5",
+          "source": "<div className=\"max-w-[10rem] w-full\">\n  <Stat label=\"Revenue\" value={1234.5} formatNumber={n => n.toLocaleString('de-DE')} />\n</div>"
+        },
+        {
+          "caption": "A changed value switches in, in three opacity steps",
+          "source": "function ChangingStat() {\n  const [count, setCount] = useState(18)\n  return (\n    <div className=\"flex flex-col items-start gap-3\">\n      <Stat label=\"Kits dispatched\" value={count} />\n      <Button variant=\"secondary\" size=\"sm\" onClick={() => setCount(n => n + 1)}>\n        Dispatch one\n      </Button>\n    </div>\n  )\n}\n\n<ChangingStat />"
         },
         {
           "caption": "KPI tiles: compact, with one accent tile for the figure to act on",
@@ -9112,7 +9144,7 @@
       "title": "Stepper",
       "tier": "molecules",
       "slug": "stepper",
-      "summary": "Shows where someone is in a flow of several steps. Finished steps get a check mark on the signal colour, the current one takes the neutral selected look (a selected surface with a 2px signal underline), and the rest wait as outlines.",
+      "summary": "Shows where someone is in a flow of several steps. Finished steps get a check mark on the neutral selected surface, with no orange; the current one takes the neutral selected look (a selected surface with a 2px signal underline), and the rest wait as outlines.",
       "useWhen": "Showing where someone is in a flow of two to five steps.",
       "notFor": "Sections that are equally important: use Tabs. Also not for a single step.",
       "source": "src/components/molecules/stepper/Stepper.tsx",
@@ -9191,11 +9223,11 @@
         },
         {
           "part": "Marker",
-          "description": "A 28px (pixel) square. Done: signal fill with a check. Current: the neutral selected surface and a 2px signal underline, with its number, without leading zeros, because dimmed zeros can't keep enough contrast against the surface. Upcoming: an outline with the two-digit number, leading zero included."
+          "description": "A 28px (pixel) square. Done: the neutral selected surface with a check. Current: the neutral selected surface and a 2px signal underline, with its number, without leading zeros, because dimmed zeros can't keep enough contrast against the surface. Upcoming: an outline with the two-digit number, leading zero included."
         },
         {
           "part": "Connector",
-          "description": "A 2px line that turns the signal colour once the step before it is done. Horizontal: hidden when the steps stack, below the sm breakpoint (the small-screen width). Vertical: always shown, running down between the markers."
+          "description": "A 2px line that takes the selection border colour once the step before it is done. Horizontal: hidden when the steps stack, below the sm breakpoint (the small-screen width). Vertical: always shown, running down between the markers."
         },
         {
           "part": "Label",
@@ -11900,6 +11932,18 @@
           "description": "Called with the next sort on every header click, whether sort is controlled or not."
         },
         {
+          "name": "density",
+          "type": "'default' | 'compact'",
+          "default": "'default'",
+          "description": "Compact sets cells in the label type role (13px) on tighter padding, for a table read like a log or a queue. Default cells stay at the body size."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "description": "The first load. While it is true and rows is empty, placeholder rows stand in for the data, after a 200ms delay so a fast load shows nothing extra. The fade-in plays on the first load only. It does nothing once rows are on screen, so a refresh keeps its rows and never replays it. If the load fails, set it to false and show the error (an Alert, or the error as emptyMessage): never leave it true, or the placeholder shows for good."
+        },
+        {
           "name": "emptyMessage",
           "type": "ReactNode",
           "default": "'Nothing to show.'",
@@ -11999,6 +12043,8 @@
         "Right-align numbers and mark their column as numeric.",
         "Say how many rows there are near the table, and put Pagination below it.",
         "Keep a bulk action's button a tab stop (a place the Tab key lands) while nothing is selected, and mark it aria-disabled so screen readers say it's unavailable.",
+        "Pass loading for the first load only. On a refresh, keep showing the rows you have. On a failed load, set loading to false and show the error.",
+        "Give the table a new key when a different dataset loads in the same place (another project, another filter): a table remembers it has arrived for as long as it is mounted, so only a new instance shows the placeholder and the fade-in again.",
         "You can page or filter the rows freely. Select-all acts on the rows shown and keeps what was selected elsewhere, and the count says how many selected rows are out of view."
       ],
       "donts": [
@@ -12030,6 +12076,10 @@
         {
           "part": "Empty",
           "description": "One cell that spans every column."
+        },
+        {
+          "part": "Loading",
+          "description": "Five placeholder rows in a SkeletonGroup labelled Loading rows. They appear 200ms into the load and stay at least 300ms, and the rows then fade in once."
         }
       ],
       "examples": [
@@ -12048,6 +12098,18 @@
         {
           "caption": "With pagination and selection",
           "source": "type Status = 'In transit' | 'Delivered' | 'Held'\n\ntype Shipment = { ref: string; destination: string; weight: number; items: number; status: Status }\n\nconst SHIPMENTS: Shipment[] = [\n  { ref: 'SHP-201', destination: 'Cluj depot', weight: 8.2, items: 5, status: 'In transit' },\n  { ref: 'SHP-202', destination: 'Arad depot', weight: 14.0, items: 12, status: 'Delivered' },\n  { ref: 'SHP-203', destination: 'Brasov depot', weight: 3.5, items: 2, status: 'Held' },\n  { ref: 'SHP-204', destination: 'Sibiu depot', weight: 22.1, items: 9, status: 'In transit' },\n  { ref: 'SHP-205', destination: 'Oradea depot', weight: 6.0, items: 1, status: 'Delivered' },\n  { ref: 'SHP-206', destination: 'Timisoara depot', weight: 18.4, items: 15, status: 'Held' },\n  { ref: 'SHP-207', destination: 'Iasi depot', weight: 9.9, items: 4, status: 'In transit' },\n  { ref: 'SHP-208', destination: 'Constanta depot', weight: 27.3, items: 20, status: 'Delivered' },\n]\n\nconst STATUS_TONE: Record<Status, 'info' | 'ok' | 'warning'> = {\n  'In transit': 'info',\n  Delivered: 'ok',\n  Held: 'warning',\n}\n\nconst COLUMNS: DataTableColumn<Shipment>[] = [\n  { key: 'ref', header: 'Reference', cell: s => s.ref, sortValue: s => s.ref },\n  { key: 'destination', header: 'Destination', cell: s => s.destination },\n  { key: 'weight', header: 'Weight (kg)', cell: s => s.weight.toFixed(1), sortValue: s => s.weight, numeric: true },\n  { key: 'items', header: 'Items', cell: s => String(s.items), sortValue: s => s.items, numeric: true },\n  {\n    key: 'status',\n    header: 'Status',\n    cell: s => (\n      <Badge emphasis=\"solid\" tone={STATUS_TONE[s.status]}>\n        {s.status}\n      </Badge>\n    ),\n  },\n]\n\nfunction PagedExample() {\n  const [perPage, setPerPage] = useState(4)\n  const [page, setPage] = useState(1)\n  const [selected, setSelected] = useState<Set<string>>(new Set())\n  const start = (page - 1) * perPage\n  const visible = SHIPMENTS.slice(start, start + perPage)\n\n  return (\n    <div className=\"flex flex-col gap-3 w-full\">\n      <DataTable\n        caption=\"Shipments, paged\"\n        columns={COLUMNS}\n        rows={visible}\n        getRowId={s => s.ref}\n        rowHeader=\"ref\"\n        selectable\n        rowLabel={s => s.ref}\n        selected={selected}\n        onSelectedChange={setSelected}\n      />\n      <Pagination\n        page={page}\n        pageCount={Math.ceil(SHIPMENTS.length / perPage)}\n        onPageChange={setPage}\n        totalItems={SHIPMENTS.length}\n        pageSize={perPage}\n        onPageSizeChange={size => {\n          setPerPage(size)\n          setPage(1)\n        }}\n        pageSizeOptions={[4, 8, 12]}\n        label=\"Pagination, shipments\"\n      />\n    </div>\n  )\n}\n\n<PagedExample />"
+        },
+        {
+          "caption": "Compact: cells in the label size, for a table read like a log",
+          "source": "type Status = 'In transit' | 'Delivered' | 'Held'\n\ntype Shipment = { ref: string; destination: string; weight: number; items: number; status: Status }\n\nconst SHIPMENTS: Shipment[] = [\n  { ref: 'SHP-201', destination: 'Cluj depot', weight: 8.2, items: 5, status: 'In transit' },\n  { ref: 'SHP-202', destination: 'Arad depot', weight: 14.0, items: 12, status: 'Delivered' },\n  { ref: 'SHP-203', destination: 'Brasov depot', weight: 3.5, items: 2, status: 'Held' },\n  { ref: 'SHP-204', destination: 'Sibiu depot', weight: 22.1, items: 9, status: 'In transit' },\n  { ref: 'SHP-205', destination: 'Oradea depot', weight: 6.0, items: 1, status: 'Delivered' },\n  { ref: 'SHP-206', destination: 'Timisoara depot', weight: 18.4, items: 15, status: 'Held' },\n  { ref: 'SHP-207', destination: 'Iasi depot', weight: 9.9, items: 4, status: 'In transit' },\n  { ref: 'SHP-208', destination: 'Constanta depot', weight: 27.3, items: 20, status: 'Delivered' },\n]\n\nconst STATUS_TONE: Record<Status, 'info' | 'ok' | 'warning'> = {\n  'In transit': 'info',\n  Delivered: 'ok',\n  Held: 'warning',\n}\n\nconst COLUMNS: DataTableColumn<Shipment>[] = [\n  { key: 'ref', header: 'Reference', cell: s => s.ref, sortValue: s => s.ref },\n  { key: 'destination', header: 'Destination', cell: s => s.destination },\n  { key: 'weight', header: 'Weight (kg)', cell: s => s.weight.toFixed(1), sortValue: s => s.weight, numeric: true },\n  { key: 'items', header: 'Items', cell: s => String(s.items), sortValue: s => s.items, numeric: true },\n  {\n    key: 'status',\n    header: 'Status',\n    cell: s => (\n      <Badge emphasis=\"solid\" tone={STATUS_TONE[s.status]}>\n        {s.status}\n      </Badge>\n    ),\n  },\n]\n\n<DataTable\n  caption=\"Shipments\"\n  hideCaption\n  columns={COLUMNS}\n  rows={SHIPMENTS}\n  getRowId={s => s.ref}\n  rowHeader=\"ref\"\n  density=\"compact\"\n/>"
+        },
+        {
+          "caption": "Loading: placeholder rows after 200ms, then the rows fade in (first load only)",
+          "source": "type Status = 'In transit' | 'Delivered' | 'Held'\n\ntype Shipment = { ref: string; destination: string; weight: number; items: number; status: Status }\n\nconst SHIPMENTS: Shipment[] = [\n  { ref: 'SHP-201', destination: 'Cluj depot', weight: 8.2, items: 5, status: 'In transit' },\n  { ref: 'SHP-202', destination: 'Arad depot', weight: 14.0, items: 12, status: 'Delivered' },\n  { ref: 'SHP-203', destination: 'Brasov depot', weight: 3.5, items: 2, status: 'Held' },\n  { ref: 'SHP-204', destination: 'Sibiu depot', weight: 22.1, items: 9, status: 'In transit' },\n  { ref: 'SHP-205', destination: 'Oradea depot', weight: 6.0, items: 1, status: 'Delivered' },\n  { ref: 'SHP-206', destination: 'Timisoara depot', weight: 18.4, items: 15, status: 'Held' },\n  { ref: 'SHP-207', destination: 'Iasi depot', weight: 9.9, items: 4, status: 'In transit' },\n  { ref: 'SHP-208', destination: 'Constanta depot', weight: 27.3, items: 20, status: 'Delivered' },\n]\n\nconst STATUS_TONE: Record<Status, 'info' | 'ok' | 'warning'> = {\n  'In transit': 'info',\n  Delivered: 'ok',\n  Held: 'warning',\n}\n\nconst COLUMNS: DataTableColumn<Shipment>[] = [\n  { key: 'ref', header: 'Reference', cell: s => s.ref, sortValue: s => s.ref },\n  { key: 'destination', header: 'Destination', cell: s => s.destination },\n  { key: 'weight', header: 'Weight (kg)', cell: s => s.weight.toFixed(1), sortValue: s => s.weight, numeric: true },\n  { key: 'items', header: 'Items', cell: s => String(s.items), sortValue: s => s.items, numeric: true },\n  {\n    key: 'status',\n    header: 'Status',\n    cell: s => (\n      <Badge emphasis=\"solid\" tone={STATUS_TONE[s.status]}>\n        {s.status}\n      </Badge>\n    ),\n  },\n]\n\nfunction LoadingExample() {\n  const [rows, setRows] = useState<Shipment[]>([])\n  const [loading, setLoading] = useState(true)\n  const [loadCount, setLoadCount] = useState(0)\n  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)\n  const load = () => {\n    clearTimeout(timer.current)\n    setRows([])\n    setLoading(true)\n    setLoadCount(count => count + 1)\n    timer.current = setTimeout(() => {\n      setRows(SHIPMENTS.slice(0, 5))\n      setLoading(false)\n    }, 1200)\n  }\n  useEffect(() => {\n    load()\n    return () => clearTimeout(timer.current)\n  }, [])\n  return (\n    <div className=\"flex flex-col gap-3\">\n      <div>\n        <Button variant=\"secondary\" size=\"sm\" onClick={load}>\n          Load again\n        </Button>\n      </div>\n      <DataTable key={loadCount} caption=\"Shipments\" hideCaption columns={COLUMNS} rows={rows} loading={loading} getRowId={s => s.ref} rowHeader=\"ref\" />\n    </div>\n  )\n}\n\n<LoadingExample />"
+        },
+        {
+          "caption": "A failed load: loading is false and the error shows, never a placeholder that stays",
+          "source": "type Status = 'In transit' | 'Delivered' | 'Held'\n\ntype Shipment = { ref: string; destination: string; weight: number; items: number; status: Status }\n\nconst STATUS_TONE: Record<Status, 'info' | 'ok' | 'warning'> = {\n  'In transit': 'info',\n  Delivered: 'ok',\n  Held: 'warning',\n}\n\nconst COLUMNS: DataTableColumn<Shipment>[] = [\n  { key: 'ref', header: 'Reference', cell: s => s.ref, sortValue: s => s.ref },\n  { key: 'destination', header: 'Destination', cell: s => s.destination },\n  { key: 'weight', header: 'Weight (kg)', cell: s => s.weight.toFixed(1), sortValue: s => s.weight, numeric: true },\n  { key: 'items', header: 'Items', cell: s => String(s.items), sortValue: s => s.items, numeric: true },\n  {\n    key: 'status',\n    header: 'Status',\n    cell: s => (\n      <Badge emphasis=\"solid\" tone={STATUS_TONE[s.status]}>\n        {s.status}\n      </Badge>\n    ),\n  },\n]\n\n<DataTable\n  caption=\"Shipments\"\n  hideCaption\n  columns={COLUMNS}\n  rows={[]}\n  loading={false}\n  getRowId={s => s.ref}\n  rowHeader=\"ref\"\n  emptyMessage={\n    <Alert tone=\"hostile\" title=\"Could not load shipments\" live>\n      Check the connection and try again.\n    </Alert>\n  }\n/>"
         },
         {
           "caption": "Empty",
@@ -12624,6 +12686,12 @@
           "description": "The card whose details are open beside the board, in a SidePanel. It gets a 2px accent.signal.fill border and aria-current, so the board shows which card the panel is about."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "description": "The first load. While it is true and items is empty, each column shows three placeholder cards, after a 200ms delay so a fast load shows nothing extra. The cards then fade in, on the first load only. It does nothing once cards are on the board, so a refresh keeps them. If the load fails, set it to false and show the error in an Alert: never leave it true, or the placeholder shows for good."
+        },
+        {
           "name": "className",
           "type": "string",
           "description": "Goes on the region."
@@ -12783,7 +12851,9 @@
         "Keep it to the stages of one process, three to six columns.",
         "Apply onMove with applyKanbanMove, or with anything that leaves the card at toIndex in its new column.",
         "Save every column change as it happens (order, name, colour, limit). The board has no Save button of its own.",
-        "Set a card limit on the columns where work piles up, such as In progress or Review."
+        "Set a card limit on the columns where work piles up, such as In progress or Review.",
+        "Pass loading for the first load only. On a refresh, pass the new items and let the board slide the cards that moved.",
+        "Give the board a new key when a different dataset loads in the same place (another project, another filter): a board remembers it has arrived for as long as it is mounted, so only a new instance shows the placeholder and the fade-in again."
       ],
       "donts": [
         "Don't make the card body a link from edge to edge. Put one link on the card's name.",
@@ -12863,6 +12933,14 @@
           "description": "The copy being dragged, with a 2px (pixel) signal border, over a dashed outline showing where the card will land."
         },
         {
+          "part": "Change from outside",
+          "description": "When the parent's items change without a move here (a poll brings someone else's move), each card whose place changed slides from where it was to its new place, 320ms, by transform only. A card that wasn't on the board before snaps in. Nothing slides while a card is held, and a card you moved yourself lands without a slide when the data confirms it. With reduced motion, a moved or new card steps its opacity up instead of travelling."
+        },
+        {
+          "part": "Loading",
+          "description": "Three placeholder cards in each column, shaped like a card, in one SkeletonGroup labelled Loading tasks. They appear 200ms into the load and stay at least 300ms, and the cards then fade in once."
+        },
+        {
           "part": "Lifted column",
           "description": "With onColumnMove, a press on a column header lifts the whole column, cards and all, with the same signal border and dashed outline. The other columns make room as it passes."
         }
@@ -12887,6 +12965,14 @@
         {
           "caption": "Column icons: a status shape before each title",
           "source": "const ISSUE_COLUMNS: KanbanColumn[] = [\n  { id: 'backlog', title: 'Backlog', icon: <CircleDashed /> },\n  { id: 'todo', title: 'To do', icon: <Circle /> },\n  { id: 'doing', title: 'In progress', icon: <CircleDot />, color: 'blue' },\n  { id: 'done', title: 'Done', icon: <CircleCheck />, color: 'green' },\n]\n\ntype Issue = { id: string; title: string; status: string }\n\nconst ISSUES: Issue[] = [\n  { id: 'i-12', title: 'Reprint pallet labels', status: 'backlog' },\n  { id: 'i-14', title: 'Move spare parts to bay 3', status: 'todo' },\n  { id: 'i-15', title: 'Check the dock door sensor', status: 'doing' },\n  { id: 'i-11', title: 'Count returns crate', status: 'done' },\n]\n\nconst issueAccessors = {\n  getItemId: (issue: Issue) => issue.id,\n  getColumnId: (issue: Issue) => issue.status,\n  setColumnId: (issue: Issue, status: string) => ({ ...issue, status }),\n}\n\nfunction IssueBoard() {\n  const [issues, setIssues] = useState(ISSUES)\n  return (\n    <div className=\"w-full min-w-0\">\n      <KanbanBoard\n        label=\"Depot issues\"\n        columns={ISSUE_COLUMNS}\n        items={issues}\n        getItemId={issueAccessors.getItemId}\n        getColumnId={issueAccessors.getColumnId}\n        getItemLabel={issue => issue.title}\n        renderCard={issue => <p className=\"font-semibold\">{issue.title}</p>}\n        onMove={(id, status, index) => setIssues(current => applyKanbanMove(current, id, status, index, issueAccessors))}\n        columnHeadingLevel={4}\n      />\n    </div>\n  )\n}\n\n<IssueBoard />"
+        },
+        {
+          "caption": "Changes from outside: a moved card slides to its place, a new one snaps in",
+          "source": "type Task = { id: string; title: string; owner: string; column: string; points: number }\n\nconst SPRINT_COLUMNS: KanbanColumn[] = [\n  { id: 'todo', title: 'To do', color: 'gray' },\n  { id: 'doing', title: 'In progress', color: 'blue', limit: 2 },\n  { id: 'review', title: 'Review', color: 'purple', limit: 2 },\n  { id: 'done', title: 'Done', color: 'green' },\n]\n\nconst TASKS: Task[] = [\n  { id: 't1', title: 'Restock bay 4 labels', owner: 'Dana Holm', column: 'todo', points: 2 },\n  { id: 't2', title: 'Count returns crate', owner: 'Radu Mares', column: 'todo', points: 1 },\n  { id: 't3', title: 'Fix scanner sync', owner: 'Ana Petrescu', column: 'doing', points: 5 },\n  { id: 't4', title: 'Driver rota for May', owner: 'Dana Holm', column: 'doing', points: 3 },\n  { id: 't5', title: 'Dock door checklist', owner: 'Jon Arvid', column: 'doing', points: 2 },\n  { id: 't6', title: 'Pallet audit, Cluj', owner: 'Radu Mares', column: 'review', points: 3 },\n  { id: 't7', title: 'Forklift service log', owner: 'Ana Petrescu', column: 'done', points: 1 },\n]\n\nconst taskAccessors = {\n  getItemId: (task: Task) => task.id,\n  getColumnId: (task: Task) => task.column,\n  setColumnId: (task: Task, column: string) => ({ ...task, column }),\n}\n\nfunction SmallSprintBoard({\n  label,\n  tasks,\n  setTasks,\n  loading,\n}: {\n  label: string\n  tasks: Task[]\n  setTasks: (update: (current: Task[]) => Task[]) => void\n  loading?: boolean\n}) {\n  return (\n    <KanbanBoard\n      label={label}\n      columns={SPRINT_COLUMNS}\n      items={tasks}\n      getItemId={taskAccessors.getItemId}\n      getColumnId={taskAccessors.getColumnId}\n      getItemLabel={task => task.title}\n      renderCard={task => (\n        <div className=\"flex flex-col gap-1\">\n          <p className=\"font-semibold\">{task.title}</p>\n          <p className=\"text-[var(--color-text-secondary)]\">{task.points === 1 ? '1 point' : `${task.points} points`}</p>\n        </div>\n      )}\n      onMove={(id, column, index) => setTasks(current => applyKanbanMove(current, id, column, index, taskAccessors))}\n      loading={loading}\n      columnHeadingLevel={4}\n    />\n  )\n}\n\nconst NEXT_COLUMN: Record<string, string | undefined> = { todo: 'doing', doing: 'review', review: 'done' }\n\nfunction ChangesFromOutside() {\n  const [tasks, setTasks] = useState(TASKS.slice(0, 5))\n  const [arrived, setArrived] = useState(0)\n  const moveOn = () =>\n    setTasks(current => {\n      const task = current.find(candidate => NEXT_COLUMN[candidate.column] !== undefined)\n      return task ? applyKanbanMove(current, task.id, NEXT_COLUMN[task.column]!, 0, taskAccessors) : current\n    })\n  const arrive = () => {\n    const n = arrived + 1\n    setArrived(n)\n    setTasks(current => [{ id: `arrived-${n}`, title: `Check delivery ${n}`, owner: 'Jon Arvid', column: 'todo', points: 1 }, ...current])\n  }\n  return (\n    <div className=\"w-full min-w-0 flex flex-col gap-3\">\n      <div className=\"flex flex-wrap gap-3\">\n        <Button variant=\"secondary\" size=\"sm\" onClick={moveOn}>\n          Someone moves a task on\n        </Button>\n        <Button variant=\"secondary\" size=\"sm\" onClick={arrive}>\n          A task arrives\n        </Button>\n      </div>\n      <SmallSprintBoard label=\"Sprint board, changed from outside\" tasks={tasks} setTasks={setTasks} />\n    </div>\n  )\n}\n\n<ChangesFromOutside />"
+        },
+        {
+          "caption": "Loading: placeholder cards after 200ms, then the cards fade in (first load only)",
+          "source": "type Task = { id: string; title: string; owner: string; column: string; points: number }\n\nconst SPRINT_COLUMNS: KanbanColumn[] = [\n  { id: 'todo', title: 'To do', color: 'gray' },\n  { id: 'doing', title: 'In progress', color: 'blue', limit: 2 },\n  { id: 'review', title: 'Review', color: 'purple', limit: 2 },\n  { id: 'done', title: 'Done', color: 'green' },\n]\n\nconst TASKS: Task[] = [\n  { id: 't1', title: 'Restock bay 4 labels', owner: 'Dana Holm', column: 'todo', points: 2 },\n  { id: 't2', title: 'Count returns crate', owner: 'Radu Mares', column: 'todo', points: 1 },\n  { id: 't3', title: 'Fix scanner sync', owner: 'Ana Petrescu', column: 'doing', points: 5 },\n  { id: 't4', title: 'Driver rota for May', owner: 'Dana Holm', column: 'doing', points: 3 },\n  { id: 't5', title: 'Dock door checklist', owner: 'Jon Arvid', column: 'doing', points: 2 },\n  { id: 't6', title: 'Pallet audit, Cluj', owner: 'Radu Mares', column: 'review', points: 3 },\n  { id: 't7', title: 'Forklift service log', owner: 'Ana Petrescu', column: 'done', points: 1 },\n]\n\nconst taskAccessors = {\n  getItemId: (task: Task) => task.id,\n  getColumnId: (task: Task) => task.column,\n  setColumnId: (task: Task, column: string) => ({ ...task, column }),\n}\n\nfunction SmallSprintBoard({\n  label,\n  tasks,\n  setTasks,\n  loading,\n}: {\n  label: string\n  tasks: Task[]\n  setTasks: (update: (current: Task[]) => Task[]) => void\n  loading?: boolean\n}) {\n  return (\n    <KanbanBoard\n      label={label}\n      columns={SPRINT_COLUMNS}\n      items={tasks}\n      getItemId={taskAccessors.getItemId}\n      getColumnId={taskAccessors.getColumnId}\n      getItemLabel={task => task.title}\n      renderCard={task => (\n        <div className=\"flex flex-col gap-1\">\n          <p className=\"font-semibold\">{task.title}</p>\n          <p className=\"text-[var(--color-text-secondary)]\">{task.points === 1 ? '1 point' : `${task.points} points`}</p>\n        </div>\n      )}\n      onMove={(id, column, index) => setTasks(current => applyKanbanMove(current, id, column, index, taskAccessors))}\n      loading={loading}\n      columnHeadingLevel={4}\n    />\n  )\n}\n\nfunction LoadingBoard() {\n  const [tasks, setTasks] = useState<Task[]>(() => TASKS.slice(0, 5))\n  const [loading, setLoading] = useState(false)\n  const [loadCount, setLoadCount] = useState(0)\n  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)\n  const load = () => {\n    clearTimeout(timer.current)\n    setTasks([])\n    setLoading(true)\n    setLoadCount(count => count + 1)\n    timer.current = setTimeout(() => {\n      setTasks(TASKS.slice(0, 5))\n      setLoading(false)\n    }, 1200)\n  }\n  useEffect(() => () => clearTimeout(timer.current), [])\n  return (\n    <div className=\"w-full min-w-0 flex flex-col gap-3\">\n      <div>\n        <Button variant=\"secondary\" size=\"sm\" onClick={load}>\n          Load again\n        </Button>\n      </div>\n      <SmallSprintBoard key={loadCount} label=\"Sprint board, loading\" tasks={tasks} setTasks={setTasks} loading={loading} />\n    </div>\n  )\n}\n\n<LoadingBoard />"
         }
       ],
       "closed": true
@@ -13874,7 +13960,7 @@
         }
       ],
       "requires": [
-        "A flex row: put the page content (with min-w-0 flex-1) and the panel side by side, so the panel pushes the content aside instead of covering it.",
+        "A flex row: put the page content (with min-w-0 flex-1) and the panel side by side, so the panel pushes the content aside instead of covering it. With minPageWidth the row must get its width from outside (a block or flex row that fills its container, not a shrink-to-fit one) and must not clip overflow where the panel paints.",
         "A height when the page scrolls inside a container: it is sticky at the top and h-dvh by default. In a padded scroll area, pass className=\"md:h-[calc(100dvh-4rem)]\" or whatever fits."
       ],
       "props": [
@@ -13942,6 +14028,11 @@
           "description": "Called as the width changes, from a drag or a key. Store the value (in localStorage, say) to open at the same width next time."
         },
         {
+          "name": "minPageWidth",
+          "type": "number",
+          "description": "The pixels the panel's parent row keeps for its other children. When width would leave them less, the panel's box in the row stays that much narrower (never under minWidth) and its surface keeps growing to the full width over the page, with a shadow on its leading edge. The row is measured live, so a window resize, a sidebar drag or a collapse moves the line. Unset, the panel always pushes the page. The parent's width must not depend on its children's. While it overlaps, the panel sets --side-panel-overlap on that row, for the row's other children: the pixels of the page it covers (0px when it covers none), removed when it closes; the panel resets it to 0px for its own content. KanbanBoard and DataTable pad the end of their horizontal scroll by it, so their last column can scroll out from under the panel."
+        },
+        {
           "name": "resizeLabel",
           "type": "string",
           "default": "'Resize panel'",
@@ -13990,7 +14081,7 @@
         {
           "name": "SIDE_PANEL_WIDTH",
           "kind": "const",
-          "code": "/**\n * A docked, non-modal side panel: the standard side sheet of Material 3, where Sheet is the modal\n * one. It sits beside the content in the page's own layout and pushes it aside, so the page stays\n * visible, scrollable and usable while the panel is open. That is the difference that matters: an\n * item opened from a board or a list can be read and edited while the board is still in view, and\n * another item can be opened from the board without closing anything first.\n *\n * Non-modal means no scrim, no focus trap and no portal. Focus moves to the panel's heading when it\n * opens, Escape inside the panel closes it, and closing returns focus to whatever opened it, when\n * focus was still in the panel.\n *\n * The leading edge is a resize handle: a vertical `separator` with a value, dragged with a pointer\n * or moved with the arrow keys, so the width is never pointer-only (`useEdgeResize`, shared with\n * Sidebar).\n *\n * Below the md breakpoint (768px) there is no room to dock, so it covers the screen instead,\n * edge to edge, like a full-screen Dialog.\n *\n * Contrast: the panel paints surface.base, so the title reuses \"text.primary on surface.base\", the\n * eyebrow, description and close glyph \"text.secondary on surface.base\", and focus rings \"focus.ring\n * on surface.base\". The handle's line at rest is the hairline (decorative, the separator's value is\n * announced); hovered, dragged or focused it is accent.signal.indicator, the board's own\n * drop-indicator colour.\n */\n\nexport const SIDE_PANEL_WIDTH = { default: 560, min: 360, max: 960, step: 32 } as const …",
+          "code": "/**\n * A docked, non-modal side panel: the standard side sheet of Material 3, where Sheet is the modal\n * one. It sits beside the content in the page's own layout and pushes it aside, so the page stays\n * visible, scrollable and usable while the panel is open. That is the difference that matters: an\n * item opened from a board or a list can be read and edited while the board is still in view, and\n * another item can be opened from the board without closing anything first.\n *\n * Non-modal means no scrim, no focus trap and no portal. Focus moves to the panel's heading when it\n * opens, Escape inside the panel closes it, and closing returns focus to whatever opened it, when\n * focus was still in the panel.\n *\n * The leading edge is a resize handle: a vertical `separator` with a value, dragged with a pointer\n * or moved with the arrow keys, so the width is never pointer-only (`useEdgeResize`, shared with\n * Sidebar).\n *\n * Past a floor it stops pushing: `minPageWidth` is what the panel's parent row keeps for its other\n * children. When `width` would leave the row's other children less than that, the panel's own\n * box in the row stays `parentWidth - minPageWidth` wide (never under `minWidth`) and its surface\n * keeps growing to the full `width`, anchored to the inline end, over the page: a cast shadow on\n * its start edge, no scrim, and the visible part of the page stays interactive. The row is\n * measured with a ResizeObserver, so the floor follows the window, a sidebar drag and a collapse.\n * The row's own width must not depend on its children's widths (a `flex-1` or block row, not a\n * shrink-to-fit one), or the measurement would feed back into itself. While it overlaps, the row\n * carries `--side-panel-overlap`: the pixels of the page the surface covers, which a horizontal\n * scroller in the row's other children pads its end by. The aside resets it to 0px for its own\n * content.\n *\n * Below the md breakpoint (768px) there is no room to dock, so it covers the screen instead,\n * edge to edge, like a full-screen Dialog.\n *\n * Contrast: the panel paints surface.base, so the title reuses \"text.primary on surface.base\", the\n * eyebrow, description and close glyph \"text.secondary on surface.base\", and focus rings \"focus.ring\n * on surface.base\". The handle's line at rest is the hairline (decorative, the separator's value is\n * announced); hovered, dragged or focused it is accent.signal.indicator, the board's own\n * drop-indicator colour.\n */\n\nexport const SIDE_PANEL_WIDTH = { default: 560, min: 360, max: 960, step: 32 } as const …",
           "from": "src/components/organisms/side-panel/SidePanel"
         }
       ],
@@ -14026,17 +14117,19 @@
         "Open it from the item itself (a card title, a row) and swap its content when another item is opened, without closing it first.",
         "Mark the open item in the list: KanbanBoard's selectedItemId does it for a board.",
         "Save a field as it is changed or left, as an issue tracker does, so closing the panel never loses work.",
-        "Remember the width people drag it to."
+        "Remember the width people drag it to.",
+        "Pass minPageWidth (480, say) next to a board or a table, so a wide panel never leaves the page a sliver.",
+        "Give a horizontal scroller you make yourself among the row's other children padding-inline-end and scroll-padding-inline-end of var(--side-panel-overlap, 0px), so its end can scroll clear of an overlapping panel."
       ],
       "donts": [
         "Don't use it for a choice the page has to wait for. That is a Dialog.",
         "Don't open a Sheet or a second SidePanel from it. A Dialog or AlertDialog from inside it is fine.",
-        "Don't put it over the content with position fixed on a wide screen: docked beside the content is the point."
+        "Don't put it over the content with position fixed on a wide screen: docked beside the content is the point. minPageWidth is the one place it overlaps, and the component does that itself."
       ],
       "anatomy": [
         {
           "part": "Panel",
-          "description": "An aside (a complementary landmark, which screen readers can jump to) named by the title. surface.base, a strong hairline on its leading edge, full height, sticky."
+          "description": "An aside (a complementary landmark, which screen readers can jump to) named by the title. Its box in the row is full height, sticky and as wide as the row can spare. Its surface is surface.base with a strong hairline on its leading edge, and paints at the full width, over the page when the row cannot spare it (minPageWidth)."
         },
         {
           "part": "Resize handle",
@@ -14044,19 +14137,19 @@
         },
         {
           "part": "Eyebrow",
-          "description": "Optional, above the title, in the data font: the item's key, type or column."
-        },
-        {
-          "part": "Title",
-          "description": "Required. An h2 by default, and the panel's accessible name. It takes focus when the panel opens."
+          "description": "Optional, on the header's first row, in the data font: the item's key, type or column. One line: when the actions need the room it ends in an ellipsis."
         },
         {
           "part": "Actions",
-          "description": "Optional controls in the header, before the close button."
+          "description": "Optional controls at the end of the header's first row, before the close button."
         },
         {
           "part": "Close",
-          "description": "A ghost icon button at the end of the header."
+          "description": "A ghost icon button at the end of the first row."
+        },
+        {
+          "part": "Title",
+          "description": "Required. An h2 by default, and the panel's accessible name. It takes focus when the panel opens. On its own row under the eyebrow and actions, so it has the header's full width and breaks only a word longer than that."
         },
         {
           "part": "Body",
@@ -14070,7 +14163,15 @@
       "examples": [
         {
           "caption": "Beside a list: open one, then another, without closing",
-          "source": "const ORDERS = [\n  { id: 'R-1042', title: 'Restock the north depot', status: 'Open' },\n  { id: 'R-1043', title: 'Replace the scanner at gate 2', status: 'In review' },\n  { id: 'R-1044', title: 'Count the replica shelf', status: 'Open' },\n]\n\nfunction BesideAListExample() {\n  const [openId, setOpenId] = useState<string | null>(null)\n  const [width, setWidth] = useState(420)\n  const open = ORDERS.find(order => order.id === openId)\n  return (\n    <div className=\"flex h-[28rem] w-full overflow-hidden border border-[var(--color-border-hairline)]\">\n      <ul role=\"list\" className=\"m-0 flex min-w-0 flex-1 list-none flex-col gap-2 overflow-y-auto p-4\">\n        {ORDERS.map(order => (\n          <li\n            key={order.id}\n            aria-current={order.id === openId ? 'true' : undefined}\n            className=\"flex items-center justify-between gap-3 border border-[var(--color-border-hairline)] p-3\"\n            style={order.id === openId ? { border: '2px solid var(--color-accent-signal-fill)' } : undefined}\n          >\n            <Button variant=\"link\" tone=\"neutral\" className=\"font-semibold\" onClick={() => setOpenId(order.id)}>\n              {order.title}\n            </Button>\n            <Badge tone={order.status === 'Open' ? 'info' : 'warning'}>{order.status}</Badge>\n          </li>\n        ))}\n      </ul>\n      <SidePanel\n        key={openId ?? ''}\n        open={open !== undefined}\n        onOpenChange={next => { if (!next) setOpenId(null) }}\n        title={open?.title ?? ''}\n        eyebrow={open?.id}\n        description={open?.status}\n        width={width}\n        onWidthChange={setWidth}\n        minWidth={320}\n        maxWidth={640}\n        className=\"md:h-full\"\n        footer={<Button size=\"sm\" onClick={() => setOpenId(null)}>Done</Button>}\n      >\n        <div className=\"flex flex-col gap-4\">\n          <FormField label=\"Title\"><Input defaultValue={open?.title} /></FormField>\n          <FormField label=\"Notes\" help=\"Saved when you leave the field.\"><Textarea rows={4} /></FormField>\n        </div>\n      </SidePanel>\n    </div>\n  )\n}\n\n<BesideAListExample />"
+          "source": "const ORDERS = [\n  { id: 'R-1042', title: 'Restock the north depot', status: 'Open' },\n  { id: 'R-1043', title: 'Replace the scanner at gate 2', status: 'In review' },\n  { id: 'R-1044', title: 'Count the replica shelf', status: 'Open' },\n]\n\nfunction BesideAListExample({ minPageWidth, initialWidth = 420, maxWidth = 640 }: { minPageWidth?: number; initialWidth?: number; maxWidth?: number }) {\n  const [openId, setOpenId] = useState<string | null>(null)\n  const [width, setWidth] = useState(initialWidth)\n  const open = ORDERS.find(order => order.id === openId)\n  return (\n    <div className=\"flex h-[28rem] w-full overflow-hidden border border-[var(--color-border-hairline)]\">\n      <ul role=\"list\" className=\"m-0 flex min-w-0 flex-1 list-none flex-col gap-2 overflow-y-auto p-4\">\n        {ORDERS.map(order => (\n          <li\n            key={order.id}\n            aria-current={order.id === openId ? 'true' : undefined}\n            className=\"flex items-center justify-between gap-3 border border-[var(--color-border-hairline)] p-3\"\n            style={order.id === openId ? { border: '2px solid var(--color-accent-signal-fill)' } : undefined}\n          >\n            <Button variant=\"link\" tone=\"neutral\" className=\"font-semibold\" onClick={() => setOpenId(order.id)}>\n              {order.title}\n            </Button>\n            <Badge tone={order.status === 'Open' ? 'info' : 'warning'}>{order.status}</Badge>\n          </li>\n        ))}\n      </ul>\n      <SidePanel\n        key={openId ?? ''}\n        open={open !== undefined}\n        onOpenChange={next => { if (!next) setOpenId(null) }}\n        title={open?.title ?? ''}\n        eyebrow={open?.id}\n        description={open?.status}\n        width={width}\n        onWidthChange={setWidth}\n        minWidth={320}\n        maxWidth={maxWidth}\n        minPageWidth={minPageWidth}\n        className=\"md:h-full\"\n        footer={<Button size=\"sm\" onClick={() => setOpenId(null)}>Done</Button>}\n      >\n        <div className=\"flex flex-col gap-4\">\n          <FormField label=\"Title\"><Input defaultValue={open?.title} /></FormField>\n          <FormField label=\"Notes\" help=\"Saved when you leave the field.\"><Textarea rows={4} /></FormField>\n        </div>\n      </SidePanel>\n    </div>\n  )\n}\n\n<BesideAListExample />"
+        },
+        {
+          "caption": "With minPageWidth: past the floor the panel grows over the list instead of squeezing it",
+          "source": "const ORDERS = [\n  { id: 'R-1042', title: 'Restock the north depot', status: 'Open' },\n  { id: 'R-1043', title: 'Replace the scanner at gate 2', status: 'In review' },\n  { id: 'R-1044', title: 'Count the replica shelf', status: 'Open' },\n]\n\nfunction BesideAListExample({ minPageWidth, initialWidth = 420, maxWidth = 640 }: { minPageWidth?: number; initialWidth?: number; maxWidth?: number }) {\n  const [openId, setOpenId] = useState<string | null>(null)\n  const [width, setWidth] = useState(initialWidth)\n  const open = ORDERS.find(order => order.id === openId)\n  return (\n    <div className=\"flex h-[28rem] w-full overflow-hidden border border-[var(--color-border-hairline)]\">\n      <ul role=\"list\" className=\"m-0 flex min-w-0 flex-1 list-none flex-col gap-2 overflow-y-auto p-4\">\n        {ORDERS.map(order => (\n          <li\n            key={order.id}\n            aria-current={order.id === openId ? 'true' : undefined}\n            className=\"flex items-center justify-between gap-3 border border-[var(--color-border-hairline)] p-3\"\n            style={order.id === openId ? { border: '2px solid var(--color-accent-signal-fill)' } : undefined}\n          >\n            <Button variant=\"link\" tone=\"neutral\" className=\"font-semibold\" onClick={() => setOpenId(order.id)}>\n              {order.title}\n            </Button>\n            <Badge tone={order.status === 'Open' ? 'info' : 'warning'}>{order.status}</Badge>\n          </li>\n        ))}\n      </ul>\n      <SidePanel\n        key={openId ?? ''}\n        open={open !== undefined}\n        onOpenChange={next => { if (!next) setOpenId(null) }}\n        title={open?.title ?? ''}\n        eyebrow={open?.id}\n        description={open?.status}\n        width={width}\n        onWidthChange={setWidth}\n        minWidth={320}\n        maxWidth={maxWidth}\n        minPageWidth={minPageWidth}\n        className=\"md:h-full\"\n        footer={<Button size=\"sm\" onClick={() => setOpenId(null)}>Done</Button>}\n      >\n        <div className=\"flex flex-col gap-4\">\n          <FormField label=\"Title\"><Input defaultValue={open?.title} /></FormField>\n          <FormField label=\"Notes\" help=\"Saved when you leave the field.\"><Textarea rows={4} /></FormField>\n        </div>\n      </SidePanel>\n    </div>\n  )\n}\n\n<BesideAListExample minPageWidth={360} initialWidth={600} maxWidth={720} />"
+        },
+        {
+          "caption": "Beside a board: the board pads its end by the part the panel covers, so its last column can scroll clear",
+          "source": "const TASK_COLUMNS = [\n  { id: 'backlog', title: 'Backlog' },\n  { id: 'todo', title: 'To do' },\n  { id: 'doing', title: 'In progress' },\n  { id: 'done', title: 'Done' },\n]\n\ntype Task = { id: string; number: number; title: string; status: string }\n\nconst TASKS: Task[] = [\n  { id: 't-8', number: 8, title: 'Reprint pallet labels', status: 'backlog' },\n  { id: 't-9', number: 9, title: 'Move spare parts to bay 3', status: 'todo' },\n  { id: 't-10', number: 10, title: 'Check the dock door sensor', status: 'doing' },\n  { id: 't-11', number: 11, title: 'Count the returns crate', status: 'done' },\n  { id: 't-12', number: 12, title: 'File the scanner warranty', status: 'done' },\n]\n\nconst taskAccessors = {\n  getItemId: (task: Task) => task.id,\n  getColumnId: (task: Task) => task.status,\n  setColumnId: (task: Task, status: string) => ({ ...task, status }),\n}\n\nfunction BesideABoardExample() {\n  const [tasks, setTasks] = useState(TASKS)\n  const [openId, setOpenId] = useState<string | null>(null)\n  const [width, setWidth] = useState(560)\n  const open = tasks.find(task => task.id === openId)\n  const column = TASK_COLUMNS.find(item => item.id === open?.status)\n  return (\n    <div className=\"flex h-[30rem] w-full overflow-hidden border border-[var(--color-border-hairline)]\">\n      <div className=\"min-w-0 flex-1 overflow-y-auto p-4\">\n        <KanbanBoard\n          label=\"Depot tasks\"\n          columns={TASK_COLUMNS}\n          items={tasks}\n          getItemId={taskAccessors.getItemId}\n          getColumnId={taskAccessors.getColumnId}\n          getItemLabel={task => task.title}\n          renderCard={task => (\n            <Button variant=\"link\" tone=\"neutral\" className=\"font-semibold\" onClick={() => setOpenId(task.id)}>\n              {task.title}\n            </Button>\n          )}\n          onMove={(id, status, index) => setTasks(current => applyKanbanMove(current, id, status, index, taskAccessors))}\n          selectedItemId={openId}\n          columnHeadingLevel={4}\n        />\n      </div>\n      <SidePanel\n        key={openId ?? ''}\n        open={open !== undefined}\n        onOpenChange={next => { if (!next) setOpenId(null) }}\n        title={open?.title ?? ''}\n        eyebrow={open ? `#${open.number} · ${column?.title ?? ''}` : undefined}\n        actions={\n          <>\n            <Button size=\"sm\" variant=\"secondary\">Assign to me</Button>\n            <IconButton label=\"Pin\" variant=\"ghost\" size=\"sm\"><Pin aria-hidden=\"true\" className=\"h-4 w-4\" /></IconButton>\n            <IconButton label=\"Copy link\" variant=\"ghost\" size=\"sm\"><Copy aria-hidden=\"true\" className=\"h-4 w-4\" /></IconButton>\n          </>\n        }\n        width={width}\n        onWidthChange={setWidth}\n        maxWidth={720}\n        minPageWidth={480}\n        className=\"md:h-full\"\n      >\n        <FormField label=\"Notes\" help=\"Saved when you leave the field.\"><Textarea rows={4} /></FormField>\n      </SidePanel>\n    </div>\n  )\n}\n\n<BesideABoardExample />"
         }
       ],
       "closed": false
@@ -14103,7 +14204,7 @@
         {
           "name": "groups",
           "type": "SidebarGroup[]",
-          "description": "Required. Each group has title, icon, items, collapsible and defaultOpen, and optionally action (a small icon button at the right end of the title row, beside the fold toggle, never inside it) footer (under the items, lined up with them, hidden while the group is folded), count (a short right-aligned readout in the data font, such as \"2/2\", read as part of the toggle’s name) onOpenChange (called with the new state when the reader folds or unfolds it) and open (controls the fold from outside, paired with onOpenChange, for a page that opens one group and folds the rest). Each item can carry count (a number in the data font), badge ({ text, tone, label? }: a solid Badge in a status tone after the label and before the count, never cut short, heard after a comma as label, or text when there is no label), bar (a 2px MeterBar under the item), children (pages under it, indented one level behind a fold toggle named \"<label> items\"; one level only), defaultOpen (whether those children start shown, false by default, always true when one of them is current) and action (a small icon button at the right of the row, shown on hover and on focus). Labels truncate in a narrow column instead of pushing the count out."
+          "description": "Required. Each group has title, icon, items, collapsible and defaultOpen, and optionally action (a small icon button at the right end of the title row, beside the fold toggle, never inside it) footer (under the items, lined up with them, hidden while the group is folded), count (a short right-aligned readout in the data font, such as \"2/2\", read as part of the toggle’s name) onOpenChange (called with the new state when the reader folds or unfolds it) and open (controls the fold from outside, paired with onOpenChange, for a page that opens one group and folds the rest). Each item can carry count (a number in the data font), badge ({ text, tone, label? }: a solid Badge in a status tone after the label and before the count, never cut short, heard after a comma as label, or text when there is no label), description (a few words of context in the micro size, such as a pinned task’s project: on the label’s line when both fit, under it when not, never cut into the badge or count, and read as the link’s description, not its name), bar (a 2px MeterBar under the item), children (pages under it, indented one level behind a fold toggle named \"<label> items\"; one level only), defaultOpen (whether those children start shown, false by default, always true when one of them is current) and action (a small icon button at the right of the row, shown on hover and on focus). Labels truncate in a narrow column instead of pushing the count out."
         },
         {
           "name": "header",
@@ -14119,7 +14220,7 @@
           "name": "renderLink",
           "type": "(props: LinkRenderProps) => ReactNode",
           "default": "a plain anchor",
-          "description": "Pass your router's link component here. Map href to its own prop, and pass className, aria-current and onClick through."
+          "description": "Pass your router's link component here. Map href to its own prop, and pass className, aria-current, aria-describedby and onClick through. If aria-describedby is left out it is dropped silently: the link's name stays correct, but screen readers lose the item's description."
         },
         {
           "name": "width",
@@ -14169,7 +14270,7 @@
         {
           "name": "SidebarItem",
           "kind": "type",
-          "code": "export type SidebarItem = {\r\n  label: string\r\n  href: string\r\n  /** An icon, drawn aria-hidden; the label carries the meaning. */\r\n  icon?: ReactNode\r\n  current?: boolean\r\n  /** A number shown at the end of the item and read as part of its name (\"Orders 12\"). */\r\n  count?: number\r\n  /** A solid Badge after the label and before the count: \"2\" in the warning tone for two tasks\r\n   *  waiting in review. It never truncates; the label does. Its words join the link's name after a\r\n   *  comma: `label` when given (\"Spring restock, 2 in review\"), else `text` (\"Spring restock, 2\"). */\r\n  badge?: SidebarItemBadge\r\n  /** A 2px bar under the item (the MeterRow bar), inset to the item's padding. */\r\n  bar?: Omit<MeterBarProps, 'className'>\r\n  /** Pages under this one (a project's tasks), indented one level and folded by a chevron button\r\n   *  beside the link, named \"<label> items\", with aria-expanded. One level only: a child's\r\n   *  own children are not drawn. */\r\n  children?: SidebarItem[]\r\n  /** Whether the children start shown. Ignored when a child is current: the item then starts open,\r\n   *  and opens again if the current page moves into it later. @default false */\r\n  defaultOpen?: boolean\r\n  /** A small icon button at the right of the row (a ghost size=\"sm\" IconButton: \"New task in\r\n   *  Spring restock\"). It is a sibling of the link, never inside it, and shows on hover and while\r\n   *  anything in the row has focus; it stays in the tab order the whole time. A sibling row without\r\n   *  one keeps that width free, so the counts line up: keep it to one sm icon button. */\r\n  action?: ReactNode\r\n}",
+          "code": "export type SidebarItem = {\r\n  label: string\r\n  href: string\r\n  /** An icon, drawn aria-hidden; the label carries the meaning. */\r\n  icon?: ReactNode\r\n  current?: boolean\r\n  /** A number shown at the end of the item and read as part of its name (\"Orders 12\"). */\r\n  count?: number\r\n  /** A solid Badge after the label and before the count: \"2\" in the warning tone for two tasks\r\n   *  waiting in review. It never truncates; the label does. Its words join the link's name after a\r\n   *  comma: `label` when given (\"Spring restock, 2 in review\"), else `text` (\"Spring restock, 2\"). */\r\n  badge?: SidebarItemBadge\r\n  /** A secondary line of context in text.secondary at the micro size, such as the project a\r\n   *  pinned task belongs to. It sits on the label's line when both fit and drops under the label\r\n   *  when they do not, so the row grows to two lines; either way it truncates on its own and the\r\n   *  count and badge stay at the row's end. It describes the link (aria-describedby) and is not\r\n   *  part of its name. Keep it to a few words. */\r\n  description?: string\r\n  /** A 2px bar under the item (the MeterRow bar), inset to the item's padding. */\r\n  bar?: Omit<MeterBarProps, 'className'>\r\n  /** Pages under this one (a project's tasks), indented one level and folded by a chevron button\r\n   *  beside the link, named \"<label> items\", with aria-expanded. One level only: a child's\r\n   *  own children are not drawn. */\r\n  children?: SidebarItem[]\r\n  /** Whether the children start shown. Ignored when a child is current: the item then starts open,\r\n   *  and opens again if the current page moves into it later. @default false */\r\n  defaultOpen?: boolean\r\n  /** A small icon button at the right of the row (a ghost size=\"sm\" IconButton: \"New task in\r\n   *  Spring restock\"). It is a sibling of the link, never inside it, and shows on hover and while\r\n   *  anything in the row has focus; it stays in the tab order the whole time. A sibling row without\r\n   *  one keeps that width free, so the counts line up: keep it to one sm icon button. */\r\n  action?: ReactNode\r\n}",
           "from": "src/components/organisms/sidebar/Sidebar"
         },
         {
@@ -14226,6 +14327,7 @@
         }
       ],
       "dos": [
+        "Use a description to tell apart items whose labels repeat across groups or projects: the project a pinned task belongs to.",
         "Only show counts for things that need attention: open orders, not total products.",
         "Keep the group that holds the current page open.",
         "On a narrow screen, put the whole sidebar in a Sheet behind a button.",
@@ -14233,6 +14335,7 @@
         "Remember the width people drag it to."
       ],
       "donts": [
+        "Don't write a sentence in a description. A few words: a project, a place, an owner.",
         "Don't nest groups inside groups, or items more than one level deep.",
         "Don't give the action a second job. It does one thing to its item, such as New task.",
         "Don't show a count of zero, or a badge of zero. Leave it off.",
@@ -14253,8 +14356,12 @@
           "description": "An icon, a label and an optional badge and count. The current page gets the selected look the NavRail and Tabs share: the neutral surface.selected, primary text in semibold, and a 2px signal bar on its inline-start edge. Orange is only that bar, never a fill. It also gets aria-current, an ARIA attribute (Accessible Rich Internet Applications, the labels screen readers rely on) that tells screen readers this is the page you are on. Hovering a resting item adds a 12% signal tint."
         },
         {
+          "part": "Item description",
+          "description": "Optional. A few words of context under or beside the label, such as the project a pinned task belongs to: micro size, text.secondary. It sits on the label's line when the label and the description both fit, and drops under the label when they do not, so a row grows to two lines as the Sidebar is made narrower. Each is cut short with an ellipsis on its own line. It never moves the badge, the count or the action. Screen readers read it as the link's description (aria-describedby) after its name, so the name stays the label."
+        },
+        {
           "part": "Item badge",
-          "description": "Optional. A solid Badge in a status tone, after the label and before the count, at the end of the row: \"2\" in warning for two tasks waiting in review. A long label is cut short with an ellipsis; the badge never is. Screen readers hear it as part of the link's name, after a comma: the badge's label when you give one (\"Spring restock, 2 in review\"), else its text (\"Spring restock, 2\"). Give a label whenever the text is a bare number."
+          "description": "Optional. A solid Badge in a status tone, after the label and before the count, at the end of the row: \"2\" in warning for two tasks waiting in review. A long label is cut short with an ellipsis; the badge never is. Screen readers hear it as part of the link's name, after a comma: the badge's label when you give one (\"Spring restock, 2 in review\"), else its text (\"Spring restock, 2\"). Give a label whenever the text is a bare number. When the badge text or the item count changes, the new value switches in: its opacity steps up from 35% in three steps over 180ms, never on the first render. It also switches in when a count or badge first appears on an item that had none."
         },
         {
           "part": "Nested items",
@@ -14309,6 +14416,10 @@
         {
           "caption": "A warning badge for tasks waiting in review: the label truncates, the badge stays whole",
           "source": "const BADGE_GROUPS: SidebarGroup[] = [\n  {\n    title: 'Projects',\n    icon: <FolderKanban />,\n    items: [\n      { label: 'Spring restock', href: '#spring-restock', icon: <Folder />, current: true, badge: { text: '2', tone: 'warning', label: '2 in review' } },\n      { label: 'Warehouse move and the new loading bay', href: '#warehouse-move', icon: <Folder />, badge: { text: '1', tone: 'warning', label: '1 in review' } },\n      { label: 'Returns audit', href: '#returns-audit', icon: <Folder /> },\n    ],\n  },\n]\n\n<div className=\"max-w-60\">\n  <Sidebar label=\"Projects with reviews\" groups={BADGE_GROUPS} />\n</div>"
+        },
+        {
+          "caption": "Pinned tasks with their project as a description: beside the label when it fits, under it when it does not",
+          "source": "const PINNED_GROUPS: SidebarGroup[] = [\n  {\n    title: 'Pinned',\n    icon: <Pin />,\n    items: [\n      { label: 'Count bay 4', href: '#count-bay-4', icon: <Circle />, current: true, description: 'Spring restock' },\n      { label: 'Book the trucks', href: '#book-trucks', icon: <Circle />, description: 'Warehouse move', count: 3 },\n      { label: 'Order shelf labels for the whole harbour store', href: '#order-labels', icon: <Circle />, description: 'Spring restock' },\n      { label: 'Audit returns', href: '#audit-returns', icon: <Circle /> },\n    ],\n  },\n]\n\n<div className=\"max-w-64\">\n  <Sidebar label=\"Pinned tasks\" groups={PINNED_GROUPS} />\n</div>"
         },
         {
           "caption": "In a sheet on a narrow screen: picking a link closes the sheet, through renderLink",

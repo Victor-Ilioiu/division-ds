@@ -135,7 +135,7 @@ export function ChatMessage({
         data-part="body"
         data-streaming={streaming ? '' : undefined}
         className={cn(
-          'flex flex-col gap-3 min-w-0 font-body text-sm leading-relaxed text-[var(--color-text-primary)] break-words',
+          'flex flex-col gap-3 min-w-0 font-body text-sm leading-relaxed text-[var(--color-text-body)] break-words',
           user && 'max-w-[85%] px-3 py-2 border border-[var(--color-border-hairline)] bg-[var(--color-surface-sunken)]',
           streaming && caret
         )}

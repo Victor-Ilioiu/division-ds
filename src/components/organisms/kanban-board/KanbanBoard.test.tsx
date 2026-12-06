@@ -93,6 +93,14 @@ describe('KanbanBoard', () => {
     expect(screen.getByText('2 people')).toBeInTheDocument()
   })
 
+  it('pads the end of its scroll track by the part an overlapping SidePanel covers', () => {
+    const { container } = render(<Board />)
+    const track = container.querySelector('[data-kanban-track]')!
+    expect(track).toHaveClass('pe-[calc(0.375rem+var(--side-panel-overlap,0px))]', 'scroll-pe-[var(--side-panel-overlap,0px)]')
+    // The list spans its columns when they overflow, so the end padding lands after the last one.
+    expect(track.querySelector('ol')).toHaveClass('w-fit', 'min-w-full')
+  })
+
   it('draws a column icon aria-hidden before the title, so the heading is still named by the title alone', () => {
     const columns: KanbanColumn[] = COLUMNS.map(column => ({ ...column, icon: <svg data-testid={`icon-${column.id}`} /> }))
     // Both header layouts: plain, and with header buttons (onColumnEdit turns on the More menu).

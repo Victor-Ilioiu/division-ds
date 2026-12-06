@@ -5,7 +5,7 @@
   "--color-surface-sunken": "The opaque fill of a control you type or pick in (Input, Textarea, Select), and of small opaque surfaces: Kbd, Tag, Tooltip, menus, toasts. Not a card.",
   "--color-surface-raised": "The translucent fill of a Card or panel sitting on the page. Use the Card component; do not paint it by hand, and avoid nesting raised inside raised.",
   "--color-surface-selected": "Background of any selected, current or pressed item: a picked option, a segment, the current page, a pressed toggle. Never orange.",
-  "--color-surface-scrim": "The dimming layer behind a Dialog, Sheet or CommandPalette. Those components paint it; nothing else should.",
+  "--color-surface-scrim": "The dimming layer behind a Dialog, Sheet or CommandPalette. Those components paint it; nothing else should, bar the cast shadow of a SidePanel that overlaps the page.",
 
   "--color-border-hairline": "A quiet divider or panel edge that carries no information: row separators, card outlines.",
   "--color-border-hairline-strong": "A stronger decorative rule: table header underlines, section rules. Still decorative, never the only sign of a control.",
@@ -13,8 +13,9 @@
   "--color-border-selection": "The boundary of the small selection controls at rest: Checkbox, Radio, Switch track.",
 
   "--color-surface-overlay": "A translucent panel floating over a canvas, such as the KnowledgeGraph callout and cluster pills. Not for a page section or a dialog.",
-  "--color-text-primary": "Body text, headings, values. The default text colour.",
-  "--color-text-secondary": "Supporting text beside primary text: descriptions, help text, metadata. Keep it at 14px or larger.",
+  "--color-text-primary": "Text that names, states or acts: headings and titles, Stat and chart values, button and tab labels, selected, current or active items, hover and focus states.",
+  "--color-text-body": "Reading text at rest: paragraphs, descriptions, table cells, list labels, message text, input values. Titles, values, buttons, tabs and selected or active items stay text.primary.",
+  "--color-text-secondary": "Supporting text beside primary text: descriptions, help text, metadata. 14px or larger, with three exceptions: uppercase mono labels at 11 to 12px; NavRail item labels at 12px body, sentence case; and the label, caption and micro roles (13, 12 and 11px), for dense data and metadata (table cells, chips, counts, timestamps), never prose.",
   "--color-text-muted": "The quietest readable text: captions, timestamps, disabled-looking labels. Not for anything the user must read to act.",
   "--color-text-active": "The live item in a state ladder: the active MeterRow, the newest LogFeed line. Same value as text.primary; use it when the row can change state.",
   "--color-text-rest": "An item at rest in a state ladder (MeterRow rest, older LogFeed lines). Same value as text.secondary.",
@@ -159,7 +160,7 @@
   "--duration-fast": "120ms. Hover and press feedback: colour and border changes on a control.",
   "--duration-base": "180ms. The default for anything that is not hover feedback: a menu or tooltip entering, a collapse.",
   "--duration-slow": "320ms. A larger change: a section expanding, a progress bar filling, the Switch thumb settling into shape after it arrives.",
-  "--duration-stepped": "180ms, run in steps. The Button's stepped hover arrival. Used by .transition-stepped only.",
+  "--duration-stepped": "180ms, run in steps. The Button's stepped hover arrival (.transition-stepped), and a value that changed in place switching in (.anim-value-switch).",
   "--ease-snap": "The default easing curve: quick out, soft landing. Use it for every transition that is not a physical object changing shape.",
   "--ease-accelerate": "Starts slow, gathers speed and stops at the end. For a small object that travels into a boundary and gives slightly against it (the Switch thumb). Not for anything that should land softly: that is --ease-snap."
 }

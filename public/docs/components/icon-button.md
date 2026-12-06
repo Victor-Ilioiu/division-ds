@@ -21,7 +21,7 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 |---|---|---|---|
 | `label` | `string` |  | Required. It becomes aria-label. It's required in the types, so an icon button with no name won't compile. |
 | `variant` | `'primary' \| 'secondary' \| 'danger' \| 'ghost'` | `'primary'` | Which fill/border treatment to use. These are Button’s variants minus link, since an icon has no text to underline. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32 / 40 / 48px (pixels), all above the 24px minimum target size, the smallest area people can reliably click or tap. Button’s xs isn't offered: 32px is the smallest this control goes. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32 / 40 / 48px (pixels), all above the 24px minimum target size, the smallest area people can reliably click or tap, with a 16 / 18 / 20px icon. Button’s xs isn't offered: 32px is the smallest this control goes. |
 | `count` | `number` |  | A number in a corner badge, like items in a cart or unread notifications. It's added to the accessible name, the name screen readers announce (‘Notifications, 3 unread’). It shows as 99+ past 99 and is hidden at 0 unless showZero is set. |
 | `countLabel` | `(count: number) => string` | `String` | Formats the spoken part of the name that comes after the label and a comma: count => `${count} unread`. It always gets the real number, never 99+. |
 | `showZero` | `boolean` | `false` | Shows the badge when the count is 0. |
@@ -122,6 +122,6 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 
 - **Focus wrapper**: A span that isn't clipped, carrying .bevel-focus-wrap. It draws the focus ring (the outline that shows which control the keyboard is on) on :has(:focus-visible), so a mouse click doesn't show it, plus the reticle brackets (corner marks like a targeting sight) that close in on hover. It's always there and never optional.
 - **Square button**: Its width is pinned to the height token, and the padding is removed.
-- **Icon**: Always aria-hidden, an ARIA attribute (Accessible Rich Internet Applications, the labels that tell screen readers what things are) that hides it from screen readers. The label gives the button its name.
+- **Icon**: Always aria-hidden, an ARIA attribute (Accessible Rich Internet Applications, the labels that tell screen readers what things are) that hides it from screen readers. The label gives the button its name. It is 16px at sm, 18px at md and 20px at lg, unless the icon sets its own size class. On secondary and ghost it rests in text.body (a step dimmer in dark mode; in light mode text.body equals text.primary) and turns text.primary on hover, while the button is expanded (aria-expanded) or pressed (aria-pressed).
 - **aria-label**: Comes from the required label prop, with the count added when there is one.
 - **Count badge**: Optional. It sits on the unclipped wrapper at the top-right corner, so the bevel (the cut corners) can't slice it. Square, mono, accent.signal.fill with its ink, and ringed in the page colour so it stays visible on a primary button. It's aria-hidden because the name already says the number. Past 99 it reads 99+.

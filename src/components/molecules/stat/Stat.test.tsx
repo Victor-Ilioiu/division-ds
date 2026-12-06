@@ -11,6 +11,16 @@ describe('Stat', () => {
     expect(screen.getByRole('definition')).toHaveTextContent('18')
   })
 
+  it('formats a number with the formatter it is given', () => {
+    render(<Stat label="Revenue" value={1234.5} formatNumber={n => n.toLocaleString('de-DE')} />)
+    expect(screen.getByRole('definition')).toHaveTextContent('1.234,5')
+  })
+
+  it('keeps en-US grouping when no formatter is given', () => {
+    render(<Stat label="Revenue" value={1234.5} />)
+    expect(screen.getByRole('definition')).toHaveTextContent('1,234.5')
+  })
+
   it('pads with dimmed zeros hidden from assistive tech', () => {
     render(<Stat label="Kits dispatched" value={18} padTo={3} />)
     const pad = screen.getByText('0')
@@ -45,6 +55,22 @@ describe('Stat', () => {
     expect(screen.getByRole('definition')).toHaveTextContent('1,276')
     rerender(<Stat label="Readings" value="1276" />)
     expect(screen.getByRole('definition')).toHaveTextContent(/^1276$/)
+  })
+
+  it('switches a changed value in with the stepped value-switch class, replaying on every change', () => {
+    const { rerender } = render(<Stat label="Open tasks" value={12} />)
+    expect(screen.getByRole('definition')).not.toHaveClass('anim-value-switch')
+    // A refresh with the same value: nothing plays.
+    rerender(<Stat label="Open tasks" value={12} />)
+    expect(screen.getByRole('definition')).not.toHaveClass('anim-value-switch')
+    rerender(<Stat label="Open tasks" value={13} />)
+    const first = screen.getByRole('definition')
+    expect(first).toHaveClass('anim-value-switch')
+    expect(first).toHaveTextContent('13')
+    // Keyed by the change: a new element, so the animation plays again.
+    rerender(<Stat label="Open tasks" value={14} />)
+    expect(screen.getByRole('definition')).not.toBe(first)
+    expect(screen.getByRole('definition')).toHaveClass('anim-value-switch')
   })
 
   it('forwards a ref to the root', () => {

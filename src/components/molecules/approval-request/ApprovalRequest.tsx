@@ -111,7 +111,7 @@ export function ApprovalRequest({
       <p id={titleId} className="font-body text-base font-semibold text-[var(--color-text-primary)]">
         {title}
       </p>
-      <div className="pl-3 border-l border-[var(--color-border-hairline-strong)] font-body text-sm text-[var(--color-text-primary)] break-words">
+      <div className="pl-3 border-l border-[var(--color-border-hairline-strong)] font-body text-sm text-[var(--color-text-body)] break-words">
         {children}
       </div>
       {pending ? (

@@ -56,6 +56,11 @@ export function pairsForTokens(t, control) {
 
   return [
     { name: 'text.primary on surface.base', fg: t['--color-text-primary'], bg: page, minRatio: 4.5 },
+    // text.body is reading text at rest (paragraphs, table cells, message text, input values). It
+    // lands on the page, on raised panels and cards, and on the sunken control fill.
+    { name: 'text.body on surface.base', fg: t['--color-text-body'], bg: page, minRatio: 4.5 },
+    { name: 'text.body on surface.raised (over surface.base)', fg: t['--color-text-body'], bg: t['--color-surface-raised'], backdrop: page, minRatio: 4.5 },
+    { name: 'text.body on surface.sunken', fg: t['--color-text-body'], bg: t['--color-surface-sunken'], minRatio: 4.5 },
     { name: 'text.secondary on surface.base', fg: t['--color-text-secondary'], bg: page, minRatio: 4.5 },
     { name: 'text.muted on surface.base', fg: t['--color-text-muted'], bg: page, minRatio: 4.5 },
     { name: 'text.label on surface.base', fg: t['--color-text-label'], bg: page, minRatio: 4.5 },
@@ -104,7 +109,14 @@ export function pairsForTokens(t, control) {
     // surface.selected, and the 2px accent.signal.indicator bar beside it, which is the only
     // orange on a current item.
     { name: 'text.primary on surface.selected', fg: t['--color-text-primary'], bg: t['--color-surface-selected'], minRatio: 4.5 },
+    // A Sidebar item's description keeps text.secondary on the current item's selected surface.
+    { name: 'text.secondary on surface.selected', fg: t['--color-text-secondary'], bg: t['--color-surface-selected'], minRatio: 4.5 },
     { name: 'accent.signal.indicator bar on surface.selected', fg: t['--color-accent-signal-indicator'], bg: t['--color-surface-selected'], minRatio: 3 },
+    // A Calendar range end is a solid border.selection square (the band beside it is surface.selected, so a
+    // tint would vanish into the band). Its day number is surface.base ink; the 2px underline and the today
+    // bar on it are surface.base too, because accent.signal.indicator measures 1.45:1 on it in dark and
+    // 1.24:1 in light, under the 3:1 a line needs.
+    { name: 'calendar range end number, underline and today bar (surface.base) on border.selection', fg: t['--color-surface-base'], bg: t['--color-border-selection'], minRatio: 4.5 },
     // A focused fill tab's ring is inset, so it lands on the selected surface; so does the Sidebar
     // resize handle's ring, drawn inside the nav's edge, when the row beside it is current.
     { name: 'focus.ring on surface.selected', fg: t['--color-focus-ring'], bg: t['--color-surface-selected'], minRatio: 3 },
@@ -631,7 +643,7 @@ export function pairsForTokens(t, control) {
         { name: 'ai.text on surface.sunken', fg: t['--color-ai-text'], bg: controlFill, minRatio: 4.5 },
         { name: 'ai.text on surface.raised (over surface.base)', fg: t['--color-ai-text'], bg: t['--color-surface-raised'], backdrop: page, minRatio: 4.5 },
         { name: 'ai.text on an AI-filled field (ai.wash over control fill)', fg: t['--color-ai-text'], bg: aiField, minRatio: 4.5 },
-        { name: 'control text (text.primary) on an AI-filled field (ai.wash over control fill)', fg: componentColor(t, '--component-control-text-rest'), bg: aiField, minRatio: 4.5 },
+        { name: 'control text (text.body) on an AI-filled field (ai.wash over control fill)', fg: componentColor(t, '--component-control-text-rest'), bg: aiField, minRatio: 4.5 },
         { name: 'ai.border on an AI-filled field (ai.wash over control fill)', fg: t['--color-ai-border'], bg: aiField, minRatio: 3 },
         { name: 'ai.border on surface.base', fg: t['--color-ai-border'], bg: page, minRatio: 3 },
       ]

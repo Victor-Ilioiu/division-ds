@@ -64,6 +64,12 @@ export function DatePickerDocs() {
         </div>
       </Example>
 
+      <Example caption="Your own order and separator: 06.12.2026, with English names">
+        <div className="w-full max-w-xs">
+          <DatePicker label="Due date" locale="en-GB" fieldFormat={{ order: 'dmy', separator: '.' }} defaultValue="2026-12-06" />
+        </div>
+      </Example>
+
       <Example caption="The calendar on its own">
         <InlineCalendar />
       </Example>

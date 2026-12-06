@@ -1,6 +1,7 @@
 import type { HTMLAttributes, Ref } from 'react'
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { cn } from '../../../lib/cn'
+import { useValueSwitch } from '../../../lib/use-value-switch'
 
 export type StatDelta = {
   /** Already formatted, e.g. "12%". */
@@ -19,6 +20,8 @@ export type StatProps = HTMLAttributes<HTMLDivElement> & {
   unit?: string
   /** Pad an integer value to this many digits with dimmed, aria-hidden zeros. */
   padTo?: number
+  /** Formats a number `value` (not a string, and not a padded one). @default en-US grouping, "1,276" */
+  formatNumber?: (value: number) => string
   delta?: StatDelta
   /** `default` is the display-size hero numeral; `kpi` is a compact tile: tiny label over a large data-font value. */
   variant?: 'default' | 'kpi'
@@ -55,6 +58,7 @@ const SENTIMENT = {
 } as const
 
 const GROUPED = new Intl.NumberFormat('en-US', { maximumFractionDigits: 20 })
+const formatGrouped = (value: number) => GROUPED.format(value)
 
 /**
  * One number that matters, and how it has moved. The numerals-as-heroes motif as a component.
@@ -79,9 +83,9 @@ const GROUPED = new Intl.NumberFormat('en-US', { maximumFractionDigits: 20 })
  * legitimately be placed. Stat's own docs Examples happen to render inside a Panel, which is
  * how this surfaced.
  */
-export function Stat({ label, value, unit, padTo, delta, variant = 'default', accent = false, className, ref, ...rest }: StatProps) {
+export function Stat({ label, value, unit, padTo, formatNumber = formatGrouped, delta, variant = 'default', accent = false, className, ref, ...rest }: StatProps) {
   // A number is grouped ("1,276"); a padded field keeps its raw digits, since the pad counts them.
-  const digits = typeof value === 'number' && !padTo ? GROUPED.format(value) : String(value)
+  const digits = typeof value === 'number' && !padTo ? formatNumber(value) : String(value)
   const pad =
     typeof value === 'number' && Number.isInteger(value) && value >= 0 && padTo
       ? '0'.repeat(Math.max(0, padTo - digits.length))
@@ -90,6 +94,8 @@ export function Stat({ label, value, unit, padTo, delta, variant = 'default', ac
   const kpi = variant === 'kpi'
   const lit = kpi && accent
   const quiet = lit ? 'text-[var(--color-accent-signal-ink)]' : 'text-[var(--color-text-secondary)]'
+  // A new value switches in (M5 steps, keyed so each change plays); the first render does not.
+  const valueSwitch = useValueSwitch(value)
 
   return (
     <div
@@ -111,10 +117,12 @@ export function Stat({ label, value, unit, padTo, delta, variant = 'default', ac
           {label}
         </dt>
         <dd
+          key={valueSwitch.key}
           className={cn(
             'leading-none',
             kpi ? 'font-data font-semibold text-2xl' : 'font-display font-bold text-[2.25rem] tabular-nums',
             lit ? 'text-[var(--color-accent-signal-ink)]' : 'text-[var(--color-text-primary)]',
+            valueSwitch.className,
           )}
         >
           {pad ? (

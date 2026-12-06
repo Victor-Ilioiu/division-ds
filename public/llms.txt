@@ -125,7 +125,7 @@ Read a component page before using the component: it has the props, working exam
 - **Themes.** The theme is `data-theme="light"` or `"dark"` on `<html>` (`src/lib/theme.ts`); dark is the default.
 - **App navigation.** A few views: `Navbar` (`current: true` on the open one).
 - **Type.** As utilities: `font-display` (headings, figures), `font-body` (the default), `font-mono` (labels, code), `font-data` (numbers, ids, logs).
-- **Text size.** Secondary text is 14px or larger.
+- **Text size.** Secondary text is 14px or larger, with three exceptions: uppercase mono labels at 11 to 12px; NavRail item labels at 12px body, sentence case; and the `label`, `caption` and `micro` roles (13, 12 and 11px), for dense data and metadata (table cells, chips, counts, timestamps), never prose.
 - **Cards.** To highlight or select a `Card`, set the border inline with a token: `style={{ border: '2px solid var(--color-accent-signal-fill)' }}`.
 - **Links.** Components that render links take `renderLink`, defaulting to a plain `<a>`.
 - **Charts and bundle size.** `ChartPanel` and `Sparkline` bring in recharts, a few hundred kB.

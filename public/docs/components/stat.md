@@ -23,6 +23,7 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `value` | `number \| string` |  | Whole numbers get padded. Anything else (for example "4.2k") is shown exactly as given. |
 | `unit` | `string` |  | Shown beside the value, for example "kg". |
 | `padTo` | `number` |  | Pads a whole-number value to this many digits with dimmed zeros that screen readers skip (aria-hidden). |
+| `formatNumber` | `(value: number) => string` |  | Formats a number value, for example (n) => n.toLocaleString('de-DE') gives '1.234,5'. Defaults to en-US grouping ('1,234.5'). Ignored when padTo is set or the value is a string. |
 | `delta` | `{ value: string; direction: 'up' \| 'down'; sentiment: 'positive' \| 'negative' \| 'neutral'; period: string }` |  | value comes already formatted (for example "12%"). direction picks the arrow. sentiment picks the colour, and it doesn't depend on direction: fewer failed syncs is down, and that's positive. period is what the number is compared with, for example "last week". It's both shown and spoken. |
 | `variant` | `'default' \| 'kpi'` | `'default'` | default is the display-size hero numeral. kpi is a compact tile: a small uppercase label over a 24px value in the data font, for a row of four to six figures. |
 | `accent` | `boolean` | `false` | kpi only: a solid signal-fill tile with its text in accent.signal.ink, for the one figure to act on. At most one per row. |
@@ -82,6 +83,32 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 </div>
 ```
 
+### Your own number format: 1.234,5
+
+```tsx
+<div className="max-w-[10rem] w-full">
+  <Stat label="Revenue" value={1234.5} formatNumber={n => n.toLocaleString('de-DE')} />
+</div>
+```
+
+### A changed value switches in, in three opacity steps
+
+```tsx
+function ChangingStat() {
+  const [count, setCount] = useState(18)
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Stat label="Kits dispatched" value={count} />
+      <Button variant="secondary" size="sm" onClick={() => setCount(n => n + 1)}>
+        Dispatch one
+      </Button>
+    </div>
+  )
+}
+
+<ChangingStat />
+```
+
 ### KPI tiles: compact, with one accent tile for the figure to act on
 
 ```tsx
@@ -113,7 +140,7 @@ Not focusable. No keyboard behaviour of its own.
 ## Anatomy
 
 - **Label**: A dt (the "term" element of an HTML description list), in text.secondary.
-- **Value**: A dd (the matching "description" element) at 36px (pixels), set in Oxanium with tabular figures, so every digit is the same width.
+- **Value**: A dd (the matching "description" element) at 36px (pixels), set in Oxanium with tabular figures, so every digit is the same width. When the value changes, the new one switches in: its opacity steps up from 35% in three steps over 180ms. Not on the first render, and not when the same value comes again.
 - **Pad**: Optional leading zeros in numeral.pad. They're aria-hidden, so screen readers skip them, and they only appear when the width is real.
 - **Unit**: A short suffix beside the value, for example kg.
 - **Delta**: The change. An arrow shows the direction, colour shows whether it's good or bad, and a spoken sentence says both for screen reader users.

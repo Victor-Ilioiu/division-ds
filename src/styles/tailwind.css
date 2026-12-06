@@ -20,6 +20,15 @@
   /* Data: numbers, values, counts, ids, meta and logs. The mono stack under its own name, so data
      can move to another face without touching labels and code. Pair with the .font-data class. */
   --font-data: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Dense type roles, in rem so they follow the root text size. Each carries its own line height.
+     For dense data and metadata only (table cells, chips, counts, timestamps), never prose. */
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.125rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 0.9375rem;
 }
 
 /* The page gutter: the inset a page's chrome and content share, so a brand, a heading and a grid

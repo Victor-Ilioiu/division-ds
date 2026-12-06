@@ -324,7 +324,7 @@ export function MultiSelect({
                   className={cn(
                     'relative flex items-center gap-2 px-2 pr-8 select-none cursor-default',
                     SIZES[inputSize].row,
-                    'font-body text-[var(--color-text-primary)]',
+                    'font-body text-[var(--color-text-body)]',
                     SIZES[inputSize].text,
                     'data-[highlighted]:bg-[var(--color-accent-signal-indicator)]',
                     'data-[highlighted]:text-[var(--color-accent-signal-indicator-ink)]',

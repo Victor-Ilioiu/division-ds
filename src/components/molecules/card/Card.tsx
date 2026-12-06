@@ -217,7 +217,7 @@ export function CardDescription({ className, ...rest }: HTMLAttributes<HTMLParag
 export function CardBody({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('p-5 font-body text-sm text-[var(--color-text-primary)] grow', className)}
+      className={cn('p-5 font-body text-sm text-[var(--color-text-body)] grow', className)}
       {...rest}
     />
   )

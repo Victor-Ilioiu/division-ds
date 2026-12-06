@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { cn } from '../../../lib/cn'
+import { useValueSwitch } from '../../../lib/use-value-switch'
 import { useEdgeResize } from '../../../lib/edge-resize'
 import { renderAnchor, type LinkRenderProps } from '../../../lib/render-link'
 import { Badge, type BadgeProps } from '../../atoms/badge/Badge'
@@ -19,6 +20,12 @@ export type SidebarItem = {
    *  waiting in review. It never truncates; the label does. Its words join the link's name after a
    *  comma: `label` when given ("Spring restock, 2 in review"), else `text` ("Spring restock, 2"). */
   badge?: SidebarItemBadge
+  /** A secondary line of context in text.secondary at the micro size, such as the project a
+   *  pinned task belongs to. It sits on the label's line when both fit and drops under the label
+   *  when they do not, so the row grows to two lines; either way it truncates on its own and the
+   *  count and badge stay at the row's end. It describes the link (aria-describedby) and is not
+   *  part of its name. Keep it to a few words. */
+  description?: string
   /** A 2px bar under the item (the MeterRow bar), inset to the item's padding. */
   bar?: Omit<MeterBarProps, 'className'>
   /** Pages under this one (a project's tasks), indented one level and folded by a chevron button
@@ -109,7 +116,7 @@ export const SIDEBAR_WIDTH = { default: 256, min: 200, max: 400, step: 16 } as c
  * and ghost dismiss (text.secondary) on surface.raised (over surface.base)" inside a docs Example.
  * Hovered items: "hover wash text (text.primary) on accent.signal.wash over surface.base" and "hover
  * wash text (text.primary) on accent.signal.wash over surface.raised (over surface.base)". Current
- * item: "text.primary on surface.selected", and its 2px inline-start bar "accent.signal.indicator bar
+ * item: "text.primary on surface.selected" (and a description on it, "text.secondary on surface.selected"), and its 2px inline-start bar "accent.signal.indicator bar
  * on surface.selected". A badge is solid, so its own "accent.<tone>.ink on accent.<tone>.fill" holds
  * on every row background. Focus: "focus.ring on surface.base" and "focus ring (focus.ring) on
  * surface.raised (over surface.base)"; the resize handle's ring is inset, so it lands on whatever
@@ -180,6 +187,7 @@ function Entry({
   actionSlot?: boolean
 }) {
   const listId = `${useId()}-children`
+  const descriptionId = `${useId()}-description`
   // One level only: a child's own children are ignored.
   const children = nested ? [] : (item.children ?? [])
   const foldable = children.length > 0
@@ -193,11 +201,37 @@ function Entry({
   const childActions = children.some(child => child.action !== undefined)
   const childKeys = itemKeys(children)
   const badge = item.badge
+  const description = item.description
+  // A changed count or badge switches in (M5 steps, keyed so each change plays), and so does one
+  // that appears on an item that had none; a first render or a refresh with the same value does not.
+  const countSwitch = useValueSwitch(item.count)
+  const badgeSwitch = useValueSwitch(badge?.text)
+
+  // Without a description the label stands alone. With one, both sit in a wrapping row: the
+  // description follows the label on its line while the two fit, and wraps under it when they
+  // do not, so the row decides its own height as it is resized. Each truncates within its line.
+  const labelNode = (
+    <span aria-hidden={badge ? 'true' : undefined} className={cn('min-w-0 truncate', description !== undefined && 'max-w-full')}>
+      {item.label}
+    </span>
+  )
+  const text =
+    description !== undefined ? (
+      <span className="min-w-0 flex flex-wrap items-baseline gap-x-2">
+        {labelNode}
+        <span id={descriptionId} aria-hidden="true" className="min-w-0 max-w-full truncate text-micro font-normal text-[var(--color-text-secondary)]">
+          {description}
+        </span>
+      </span>
+    ) : (
+      labelNode
+    )
 
   const link = renderLink({
     href: item.href,
-    className: cn(ITEM, item.current ? ITEM_CURRENT : ITEM_REST, inRow && 'flex-1 min-w-0'),
+    className: cn(ITEM, item.current ? ITEM_CURRENT : ITEM_REST, inRow && 'flex-1 min-w-0', description !== undefined && 'py-1'),
     'aria-current': item.current ? 'page' : undefined,
+    'aria-describedby': description !== undefined ? descriptionId : undefined,
     children: (
       <>
         {item.current ? <span aria-hidden="true" data-selected-indicator="" className={INDICATOR} /> : null}
@@ -212,21 +246,28 @@ function Entry({
           // content, which would read "Spring restock , 2". The badge takes the free space before
           // it (ml-auto), so badges and counts line up at the row's end.
           <>
-            <span aria-hidden="true" className="min-w-0 truncate">
-              {item.label}
-            </span>
-            <Badge aria-hidden="true" data-sidebar-badge="" tone={badge.tone} emphasis="solid" className="ml-auto">
+            {text}
+            <Badge
+              key={badgeSwitch.key}
+              aria-hidden="true"
+              data-sidebar-badge=""
+              tone={badge.tone}
+              emphasis="solid"
+              className={cn('ml-auto', badgeSwitch.className)}
+            >
               {badge.text}
             </Badge>
             <span className="sr-only">{`${item.label}, ${badge.label ?? badge.text}`}</span>
           </>
         ) : (
-          <span className="min-w-0 truncate">{item.label}</span>
+          text
         )}
         {item.count !== undefined ? (
           <>
             {/* A real space, so the name reads "Orders 12", not "Orders12". */}{' '}
-            <span className={cn('shrink-0 font-data text-xs', !badge && 'ml-auto')}>{item.count}</span>
+            <span key={countSwitch.key} className={cn('shrink-0 font-data text-micro', !badge && 'ml-auto', countSwitch.className)}>
+              {item.count}
+            </span>
           </>
         ) : null}
       </>
@@ -349,7 +390,7 @@ function Section({ group, renderLink }: { group: SidebarGroup; renderLink: (prop
         >
           {heading}
           {group.count !== undefined ? (
-            <span className="ml-auto mr-2 shrink-0 font-data normal-case tracking-normal">{group.count}</span>
+            <span className="ml-auto mr-2 shrink-0 font-data text-micro normal-case tracking-normal">{group.count}</span>
           ) : null}
           <ChevronDown
             aria-hidden="true"
@@ -360,7 +401,7 @@ function Section({ group, renderLink }: { group: SidebarGroup; renderLink: (prop
         <p id={titleId} className={cn(TITLE, 'px-3', group.count !== undefined && 'flex items-center', group.action ? 'flex-1 min-w-0' : undefined)}>
           {heading}
           {group.count !== undefined ? (
-            <span className="ml-auto shrink-0 font-data normal-case tracking-normal">{group.count}</span>
+            <span className="ml-auto shrink-0 font-data text-micro normal-case tracking-normal">{group.count}</span>
           ) : null}
         </p>
       )

@@ -186,7 +186,7 @@ function PaletteBody({ commands, searchLabel, placeholder, emptyMessage, filter,
             setActiveIndex(0)
           }}
           onKeyDown={onKeyDown}
-          className="h-14 w-full min-w-0 bg-transparent font-body text-base text-[var(--color-text-primary)] placeholder:text-[var(--color-text-placeholder)] outline-none"
+          className="h-14 w-full min-w-0 bg-transparent font-body text-base text-[var(--color-text-body)] placeholder:text-[var(--color-text-placeholder)] outline-none"
         />
       </div>
       <p role="status" className="sr-only">
@@ -229,7 +229,7 @@ function PaletteBody({ commands, searchLabel, placeholder, emptyMessage, filter,
                           'flex items-center gap-3 min-h-10 px-2 font-body text-sm cursor-default select-none',
                           isActive
                             ? 'bg-[var(--color-accent-signal-indicator)] text-[var(--color-accent-signal-indicator-ink)]'
-                            : 'text-[var(--color-text-primary)]'
+                            : 'text-[var(--color-text-body)]'
                         )}
                       >
                         {command.icon ? (

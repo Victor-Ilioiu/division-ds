@@ -6,18 +6,18 @@ export const meta: ComponentMeta = {
   tier: 'molecules',
   slug: 'stepper',
   summary:
-    'Shows where someone is in a flow of several steps. Finished steps get a check mark on the signal colour, the current one takes the neutral selected look (a selected surface with a 2px signal underline), and the rest wait as outlines.',
+    'Shows where someone is in a flow of several steps. Finished steps get a check mark on the neutral selected surface, with no orange; the current one takes the neutral selected look (a selected surface with a 2px signal underline), and the rest wait as outlines.',
   anatomy: [
     { part: 'List', description: 'An ol (numbered list element) named by label.' },
     {
       part: 'Marker',
       description:
-        'A 28px (pixel) square. Done: signal fill with a check. Current: the neutral selected surface and a 2px signal underline, with its number, without leading zeros, because dimmed zeros can\'t keep enough contrast against the surface. Upcoming: an outline with the two-digit number, leading zero included.',
+        'A 28px (pixel) square. Done: the neutral selected surface with a check. Current: the neutral selected surface and a 2px signal underline, with its number, without leading zeros, because dimmed zeros can\'t keep enough contrast against the surface. Upcoming: an outline with the two-digit number, leading zero included.',
     },
     {
       part: 'Connector',
       description:
-        'A 2px line that turns the signal colour once the step before it is done. Horizontal: hidden when the steps stack, below the sm breakpoint (the small-screen width). Vertical: always shown, running down between the markers.',
+        'A 2px line that takes the selection border colour once the step before it is done. Horizontal: hidden when the steps stack, below the sm breakpoint (the small-screen width). Vertical: always shown, running down between the markers.',
     },
     { part: 'Label', description: 'In a monospaced font, with its status spelled out in words for screen readers.' },
     { part: 'Description', description: 'Optional, under the label. The vertical layout gives it the most room.' },

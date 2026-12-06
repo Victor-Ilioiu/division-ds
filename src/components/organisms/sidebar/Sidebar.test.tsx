@@ -37,10 +37,28 @@ describe('Sidebar', () => {
     expect(within(nav).getByRole('list', { name: 'Account' })).toBeInTheDocument()
   })
 
+  it('sets an item count and a group count in the micro type role', () => {
+    render(<Sidebar label="Work" groups={[{ title: 'Flat', count: '3', items: [{ label: 'Orders', href: '#orders', count: 12 }] }]} />)
+    expect(screen.getByText('12')).toHaveClass('text-micro')
+    expect(screen.getByText('3')).toHaveClass('text-micro')
+  })
+
   it('marks the current item, and reads a count as part of the link name', () => {
     render(<Sidebar label="Dashboard" groups={GROUPS} />)
     expect(screen.getByRole('link', { name: 'Orders 12' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('keeps an item at rest in text.secondary and the current item in text.primary', () => {
+    render(<Sidebar label="Dashboard" groups={GROUPS} />)
+    const rest = screen.getByRole('link', { name: 'Overview' })
+    expect(rest).toHaveClass('text-[var(--color-text-secondary)]')
+    expect(rest).not.toHaveClass('text-[var(--color-text-body)]')
+    expect(rest).not.toHaveClass('text-[var(--color-text-primary)]')
+    expect(rest).toHaveClass('hover:text-[var(--color-text-primary)]')
+    const current = screen.getByRole('link', { name: 'Orders 12' })
+    expect(current).toHaveClass('text-[var(--color-text-primary)]')
+    expect(current).not.toHaveClass('text-[var(--color-text-body)]')
   })
 
   describe('selected look', () => {
@@ -79,6 +97,124 @@ describe('Sidebar', () => {
   it('draws a visible hairline border on its inline-end edge, against the main content', () => {
     render(<Sidebar label="Dashboard" groups={GROUPS} />)
     expect(screen.getByRole('navigation', { name: 'Dashboard' })).toHaveClass('border-e', 'border-[var(--color-border-hairline-strong)]')
+  })
+
+  describe('description', () => {
+    const withDescription = (item: Partial<SidebarItem>): SidebarGroup[] => [
+      {
+        title: 'Pinned',
+        items: [{ label: 'Count bay 4', href: '#count-bay-4', description: 'Command Center', ...item }, { label: 'Order labels', href: '#order-labels' }],
+      },
+    ]
+
+    it('sets the description in the micro role and text.secondary', () => {
+      render(<Sidebar label="Work" groups={withDescription({})} />)
+      const description = screen.getByText('Command Center')
+      expect(description).toHaveClass('text-micro', 'text-[var(--color-text-secondary)]')
+    })
+
+    it('sets the description in regular weight on a current item, not its semibold', () => {
+      render(<Sidebar label="Work" groups={withDescription({ current: true })} />)
+      expect(screen.getByRole('link', { name: 'Count bay 4' })).toHaveClass('font-semibold')
+      expect(screen.getByText('Command Center')).toHaveClass('font-normal')
+    })
+
+    it('truncates on its own, so a long description never widens the row', () => {
+      render(<Sidebar label="Work" groups={withDescription({ description: 'A project with a very long name that cannot fit on the row' })} />)
+      expect(screen.getByText(/A project with a very long name/)).toHaveClass('truncate', 'min-w-0')
+    })
+
+    it("is referenced by the link's aria-describedby and leaves the name as the label", () => {
+      render(<Sidebar label="Work" groups={withDescription({})} />)
+      const link = screen.getByRole('link', { name: 'Count bay 4' })
+      const description = screen.getByText('Command Center')
+      expect(description.id).not.toBe('')
+      expect(link).toHaveAttribute('aria-describedby', description.id)
+      expect(link).toHaveAccessibleDescription('Command Center')
+      // Drawn aria-hidden so it is not read a second time as part of the name.
+      expect(description).toHaveAttribute('aria-hidden', 'true')
+    })
+
+    it('puts the description after the label in a wrapping row, so it drops under the label when there is no room', () => {
+      render(<Sidebar label="Work" groups={withDescription({})} />)
+      const label = screen.getByText('Count bay 4')
+      const description = screen.getByText('Command Center')
+      expect(label.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(label.parentElement).toBe(description.parentElement)
+      expect(label.parentElement).toHaveClass('flex', 'flex-wrap')
+      // The label fits the line it is on or truncates; the description wraps whole, then truncates.
+      expect(label).toHaveClass('max-w-full', 'truncate')
+    })
+
+    it('gives each description its own id', () => {
+      render(
+        <Sidebar
+          label="Work"
+          groups={[{ title: 'Pinned', items: [{ label: 'A', href: '#a', description: 'One' }, { label: 'B', href: '#b', description: 'Two' }] }]}
+        />
+      )
+      expect(screen.getByText('One').id).not.toBe(screen.getByText('Two').id)
+    })
+
+    it('leaves an item without one with no aria-describedby and no wrapper', () => {
+      render(<Sidebar label="Work" groups={withDescription({})} />)
+      const plain = screen.getByRole('link', { name: 'Order labels' })
+      expect(plain).not.toHaveAttribute('aria-describedby')
+      expect(within(plain).getByText('Order labels').parentElement).toBe(plain)
+    })
+
+    it('keeps the badge and the count at the row end, and the badge name', () => {
+      render(
+        <Sidebar
+          label="Work"
+          groups={withDescription({ count: 14, badge: { text: '2', tone: 'warning', label: '2 in review' } })}
+        />
+      )
+      const link = screen.getByRole('link', { name: 'Count bay 4, 2 in review 14' })
+      const badge = link.querySelector('[data-sidebar-badge]')!
+      expect(badge).toHaveClass('ml-auto', 'shrink-0')
+      expect(link).toHaveAccessibleDescription('Command Center')
+      expect(within(link).getByText('14')).not.toHaveClass('ml-auto')
+    })
+
+    it('keeps the count at the row end without a badge', () => {
+      render(<Sidebar label="Work" groups={withDescription({ count: 14 })} />)
+      const link = screen.getByRole('link', { name: 'Count bay 4 14' })
+      expect(within(link).getByText('14')).toHaveClass('ml-auto', 'shrink-0')
+    })
+
+    it('describes a nested child too', () => {
+      render(
+        <Sidebar
+          label="Work"
+          groups={[
+            {
+              title: 'Projects',
+              items: [{ label: 'Spring restock', href: '#spring', defaultOpen: true, children: [{ label: 'Count bay 4', href: '#bay', description: 'Command Center' }] }],
+            },
+          ]}
+        />
+      )
+      expect(screen.getByRole('link', { name: 'Count bay 4' })).toHaveAccessibleDescription('Command Center')
+    })
+
+    it('is axe clean on a current item and a resting one', async () => {
+      const { container } = render(
+        <Sidebar
+          label="Work"
+          groups={[
+            {
+              title: 'Pinned',
+              items: [
+                { label: 'Count bay 4', href: '#bay', current: true, description: 'Command Center', count: 2 },
+                { label: 'Order labels', href: '#labels', description: 'Spring restock', badge: { text: '1', tone: 'warning', label: '1 in review' } },
+              ],
+            },
+          ]}
+        />
+      )
+      expect(await axeClean(container)).toHaveNoViolations()
+    })
   })
 
   describe('badge', () => {
@@ -120,6 +256,30 @@ describe('Sidebar', () => {
       // The badge takes the free space before it, so the count sits right after it.
       expect(badge).toHaveClass('ml-auto')
       expect(count).not.toHaveClass('ml-auto')
+    })
+
+    it('switches a changed badge and count in with the stepped value-switch class, never on the first render or the same value', () => {
+      const groups = (count: number, text: string) => withBadge({ count, badge: { text, tone: 'warning' } })
+      const { rerender } = render(<Sidebar label="Work" groups={groups(14, '2')} />)
+      const badgeOf = () => screen.getByRole('link', { name: /^Spring restock/ }).querySelector('[data-sidebar-badge]')!
+      const countOf = () => within(screen.getByRole('link', { name: /^Spring restock/ })).getByText(/^\d+$/, { selector: 'span:not([data-sidebar-badge])' })
+      expect(badgeOf()).not.toHaveClass('anim-value-switch')
+      expect(countOf()).not.toHaveClass('anim-value-switch')
+      rerender(<Sidebar label="Work" groups={groups(14, '2')} />)
+      expect(badgeOf()).not.toHaveClass('anim-value-switch')
+      expect(countOf()).not.toHaveClass('anim-value-switch')
+      // Only the count changes: only the count switches.
+      rerender(<Sidebar label="Work" groups={groups(15, '2')} />)
+      expect(countOf()).toHaveClass('anim-value-switch')
+      expect(countOf()).toHaveTextContent('15')
+      expect(badgeOf()).not.toHaveClass('anim-value-switch')
+      const count = countOf()
+      rerender(<Sidebar label="Work" groups={groups(16, '3')} />)
+      expect(badgeOf()).toHaveClass('anim-value-switch')
+      expect(badgeOf()).toHaveTextContent('3')
+      // Keyed by the change, so it plays again.
+      expect(countOf()).not.toBe(count)
+      expect(countOf()).toHaveClass('anim-value-switch')
     })
 
     it('leaves an item without a badge named as before', () => {

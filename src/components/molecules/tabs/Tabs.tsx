@@ -387,7 +387,7 @@ export function TabsTrigger({ className, icon, count, children, ref, ...rest }: 
         <>
           {/* Seen as a bare figure, heard as "(12)" after the label: a screen reader announcing
               "Open 12" runs the two together into something that sounds like a name. */}
-          <span aria-hidden="true" className="tabular-nums">
+          <span aria-hidden="true" className="text-micro tabular-nums">
             {count}
           </span>
           {/* The space sits outside the sr-only span: name computation trims inside an

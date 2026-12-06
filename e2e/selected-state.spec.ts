@@ -88,13 +88,15 @@ for (const theme of THEMES) {
       await expectSelectedLook(page, page.locator('button[aria-current="page"]').first(), { line: 'underline' })
     })
 
-    test('Stepper: the current marker, with the done marker still the signal fill', async ({ page }) => {
+    test('Stepper: the current marker, with the done marker quiet', async ({ page }) => {
       await open(page, '/components/stepper')
       const list = page.getByRole('list', { name: 'Progress' }).first()
       await expectSelectedLook(page, list.locator('li[aria-current="step"] span.w-7'), { line: 'underline' })
       const want = await tokens(page)
       const done = await paint(list.locator('li').first().locator('span.w-7'))
-      expect(done.background, 'a done marker is progress, and keeps the signal fill').toBe(want.signal)
+      expect(done.background, 'a done marker is the neutral selected surface, not orange').toBe(want.selected)
+      expect(done.color).toBe(want.primary)
+      expect(done.shadow, 'the underline is the current step only').toBe('none')
     })
 
     test('DatePresets: the pressed preset', async ({ page }) => {

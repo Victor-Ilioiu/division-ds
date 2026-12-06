@@ -39,6 +39,12 @@ describe('ShortcutList', () => {
     expect(screen.getByText('Project notes and specs').tagName).toBe('DD')
   })
 
+  it('reads the label in text.body and the description stays secondary', () => {
+    render(<ShortcutList groups={GROUPS} />)
+    expect(screen.getByText('Go to Work')).toHaveClass('text-[var(--color-text-body)]')
+    expect(screen.getByText('Project notes and specs')).toHaveClass('text-[var(--color-text-secondary)]')
+  })
+
   it('reads a sequence as "G then W", one Kbd per key', () => {
     render(<ShortcutList groups={GROUPS} />)
     expect(keysText('Go to Work')).toBe('G then W')

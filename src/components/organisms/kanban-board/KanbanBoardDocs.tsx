@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ComponentDocs } from '../../docs/ComponentDocs'
 import { meta } from './KanbanBoard.meta'
 import { Example } from '../../docs/Example'
 import { docsProse } from '../../docs/PageChrome'
 import { ArrowRightLeft, Circle, CircleCheck, CircleDashed, CircleDot, Eye, Pencil, Tag, Trash2 } from 'lucide-react'
-import { Avatar, Badge } from '../../atoms'
+import { Avatar, Badge, Button } from '../../atoms'
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuItem,
@@ -336,6 +336,103 @@ function SprintBoard() {
   )
 }
 
+/** A small board for the two examples below: the sprint's columns, no column actions. */
+function SmallSprintBoard({
+  label,
+  tasks,
+  setTasks,
+  loading,
+}: {
+  label: string
+  tasks: Task[]
+  setTasks: (update: (current: Task[]) => Task[]) => void
+  loading?: boolean
+}) {
+  return (
+    <KanbanBoard
+      label={label}
+      columns={SPRINT_COLUMNS}
+      items={tasks}
+      getItemId={taskAccessors.getItemId}
+      getColumnId={taskAccessors.getColumnId}
+      getItemLabel={task => task.title}
+      renderCard={task => (
+        <div className="flex flex-col gap-1">
+          <p className="font-semibold">{task.title}</p>
+          <p className="text-[var(--color-text-secondary)]">{task.points === 1 ? '1 point' : `${task.points} points`}</p>
+        </div>
+      )}
+      onMove={(id, column, index) => setTasks(current => applyKanbanMove(current, id, column, index, taskAccessors))}
+      loading={loading}
+      columnHeadingLevel={4}
+    />
+  )
+}
+
+const NEXT_COLUMN: Record<string, string | undefined> = { todo: 'doing', doing: 'review', review: 'done' }
+
+/** What a poll brings, played on demand: someone else moves a task on, or a new task arrives.
+ *  Neither comes through onMove, so the board shows the change: the moved card slides to its new
+ *  place, a new one snaps in. A move made on the board itself lands without a slide. */
+function ChangesFromOutside() {
+  const [tasks, setTasks] = useState(TASKS.slice(0, 5))
+  const [arrived, setArrived] = useState(0)
+  const moveOn = () =>
+    setTasks(current => {
+      const task = current.find(candidate => NEXT_COLUMN[candidate.column] !== undefined)
+      return task ? applyKanbanMove(current, task.id, NEXT_COLUMN[task.column]!, 0, taskAccessors) : current
+    })
+  const arrive = () => {
+    const n = arrived + 1
+    setArrived(n)
+    setTasks(current => [{ id: `arrived-${n}`, title: `Check delivery ${n}`, owner: 'Jon Arvid', column: 'todo', points: 1 }, ...current])
+  }
+  return (
+    <div className="w-full min-w-0 flex flex-col gap-3">
+      <div className="flex flex-wrap gap-3">
+        <Button variant="secondary" size="sm" onClick={moveOn}>
+          Someone moves a task on
+        </Button>
+        <Button variant="secondary" size="sm" onClick={arrive}>
+          A task arrives
+        </Button>
+      </div>
+      <SmallSprintBoard label="Sprint board, changed from outside" tasks={tasks} setTasks={setTasks} />
+    </div>
+  )
+}
+
+/** A first load, replayed on demand: the tasks go away and come back 1.2 seconds later. Each load
+ *  is a new dataset in the same place, so the board takes a new `key` and plays its arrival again;
+ *  a board keeps the fact that it has arrived for as long as it is mounted. */
+function LoadingBoard() {
+  const [tasks, setTasks] = useState<Task[]>(() => TASKS.slice(0, 5))
+  const [loading, setLoading] = useState(false)
+  const [loadCount, setLoadCount] = useState(0)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const load = () => {
+    clearTimeout(timer.current)
+    setTasks([])
+    setLoading(true)
+    setLoadCount(count => count + 1)
+    timer.current = setTimeout(() => {
+      setTasks(TASKS.slice(0, 5))
+      setLoading(false)
+    }, 1200)
+  }
+  useEffect(() => () => clearTimeout(timer.current), [])
+  return (
+    <div className="w-full min-w-0 flex flex-col gap-3">
+      <div>
+        <Button variant="secondary" size="sm" onClick={load}>
+          Load again
+        </Button>
+      </div>
+      <SmallSprintBoard key={loadCount} label="Sprint board, loading" tasks={tasks} setTasks={setTasks} loading={loading} />
+    </div>
+  )
+}
+
 export function KanbanBoardDocs() {
   return (
     <ComponentDocs meta={meta}>
@@ -357,6 +454,14 @@ export function KanbanBoardDocs() {
 
       <Example caption="Column icons: a status shape before each title">
         <IssueBoard />
+      </Example>
+
+      <Example caption="Changes from outside: a moved card slides to its place, a new one snaps in">
+        <ChangesFromOutside />
+      </Example>
+
+      <Example caption="Loading: placeholder cards after 200ms, then the cards fade in (first load only)">
+        <LoadingBoard />
       </Example>
     </ComponentDocs>
   )

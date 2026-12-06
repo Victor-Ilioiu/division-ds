@@ -17,4 +17,11 @@ describe('cn', () => {
   it('resolves conflicts between arbitrary-value classes too', () => {
     expect(cn('bg-[var(--a)]', 'bg-[var(--b)]')).toBe('bg-[var(--b)]')
   })
+
+  it('reads the dense type roles as font sizes, not colours', () => {
+    // As colours, text-micro would be dropped by the text colour that follows it.
+    expect(cn('text-micro', 'text-[var(--color-text-secondary)]')).toBe('text-micro text-[var(--color-text-secondary)]')
+    expect(cn('text-label', 'text-sm')).toBe('text-sm')
+    expect(cn('text-sm', 'text-caption')).toBe('text-caption')
+  })
 })

@@ -76,6 +76,21 @@
           "target": "src/division-ds/lib/tone.ts"
         },
         {
+          "path": "src/lib/use-delayed-loading.ts",
+          "type": "registry:file",
+          "target": "src/division-ds/lib/use-delayed-loading.ts"
+        },
+        {
+          "path": "src/lib/use-flip.ts",
+          "type": "registry:file",
+          "target": "src/division-ds/lib/use-flip.ts"
+        },
+        {
+          "path": "src/lib/use-value-switch.ts",
+          "type": "registry:file",
+          "target": "src/division-ds/lib/use-value-switch.ts"
+        },
+        {
           "path": "src/fx/core/gate.ts",
           "type": "registry:file",
           "target": "src/division-ds/fx/core/gate.ts"
@@ -2021,7 +2036,8 @@
       ],
       "registryDependencies": [
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/division-ds-base.json",
-        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/checkbox.json"
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/checkbox.json",
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/skeleton.json"
       ],
       "files": [
         {
@@ -2115,7 +2131,8 @@
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/icon-button.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/input.json",
         "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/segmented-control.json",
-        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/select.json"
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/select.json",
+        "https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r/skeleton.json"
       ],
       "files": [
         {

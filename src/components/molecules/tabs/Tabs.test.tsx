@@ -180,6 +180,8 @@ describe('Tabs', () => {
     )
     expect(screen.getByRole('tab', { name: 'Open (12)' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Archived (0)' })).toBeInTheDocument()
+    // A count is metadata: the micro role, like the sidebar's.
+    expect(screen.getByText('12', { selector: '[aria-hidden="true"]' })).toHaveClass('text-micro')
     expect(screen.getByTestId('glyph').parentElement).toHaveAttribute('aria-hidden', 'true')
   })
 

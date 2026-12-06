@@ -70,6 +70,12 @@ describe('AlertDialog', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
+  it('reads its content area in text.body', async () => {
+    render(<DeleteDepot />)
+    await open()
+    expect(screen.getByRole('button', { name: 'Cancel' }).closest('[class*="text-[var(--color-text-body)]"]')).not.toBeNull()
+  })
+
   it('merges className onto the surface and forwards ref to it', async () => {
     const ref = createRef<HTMLDivElement>()
     render(<DeleteDepot contentRef={ref} className="custom-class" />)

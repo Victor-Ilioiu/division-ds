@@ -18,6 +18,16 @@ describe('ListItem', () => {
     expect(within(row).getByText('2 min ago')).toBeInTheDocument()
   })
 
+  it('keeps the row title in text.primary, and the description stays secondary', () => {
+    render(
+      <List aria-label="Sessions">
+        <ListItem title="Chrome on Windows" description="Brasov, Romania" />
+      </List>
+    )
+    expect(screen.getByText('Chrome on Windows')).toHaveClass('text-[var(--color-text-primary)]')
+    expect(screen.getByText('Brasov, Romania')).toHaveClass('text-[var(--color-text-secondary)]')
+  })
+
   it('List is a ul with an explicit list role, dividers on by default', () => {
     const { container, rerender } = render(
       <List aria-label="Sessions">

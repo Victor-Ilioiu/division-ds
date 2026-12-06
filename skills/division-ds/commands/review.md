@@ -13,7 +13,7 @@ Go through every line. A line that does not hold is a change to make, not a note
 - [ ] **Forms.** Every `Input`, `Textarea`, `Select`, `MultiSelect` and `QuantityStepper` is inside a `FormField`; `Switch`, `Checkbox` and `Radio` have an `id` and a `<label htmlFor>`. A failed submit shows `ErrorSummary` and focuses it.
 - [ ] **Status.** Every status has a word, not only a colour.
 - [ ] **Focus.** Everything interactive is reached by Tab in reading order and shows the focus ring; anything styled by hand has the `focus-visible:outline-*` classes. An overlay hands focus back to what opened it. A button that removes its own row or item (Acknowledge, Delete, Dismiss) moves focus to the next one, else the previous one, else the empty state; focus never drops to the page.
-- [ ] **Text size.** Secondary text is 14px or larger; 11 to 12px only for uppercase mono labels and NavRail item labels (12px body, sentence case).
+- [ ] **Text size.** Secondary text is 14px or larger, with three exceptions: uppercase mono labels (11 to 12px), NavRail item labels (12px body, sentence case), and the `label`, `caption` and `micro` roles, for dense data and metadata only, never prose.
 - [ ] **320px.** At 320px wide nothing scrolls sideways (`document.documentElement.scrollWidth <= 320`) and button rows wrap.
 - [ ] **Both themes.** It reads in dark and in light (`data-theme="light"` on `<html>`).
 - [ ] **Motion.** Anything animated by hand stops under reduced motion; nothing moves on its own.

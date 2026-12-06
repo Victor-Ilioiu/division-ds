@@ -22,6 +22,15 @@ npm run registry
 `
 
 describe('Markdown', () => {
+  it('reads paragraphs in text.body and keeps headings in text.primary', () => {
+    render(<Markdown>{NOTES}</Markdown>)
+    const paragraph = screen.getByText(/Run the/)
+    expect(paragraph.closest('[class*="text-[var(--color-text-body)]"]')).not.toBeNull()
+    expect(paragraph.closest('[class*="text-[var(--color-text-primary)]"]')).toBeNull()
+    expect(screen.getByRole('heading', { level: 1, name: 'Commands' })).toHaveClass('text-[var(--color-text-primary)]')
+    expect(screen.getByRole('cell', { name: 'Every gate' })).toHaveClass('text-[var(--color-text-body)]')
+  })
+
   it('renders headings in the display font', () => {
     render(<Markdown>{NOTES}</Markdown>)
     const heading = screen.getByRole('heading', { level: 1, name: 'Commands' })
@@ -38,7 +47,7 @@ describe('Markdown', () => {
   it('renders a GFM table with the DataTable look', () => {
     render(<Markdown>{NOTES}</Markdown>)
     const table = screen.getByRole('table')
-    expect(screen.getByRole('columnheader', { name: 'Command' })).toHaveClass('font-mono', 'uppercase')
+    expect(screen.getByRole('columnheader', { name: 'Command' })).toHaveClass('font-mono', 'text-micro', 'uppercase')
     expect(screen.getByRole('cell', { name: 'Every gate' })).toBeInTheDocument()
     expect(table).toHaveClass('border-collapse')
   })

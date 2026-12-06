@@ -7,6 +7,7 @@ import {
   formatMonth,
   isValidDate,
   monthGrid,
+  fieldSegments,
   segmentOrder,
   today,
   weekdayNames,
@@ -64,5 +65,12 @@ describe('date-utils', () => {
     expect(segmentOrder('en-US')).toEqual({ order: ['month', 'day', 'year'], separator: '/' })
     expect(segmentOrder('de-DE')).toEqual({ order: ['day', 'month', 'year'], separator: '.' })
     expect(segmentOrder('ja-JP').order).toEqual(['year', 'month', 'day'])
+  })
+
+  it('lets a field format override only the order and the separator', () => {
+    expect(fieldSegments('en-US')).toEqual(segmentOrder('en-US'))
+    expect(fieldSegments('en-US', { order: 'dmy', separator: '.' })).toEqual({ order: ['day', 'month', 'year'], separator: '.' })
+    expect(fieldSegments('de', { order: 'mdy', separator: '-' })).toEqual({ order: ['month', 'day', 'year'], separator: '-' })
+    expect(fieldSegments(undefined, { order: 'ymd', separator: '/' })).toEqual({ order: ['year', 'month', 'day'], separator: '/' })
   })
 })

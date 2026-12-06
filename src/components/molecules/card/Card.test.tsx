@@ -26,6 +26,12 @@ describe('Card', () => {
     expect(screen.getByRole('article', { name: 'North field depot' })).toBeInTheDocument()
   })
 
+  it('reads the body in text.body and the title in text.primary', () => {
+    render(<Depot />)
+    expect(screen.getByText('Twelve kits ready for collection.')).toHaveClass('text-[var(--color-text-body)]')
+    expect(screen.getByText('North field depot')).toHaveClass('text-[var(--color-text-primary)]')
+  })
+
   it('renders its title at level 3 by default, and at the level asked for', () => {
     const { rerender } = render(<Depot />)
     expect(screen.getByRole('heading', { level: 3, name: 'North field depot' })).toBeInTheDocument()

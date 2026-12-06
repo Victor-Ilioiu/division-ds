@@ -28,6 +28,12 @@ export function DateRangePickerDocs() {
         </div>
       </Example>
 
+      <Example caption="Your own order and separator: 06.12.2026, with English names">
+        <div className="w-full max-w-sm">
+          <DateRangePicker label="Stay" locale="en-GB" fieldFormat={{ order: 'dmy', separator: '.' }} defaultValue={{ start: '2026-12-06', end: '2026-12-20' }} />
+        </div>
+      </Example>
+
       <Example caption="With DatePresets beside the months">
         <div className="w-full max-w-sm">
           <FormField label="Report period" help="Pick a preset, or two days.">

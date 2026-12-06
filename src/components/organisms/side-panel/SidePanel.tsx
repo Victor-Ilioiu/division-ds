@@ -2,6 +2,7 @@ import {
   useId,
   useLayoutEffect,
   useRef,
+  useState,
   type CSSProperties,
   type HTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -28,6 +29,18 @@ import { IconButton } from '../../atoms'
  * The leading edge is a resize handle: a vertical `separator` with a value, dragged with a pointer
  * or moved with the arrow keys, so the width is never pointer-only (`useEdgeResize`, shared with
  * Sidebar).
+ *
+ * Past a floor it stops pushing: `minPageWidth` is what the panel's parent row keeps for its other
+ * children. When `width` would leave the row's other children less than that, the panel's own
+ * box in the row stays `parentWidth - minPageWidth` wide (never under `minWidth`) and its surface
+ * keeps growing to the full `width`, anchored to the inline end, over the page: a cast shadow on
+ * its start edge, no scrim, and the visible part of the page stays interactive. The row is
+ * measured with a ResizeObserver, so the floor follows the window, a sidebar drag and a collapse.
+ * The row's own width must not depend on its children's widths (a `flex-1` or block row, not a
+ * shrink-to-fit one), or the measurement would feed back into itself. While it overlaps, the row
+ * carries `--side-panel-overlap`: the pixels of the page the surface covers, which a horizontal
+ * scroller in the row's other children pads its end by. The aside resets it to 0px for its own
+ * content.
  *
  * Below the md breakpoint (768px) there is no room to dock, so it covers the screen instead,
  * edge to edge, like a full-screen Dialog.
@@ -66,6 +79,9 @@ export type SidePanelProps = Omit<HTMLAttributes<HTMLElement>, 'title' | 'aria-l
   maxWidth?: number
   /** Called as the width changes, from a drag or the keyboard. Store it to remember the width. */
   onWidthChange?: (width: number) => void
+  /** The pixels the panel's parent row keeps for its other children. Past it the panel keeps
+   *  growing over the page instead of squeezing it. Unset, the panel always pushes the page. */
+  minPageWidth?: number
   /** @default 'Resize panel' */
   resizeLabel?: string
   /** @default 'Close' */
@@ -77,6 +93,30 @@ export type SidePanelProps = Omit<HTMLAttributes<HTMLElement>, 'title' | 'aria-l
   ref?: Ref<HTMLElement>
   'aria-labelledby'?: never
   'aria-describedby'?: never
+}
+
+/** The content width of `element`'s parent, kept live with a ResizeObserver, or null until it is
+ *  measured (and always null while `enabled` is false, when nothing is observed). */
+function useParentWidth(element: { current: HTMLElement | null }, enabled: boolean) {
+  const [parentWidth, setParentWidth] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    const parent = element.current?.parentElement
+    if (!enabled || !parent || typeof ResizeObserver === 'undefined') {
+      setParentWidth(null)
+      return
+    }
+    // Read once before paint so the first frame is already right; the observer then keeps it so.
+    const style = getComputedStyle(parent)
+    const first = parent.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0)
+    if (first > 0) setParentWidth(Math.round(first))
+    const observer = new ResizeObserver(entries => {
+      const entry = entries[entries.length - 1]
+      if (entry) setParentWidth(Math.round(entry.contentRect.width))
+    })
+    observer.observe(parent)
+    return () => observer.disconnect()
+  }, [element, enabled])
+  return enabled ? parentWidth : null
 }
 
 export function SidePanel({ open, ...props }: SidePanelProps) {
@@ -98,6 +138,7 @@ function OpenPanel({
   minWidth = SIDE_PANEL_WIDTH.min,
   maxWidth = SIDE_PANEL_WIDTH.max,
   onWidthChange,
+  minPageWidth,
   resizeLabel = 'Resize panel',
   closeLabel = 'Close',
   closeOnEscape = true,
@@ -128,6 +169,33 @@ function OpenPanel({
     step: SIDE_PANEL_WIDTH.step,
     onWidthChange,
   })
+
+  // The panel's box in the row: what the page can spare, within [minWidth, width]. The row's width
+  // never depends on this box (it is a flex or block row filling its own container), so setting it
+  // cannot change what was measured and the two settle in one step. The surface paints at the full
+  // width, but never wider than the row, and overlaps whenever it is wider than its box.
+  const parentWidth = useParentWidth(panel, minPageWidth !== undefined)
+  const flow =
+    minPageWidth !== undefined && parentWidth !== null
+      ? Math.max(minWidth, Math.min(current, parentWidth - minPageWidth))
+      : current
+  const paint = parentWidth !== null && minPageWidth !== undefined ? Math.min(current, parentWidth) : current
+  const overlapping = paint > flow
+  const overlap = overlapping ? paint - flow : 0
+
+  // The page keeps its layout width while the surface covers its last `overlap` pixels, and no
+  // scroll position would bring that strip out from under the panel. The parent row gets the figure
+  // as --side-panel-overlap, before paint, so a scroller in the page can pad its end by it (the
+  // KanbanBoard track and the DataTable region do) and its last column or focused item can scroll
+  // clear of the panel.
+  useLayoutEffect(() => {
+    const row = panel.current?.parentElement
+    if (!row) return
+    row.style.setProperty('--side-panel-overlap', `${overlap}px`)
+    return () => {
+      row.style.removeProperty('--side-panel-overlap')
+    }
+  }, [overlap])
 
   // Record the opener before focus moves, and give it back on close, but only when focus is still
   // in the panel (or nowhere): a click on another card that swaps the panel's content keeps focus
@@ -165,45 +233,73 @@ function OpenPanel({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       data-state="open"
+      data-overlapping={overlapping ? '' : undefined}
       onKeyDown={onPanelKeyDown}
-      style={{ ...style, '--side-panel-width': `${current}px` } as CSSProperties}
+      // --side-panel-overlap is set on the row for the row's other children; reset here so a board
+      // or table inside the panel does not inherit it and pad by what the panel covers outside it.
+      style={{ ...style, '--side-panel-width': `${paint}px`, '--side-panel-flow': `${flow}px`, '--side-panel-overlap': '0px' } as CSSProperties}
       className={cn(
         // Phone: the whole screen, over the page. md and up: docked beside the content, full height
-        // of its row, sticky so it stays in view while the page scrolls.
-        'fixed inset-0 z-40 flex flex-col bg-[var(--color-surface-base)] anim-snap-in',
-        'md:inset-auto md:z-auto md:shrink-0 md:w-[var(--side-panel-width)] md:max-w-full',
-        'md:sticky md:top-0 md:self-start md:h-dvh md:border-s md:border-[var(--color-border-hairline-strong)]',
+        // of its row, sticky so it stays in view while the page scrolls. Its box is the in-flow
+        // width; the surface inside it is what paints.
+        'group/panel fixed inset-0 z-40 flex flex-col bg-[var(--color-surface-base)] anim-snap-in',
+        'md:inset-auto md:z-auto md:shrink-0 md:w-[var(--side-panel-flow)] md:max-w-full md:bg-transparent',
+        'md:sticky md:top-0 md:self-start md:h-dvh',
+        // Over the page it must clear positioned page content (a sticky table header is z-10) and
+        // stay under the site header (z-30), a Sheet (z-40) and every dialog, menu and toast (z-50).
+        'md:data-[overlapping]:z-20',
         dragging && 'select-none',
         className
       )}
     >
       <div
-        {...handleProps}
-        aria-label={resizeLabel}
-        aria-valuetext={`${current} pixels wide`}
+        data-part="surface"
         className={cn(
-          'group absolute inset-y-0 -start-1.5 z-10 hidden w-3 cursor-col-resize touch-none md:block',
-          'focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--color-focus-ring)]'
+          'absolute inset-0 flex flex-col bg-[var(--color-surface-base)]',
+          'md:start-auto md:end-0 md:w-full md:border-s md:border-[var(--color-border-hairline-strong)]',
+          // Over the page: the full width, with a shadow cast onto it from the
+          // start edge (--color-surface-scrim is the one dark token, and a shadow is not a scrim).
+          'md:group-data-[overlapping]/panel:w-[var(--side-panel-width)]',
+          'md:group-data-[overlapping]/panel:shadow-[-12px_0_24px_-8px_var(--color-surface-scrim)]',
+          'md:group-data-[overlapping]/panel:rtl:shadow-[12px_0_24px_-8px_var(--color-surface-scrim)]'
         )}
       >
-        <span
-          aria-hidden="true"
+        <div
+          {...handleProps}
+          aria-label={resizeLabel}
+          aria-valuetext={`${current} pixels wide`}
           className={cn(
-            'absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-transparent transition-colors duration-[var(--duration-fast)] motion-reduce:transition-none',
-            'group-hover:bg-[var(--color-accent-signal-indicator)] group-focus-visible:bg-[var(--color-accent-signal-indicator)] group-data-[dragging]:bg-[var(--color-accent-signal-indicator)]'
+            'group absolute inset-y-0 -start-1.5 z-10 hidden w-3 cursor-col-resize touch-none md:block',
+            'focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--color-focus-ring)]'
           )}
-        />
-      </div>
-      <header className="flex items-start gap-3 border-b border-[var(--color-border-hairline)] px-5 py-4 sm:px-6">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          {eyebrow ? (
-            <div className="font-data text-sm text-[var(--color-text-secondary)]">{eyebrow}</div>
-          ) : null}
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              'absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-transparent transition-colors duration-[var(--duration-fast)] motion-reduce:transition-none',
+              'group-hover:bg-[var(--color-accent-signal-indicator)] group-focus-visible:bg-[var(--color-accent-signal-indicator)] group-data-[dragging]:bg-[var(--color-accent-signal-indicator)]'
+            )}
+          />
+        </div>
+        <header className="flex flex-col gap-2 border-b border-[var(--color-border-hairline)] px-5 py-4 sm:px-6">
+          {/* Row one: the eyebrow (or an empty spacer that keeps the actions at the end) and the
+              controls. The eyebrow stays on one line and yields to the controls, ending in an
+              ellipsis on a narrow screen rather than breaking mid-word. Row two is the heading,
+              alone, so a long title never shares its line. */}
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1 truncate font-data text-sm text-[var(--color-text-secondary)]">{eyebrow}</div>
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+              {actions}
+              <IconButton label={closeLabel} variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
+                <X aria-hidden="true" className="h-4 w-4" />
+              </IconButton>
+            </div>
+          </div>
           <Heading
             ref={heading}
             id={titleId}
             tabIndex={-1}
-            className="font-display text-xl font-semibold leading-snug text-[var(--color-text-primary)] break-words outline-none"
+            className="min-w-0 font-display text-xl font-semibold leading-snug text-[var(--color-text-primary)] break-words outline-none"
           >
             {title}
           </Heading>
@@ -212,24 +308,18 @@ function OpenPanel({
               {description}
             </p>
           ) : null}
+        </header>
+        {/* The scroll container. min-h-0 lets it shrink below its content so it scrolls instead of
+            stretching the panel; the header and footer stay put. */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 font-body text-sm text-[var(--color-text-body)] sm:px-6">
+          {children}
         </div>
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-          {actions}
-          <IconButton label={closeLabel} variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
-            <X aria-hidden="true" className="h-4 w-4" />
-          </IconButton>
-        </div>
-      </header>
-      {/* The scroll container. min-h-0 lets it shrink below its content so it scrolls instead of
-          stretching the panel; the header and footer stay put. */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 font-body text-sm text-[var(--color-text-primary)] sm:px-6">
-        {children}
+        {footer ? (
+          <div className="flex flex-wrap justify-end gap-3 border-t border-[var(--color-border-hairline)] px-5 py-4 sm:px-6">
+            {footer}
+          </div>
+        ) : null}
       </div>
-      {footer ? (
-        <div className="flex flex-wrap justify-end gap-3 border-t border-[var(--color-border-hairline)] px-5 py-4 sm:px-6">
-          {footer}
-        </div>
-      ) : null}
     </aside>
   )
 }

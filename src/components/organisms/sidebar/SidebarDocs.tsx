@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Boxes, Circle, CircleCheck, Folder, FolderKanban, Inbox, Plus, LayoutDashboard, Map, Package, Settings, Box, Truck, UserCog, Users, Warehouse } from 'lucide-react'
+import { Boxes, Circle, CircleCheck, Folder, FolderKanban, Inbox, Plus, LayoutDashboard, Map, Package, Pin, Settings, Box, Truck, UserCog, Users, Warehouse } from 'lucide-react'
 import { ComponentDocs } from '../../docs/ComponentDocs'
 import { meta } from './Sidebar.meta'
 import { Example } from '../../docs/Example'
@@ -131,6 +131,22 @@ const BADGE_GROUPS: SidebarGroup[] = [
   },
 ]
 
+// Pinned tasks from several projects, each with its project as a description. On one line when the
+// label and the project fit, under the label when they do not ("Order shelf labels" in a column
+// this wide); the count stays at the row's end either way.
+const PINNED_GROUPS: SidebarGroup[] = [
+  {
+    title: 'Pinned',
+    icon: <Pin />,
+    items: [
+      { label: 'Count bay 4', href: '#count-bay-4', icon: <Circle />, current: true, description: 'Spring restock' },
+      { label: 'Book the trucks', href: '#book-trucks', icon: <Circle />, description: 'Warehouse move', count: 3 },
+      { label: 'Order shelf labels for the whole harbour store', href: '#order-labels', icon: <Circle />, description: 'Spring restock' },
+      { label: 'Audit returns', href: '#audit-returns', icon: <Circle /> },
+    ],
+  },
+]
+
 // Projects with a group action and row actions, so the handle's lane can be seen beside them.
 const RESIZABLE_GROUPS: SidebarGroup[] = [
   {
@@ -212,6 +228,12 @@ export function SidebarDocs() {
       <Example caption="A warning badge for tasks waiting in review: the label truncates, the badge stays whole" className="block">
         <div className="max-w-60">
           <Sidebar label="Projects with reviews" groups={BADGE_GROUPS} />
+        </div>
+      </Example>
+
+      <Example caption="Pinned tasks with their project as a description: beside the label when it fits, under it when it does not" className="block">
+        <div className="max-w-64">
+          <Sidebar label="Pinned tasks" groups={PINNED_GROUPS} />
         </div>
       </Example>
 

@@ -135,7 +135,7 @@ import { IconButton } from 'src/components/atoms/icon-button/IconButton'
 
 - `label: string` Required. It becomes aria-label. It's required in the types, so an icon button with no name won't compile.
 - `variant: 'primary' \| 'secondary' \| 'danger' \| 'ghost' = 'primary'` Which fill/border treatment to use. These are Button’s variants minus link, since an icon has no text to underline.
-- `size: 'sm' \| 'md' \| 'lg' = 'md'` 32 / 40 / 48px (pixels), all above the 24px minimum target size, the smallest area people can reliably click or tap. Button’s xs isn't offered: 32px is the smallest this control goes.
+- `size: 'sm' \| 'md' \| 'lg' = 'md'` 32 / 40 / 48px (pixels), all above the 24px minimum target size, the smallest area people can reliably click or tap, with a 16 / 18 / 20px icon. Button’s xs isn't offered: 32px is the smallest this control goes.
 - `count: number` A number in a corner badge, like items in a cart or unread notifications. It's added to the accessible name, the name screen readers announce (‘Notifications, 3 unread’). It shows as 99+ past 99 and is hidden at 0 unless showZero is set.
 - `countLabel: (count: number) => string = String` Formats the spoken part of the name that comes after the label and a comma: count => `${count} unread`. It always gets the real number, never 99+.
 - `showZero: boolean = false` Shows the badge when the count is 0.
@@ -757,7 +757,8 @@ import { DatePicker } from 'src/components/molecules/date-picker/DatePicker'
 - `min: string` Earliest date, 'YYYY-MM-DD'. Earlier days are struck through; typing one marks the field invalid.
 - `max: string` Latest date, 'YYYY-MM-DD'.
 - `isDateDisabled: (date: string) => boolean` Days that cannot be picked, such as weekends or holidays.
-- `locale: string` A language tag such as 'en-GB' or 'de'. Sets the segment order, the separator, the month and day names and the first day of the week. Defaults to the browser's.
+- `locale: string` A language tag such as 'en-GB' or 'de'. Sets the segment order, the separator, the month and day names and the first day of the week; `fieldFormat` overrides the order and the separator. Defaults to the browser's.
+- `fieldFormat: { order: 'dmy' \| 'mdy' \| 'ymd'; separator: string }` Overrides only the segment order and the separator, for example { order: 'dmy', separator: '.' } for 06.12.2026. Month and day names still come from the locale. Defaults to what the locale writes.
 - `weekStartsOn: number` 0 Sunday to 6 Saturday. Defaults to the locale's.
 - `showToday: boolean = true` Shows the Today button under the calendar when today can be picked.
 - `disabled: boolean = false` Disables the field and the calendar button.
@@ -815,7 +816,8 @@ import { DateRangePicker, EMPTY_RANGE, useDateRangePicker } from 'src/components
 - `min: string` Earliest date, 'YYYY-MM-DD'.
 - `max: string` Latest date, 'YYYY-MM-DD'.
 - `isDateDisabled: (date: string) => boolean` Days that cannot be picked.
-- `locale: string` Segment order, names and first day of the week. Defaults to the browser's.
+- `locale: string` Segment order, names and first day of the week; `fieldFormat` overrides the order and the separator. Defaults to the browser's.
+- `fieldFormat: { order: 'dmy' \| 'mdy' \| 'ymd'; separator: string }` Overrides only the segment order and the separator of both ends, for example { order: 'dmy', separator: '.' }. Month and day names still come from the locale. Defaults to what the locale writes.
 - `weekStartsOn: number` 0 Sunday to 6 Saturday. Defaults to the locale's.
 - `aside: ReactNode` Beside the months, in the popover. DatePresets reads and sets the range by itself here.
 - `partLabels: [string, string] = ['Start date', 'End date']` The names of the two dates.
@@ -1272,6 +1274,7 @@ import { Stat } from 'src/components/molecules/stat/Stat'
 - `value: number \| string` Whole numbers get padded. Anything else (for example "4.2k") is shown exactly as given.
 - `unit: string` Shown beside the value, for example "kg".
 - `padTo: number` Pads a whole-number value to this many digits with dimmed zeros that screen readers skip (aria-hidden).
+- `formatNumber: (value: number) => string` Formats a number value, for example (n) => n.toLocaleString('de-DE') gives '1.234,5'. Defaults to en-US grouping ('1,234.5'). Ignored when padTo is set or the value is a string.
 - `delta: { value: string; direction: 'up' \| 'down'; sentiment: 'positive' \| 'negative' \| 'neutral'; period: string }` value comes already formatted (for example "12%"). direction picks the arrow. sentiment picks the colour, and it doesn't depend on direction: fewer failed syncs is down, and that's positive. period is what the number is compared with, for example "last week". It's both shown and spoken.
 - `variant: 'default' \| 'kpi' = 'default'` default is the display-size hero numeral. kpi is a compact tile: a small uppercase label over a 24px value in the data font, for a row of four to six figures.
 - `accent: boolean = false` kpi only: a solid signal-fill tile with its text in accent.signal.ink, for the one figure to act on. At most one per row.
@@ -1306,7 +1309,7 @@ Page: /docs/components/status-tracker.md
 
 ### Stepper
 
-Shows where someone is in a flow of several steps. Finished steps get a check mark on the signal colour, the current one takes the neutral selected look (a selected surface with a 2px signal underline), and the rest wait as outlines.
+Shows where someone is in a flow of several steps. Finished steps get a check mark on the neutral selected surface, with no orange; the current one takes the neutral selected look (a selected surface with a 2px signal underline), and the rest wait as outlines.
 
 ```tsx
 import { Stepper } from 'src/components/molecules/stepper/Stepper'
@@ -1687,6 +1690,8 @@ import { DataTable, sortRows } from 'src/components/organisms/data-table/DataTab
 - `defaultSort: DataTableSort` Starts the table sorted. Uncontrolled: the table keeps track of the sort itself after that.
 - `sort: DataTableSort` Controlled sort, meaning your code holds the sort and passes it in. Set it together with onSortChange. A header click then only reports the next sort.
 - `onSortChange: (sort: DataTableSort) => void` Called with the next sort on every header click, whether sort is controlled or not.
+- `density: 'default' \| 'compact' = 'default'` Compact sets cells in the label type role (13px) on tighter padding, for a table read like a log or a queue. Default cells stay at the body size.
+- `loading: boolean = false` The first load. While it is true and rows is empty, placeholder rows stand in for the data, after a 200ms delay so a fast load shows nothing extra. The fade-in plays on the first load only. It does nothing once rows are on screen, so a refresh keeps its rows and never replays it. If the load fails, set it to false and show the error (an Alert, or the error as emptyMessage): never leave it true, or the placeholder shows for good.
 - `emptyMessage: ReactNode = 'Nothing to show.'` Shown across every column when rows is empty.
 - `selectable: boolean = false` Turns on the checkbox column.
 - `rowLabel: (row: Row) => string` Required when selectable. Gives each row's checkbox its name.
@@ -1784,6 +1789,7 @@ Requires: For column changes, a parent that holds columns in state too and saves
 - `emptyColumnMessage: string = 'Nothing here'` Shown in a column with no cards, and in an empty table.
 - `columnHeadingLevel: 2 \| 3 \| 4 = 3` The heading level of the column titles. Pick one that sits under the page's own heading outline.
 - `selectedItemId: string \| null` The card whose details are open beside the board, in a SidePanel. It gets a 2px accent.signal.fill border and aria-current, so the board shows which card the panel is about.
+- `loading: boolean = false` The first load. While it is true and items is empty, each column shows three placeholder cards, after a 200ms delay so a fast load shows nothing extra. The cards then fade in, on the first load only. It does nothing once cards are on the board, so a refresh keeps them. If the load fails, set it to false and show the error in an Alert: never leave it true, or the placeholder shows for good.
 - `className: string` Goes on the region.
 - `applyKanbanMove(): (items, itemId, toColumnId, toIndex, { getItemId, getColumnId, setColumnId }) => T[]` The parent's half of onMove. It returns a new items array with the card in its new column and place.
 - `applyKanbanColumnMove(): (columns, columnId, toIndex) => columns` The parent's half of onColumnMove: the columns with that one at toIndex.
@@ -1938,7 +1944,7 @@ A wide panel docked beside the page's content, for reading or editing one item w
 import { SIDE_PANEL_WIDTH, SidePanel } from 'src/components/organisms/side-panel/SidePanel'
 ```
 
-Requires: A flex row: put the page content (with min-w-0 flex-1) and the panel side by side, so the panel pushes the content aside instead of covering it.
+Requires: A flex row: put the page content (with min-w-0 flex-1) and the panel side by side, so the panel pushes the content aside instead of covering it. With minPageWidth the row must get its width from outside (a block or flex row that fills its container, not a shrink-to-fit one) and must not clip overflow where the panel paints.
 
 Requires: A height when the page scrolls inside a container: it is sticky at the top and h-dvh by default. In a padded scroll area, pass className="md:h-[calc(100dvh-4rem)]" or whatever fits.
 
@@ -1954,6 +1960,7 @@ Requires: A height when the page scrolls inside a container: it is sticky at the
 - `minWidth: number = 360` The narrowest the handle can make it.
 - `maxWidth: number = 960` The widest the handle can make it.
 - `onWidthChange: (width: number) => void` Called as the width changes, from a drag or a key. Store the value (in localStorage, say) to open at the same width next time.
+- `minPageWidth: number` The pixels the panel's parent row keeps for its other children. When width would leave them less, the panel's box in the row stays that much narrower (never under minWidth) and its surface keeps growing to the full width over the page, with a shadow on its leading edge. The row is measured live, so a window resize, a sidebar drag or a collapse moves the line. Unset, the panel always pushes the page. The parent's width must not depend on its children's. While it overlaps, the panel sets --side-panel-overlap on that row, for the row's other children: the pixels of the page it covers (0px when it covers none), removed when it closes; the panel resets it to 0px for its own content. KanbanBoard and DataTable pad the end of their horizontal scroll by it, so their last column can scroll out from under the panel.
 - `resizeLabel: string = 'Resize panel'` The resize handle's accessible name.
 - `closeLabel: string = 'Close'` The close button's accessible name.
 - `closeOnEscape: boolean = true` Whether Escape inside the panel closes it. An Escape that closes a menu or a listbox opened from the panel never does.
@@ -1974,10 +1981,10 @@ import { SIDEBAR_WIDTH, Sidebar } from 'src/components/organisms/sidebar/Sidebar
 ```
 
 - `label: string` Required. The name screen readers give the navigation region.
-- `groups: SidebarGroup[]` Required. Each group has title, icon, items, collapsible and defaultOpen, and optionally action (a small icon button at the right end of the title row, beside the fold toggle, never inside it) footer (under the items, lined up with them, hidden while the group is folded), count (a short right-aligned readout in the data font, such as "2/2", read as part of the toggle’s name) onOpenChange (called with the new state when the reader folds or unfolds it) and open (controls the fold from outside, paired with onOpenChange, for a page that opens one group and folds the rest). Each item can carry count (a number in the data font), badge ({ text, tone, label? }: a solid Badge in a status tone after the label and before the count, never cut short, heard after a comma as label, or text when there is no label), bar (a 2px MeterBar under the item), children (pages under it, indented one level behind a fold toggle named "<label> items"; one level only), defaultOpen (whether those children start shown, false by default, always true when one of them is current) and action (a small icon button at the right of the row, shown on hover and on focus). Labels truncate in a narrow column instead of pushing the count out.
+- `groups: SidebarGroup[]` Required. Each group has title, icon, items, collapsible and defaultOpen, and optionally action (a small icon button at the right end of the title row, beside the fold toggle, never inside it) footer (under the items, lined up with them, hidden while the group is folded), count (a short right-aligned readout in the data font, such as "2/2", read as part of the toggle’s name) onOpenChange (called with the new state when the reader folds or unfolds it) and open (controls the fold from outside, paired with onOpenChange, for a page that opens one group and folds the rest). Each item can carry count (a number in the data font), badge ({ text, tone, label? }: a solid Badge in a status tone after the label and before the count, never cut short, heard after a comma as label, or text when there is no label), description (a few words of context in the micro size, such as a pinned task’s project: on the label’s line when both fit, under it when not, never cut into the badge or count, and read as the link’s description, not its name), bar (a 2px MeterBar under the item), children (pages under it, indented one level behind a fold toggle named "<label> items"; one level only), defaultOpen (whether those children start shown, false by default, always true when one of them is current) and action (a small icon button at the right of the row, shown on hover and on focus). Labels truncate in a narrow column instead of pushing the count out.
 - `header: ReactNode` Sits above the groups: a product name, a workspace switcher.
 - `footer: ReactNode` Pinned below the groups when the Sidebar has a height (h-full in a column layout): the signed-in account, a help link.
-- `renderLink: (props: LinkRenderProps) => ReactNode = a plain anchor` Pass your router's link component here. Map href to its own prop, and pass className, aria-current and onClick through.
+- `renderLink: (props: LinkRenderProps) => ReactNode = a plain anchor` Pass your router's link component here. Map href to its own prop, and pass className, aria-current, aria-describedby and onClick through. If aria-describedby is left out it is dropped silently: the link's name stays correct, but screen readers lose the item's description.
 - `width: number` The width in pixels. With onWidthChange, the width the handle starts from: store what onWidthChange reports and pass it back here. Alone, a fixed width. Clamped to minWidth and maxWidth. Leave it out and the Sidebar fills its column, or takes the width a className gives it.
 - `onWidthChange: (width: number) => void` Turns on the resize handle, and is called with each new width from a drag or a key. Store the value (in localStorage, say) so the Sidebar opens at the same width next time. Without it there is no handle. SIDEBAR_WIDTH, exported beside the component, holds the bounds, the 256px starting width used when width is left out, and the 16px keyboard step.
 - `minWidth: number = 200` The narrowest the handle can make it.

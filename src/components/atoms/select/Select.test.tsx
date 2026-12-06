@@ -30,6 +30,12 @@ describe('Select', () => {
     expect(screen.getAllByRole('option')).toHaveLength(3)
   })
 
+  it('reads option rows in text.body', async () => {
+    render(<Select label="Dispatch speed" options={OPTIONS} />)
+    await userEvent.click(screen.getByRole('combobox'))
+    expect(screen.getAllByRole('option')[0]).toHaveClass('text-[var(--color-text-body)]')
+  })
+
   it('selects an option and reports it', async () => {
     const onValueChange = vi.fn()
     render(<Select label="Dispatch speed" options={OPTIONS} onValueChange={onValueChange} />)

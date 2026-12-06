@@ -22,7 +22,7 @@ describe('Stepper', () => {
     expect(items[2]).not.toHaveAttribute('aria-current')
   })
 
-  it('draws the current marker with the neutral selected surface and a 2px signal underline, and keeps done as the signal fill', () => {
+  it('draws the current marker with the neutral selected surface and a 2px signal underline, and done quietly with no orange fill', () => {
     const { container } = render(<Stepper steps={STEPS} current={1} />)
     const [done, now, next] = [...container.querySelectorAll('li')].map(li => li.querySelector('span.w-7')!)
     expect(now).toHaveClass(
@@ -32,9 +32,21 @@ describe('Stepper', () => {
     )
     expect(now.className.split(/\s+/).filter(c => /^bg-.*accent-signal/.test(c))).toEqual([])
     expect(now.className).not.toContain('indicator-ink')
-    // A completed step is progress, like a Progress fill, not a place: it keeps the signal fill.
-    expect(done).toHaveClass('bg-[var(--color-accent-signal-indicator)]', 'text-[var(--color-accent-signal-indicator-ink)]')
+    // A done step is quiet: the neutral selected surface, text.primary and a check. The underline is the current step's alone.
+    expect(done).toHaveClass('bg-[var(--color-surface-selected)]', 'text-[var(--color-text-primary)]')
+    expect(done.className).not.toContain('accent-signal')
+    expect(done.className).not.toContain('shadow-')
+    expect(done.querySelector('svg')).not.toBeNull()
     expect(next.className).not.toMatch(/(^|\s)bg-/)
+  })
+
+  it("has no orange anywhere but the current marker's underline", () => {
+    const { container } = render(<Stepper steps={STEPS} current={2} />)
+    const orange = [...container.querySelectorAll('[class*="accent-signal"]')]
+    expect(orange).toHaveLength(1)
+    expect(orange[0]).toHaveAttribute('aria-hidden', 'true')
+    expect(orange[0].closest('li')).toHaveAttribute('aria-current', 'step')
+    expect(orange[0].className).toContain('shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]')
   })
 
   it('says each step status in words', () => {
@@ -85,8 +97,9 @@ describe('Stepper', () => {
     // Each gap is drawn as two halves meeting at the column line; done-coloured up to the current step.
     const connectors = [...container.querySelectorAll('[data-part="connector"]')]
     expect(connectors).toHaveLength(6)
-    const done = connectors.map(c => c.className.includes('accent-signal-indicator'))
+    const done = connectors.map(c => c.className.includes('bg-[var(--color-border-selection)]'))
     expect(done).toEqual([true, true, true, true, false, false])
+    connectors.forEach(c => expect(c.className).not.toContain('accent-signal'))
   })
 
   it('stays a column at every width when vertical, with a connector between markers', () => {

@@ -233,7 +233,7 @@ function OpenDock({
       </header>
       {/* Hidden, not unmounted, while minimized: a draft and the thread's scroll survive. */}
       <div ref={content} hidden={minimized} className={cn('min-h-0 flex-1 flex-col', minimized ? 'hidden' : 'flex')}>
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto font-body text-sm text-[var(--color-text-primary)]">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto font-body text-sm text-[var(--color-text-body)]">
           {children}
         </div>
         <div ref={footerRef} className="shrink-0 border-t border-[var(--color-border-hairline)] p-3">

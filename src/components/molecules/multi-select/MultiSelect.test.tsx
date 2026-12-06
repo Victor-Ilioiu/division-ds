@@ -26,6 +26,12 @@ describe('MultiSelect', () => {
     expect(within(listbox).getAllByRole('option')).toHaveLength(4)
   })
 
+  it('reads option rows in text.body', async () => {
+    render(<MultiSelect label="Kit" options={KIT} />)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Kit' }))
+    expect(screen.getAllByRole('option')[0]).toHaveClass('text-[var(--color-text-body)]')
+  })
+
   it('adds a chosen option as a removable tag and keeps the list open', async () => {
     const onValueChange = vi.fn()
     render(<MultiSelect label="Kit" options={KIT} onValueChange={onValueChange} />)

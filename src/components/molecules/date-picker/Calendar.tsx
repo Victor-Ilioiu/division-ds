@@ -61,9 +61,13 @@ export type CalendarProps = {
  *
  * Contrast rows: day numbers "text.primary on surface.base"; weekday headings "text.label on
  * surface.base"; a picked day (the neutral selected look: a selected square and a 2px signal
- * underline) "text.primary on surface.selected" and "accent.signal.indicator bar on surface.selected"; the range band "hover wash
- * text (text.primary) on accent.signal.wash over surface.base"; the ring "focus.ring on
- * surface.base". Put the calendar on surface.base, the surface those rows are measured on.
+ * underline) "text.primary on surface.selected" and "accent.signal.indicator bar on surface.selected"; the range
+ * band is the same `surface.selected` (no orange), so its days are "text.primary on surface.selected" too;
+ * a range end is a solid `border.selection` square with its day number, today bar and 2px underline in
+ * `surface.base`: "surface.base on border.selection" (4.5:1 for the number, 3:1 for the underline and
+ * bar; the signal underline is 1.45:1 on it in dark and 1.24:1 in light, so it is not used there);
+ * a day's hover "hover wash text (text.primary) on accent.signal.wash over surface.base"; the ring
+ * "focus.ring on surface.base". Put the calendar on surface.base, the surface those rows are measured on.
  */
 export function Calendar({
   value,
@@ -197,7 +201,10 @@ export function Calendar({
                           if (date.slice(0, 7) !== thisMonth) return <td key={date} aria-hidden="true" className="h-9 w-9 sm:h-10 sm:w-10" />
                           const state = stateOf(date)
                           const off = disabled(date)
-                          const filled = state === 'single' || state === 'start' || state === 'end' || state === 'start-end'
+                          // A range end is a solid neutral square so it stands out of the band it caps; a single picked day
+                          // keeps the tinted square.
+                          const solid = state === 'start' || state === 'end' || state === 'start-end'
+                          const filled = state === 'single' || solid
                           return (
                             <td
                               key={date}
@@ -206,9 +213,9 @@ export function Calendar({
                               className={cn(
                                 'relative h-9 w-9 p-0 sm:h-10 sm:w-10',
                                 // The band runs behind the days between the ends, and half into each end.
-                                state === 'middle' && 'bg-[var(--color-accent-signal-wash)]',
-                                state === 'start' && 'bg-[linear-gradient(to_right,transparent_50%,var(--color-accent-signal-wash)_50%)]',
-                                state === 'end' && 'bg-[linear-gradient(to_left,transparent_50%,var(--color-accent-signal-wash)_50%)]'
+                                state === 'middle' && 'bg-[var(--color-surface-selected)]',
+                                state === 'start' && 'bg-[linear-gradient(to_right,transparent_50%,var(--color-surface-selected)_50%)]',
+                                state === 'end' && 'bg-[linear-gradient(to_left,transparent_50%,var(--color-surface-selected)_50%)]'
                               )}
                             >
                               <button
@@ -232,13 +239,26 @@ export function Calendar({
                                 )}
                               >
                                 {filled ? (
-                                  // The selected look: the neutral surface with a 2px signal underline.
+                                  // The selected look: the neutral surface with a 2px signal underline. A range end is
+                                  // solid border.selection instead (the band is surface.selected, so a tint would vanish
+                                  // into it) with the underline in base ink: the signal underline is 1.45:1 on it in dark.
                                   <span
                                     aria-hidden="true"
-                                    className="bevel-sm absolute inset-1 bg-[var(--color-surface-selected)] shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]"
+                                    className={cn(
+                                      'bevel-sm absolute inset-1',
+                                      solid
+                                        ? 'bg-[var(--color-border-selection)] shadow-[inset_0_-2px_0_var(--color-surface-base)]'
+                                        : 'bg-[var(--color-surface-selected)] shadow-[inset_0_-2px_0_var(--color-accent-signal-indicator)]'
+                                    )}
                                   />
                                 ) : null}
-                                <span className={cn('relative', filled && 'font-semibold text-[var(--color-text-primary)]')}>
+                                <span
+                                  className={cn(
+                                    'relative',
+                                    filled && 'font-semibold',
+                                    filled && (solid ? 'text-[var(--color-surface-base)]' : 'text-[var(--color-text-primary)]')
+                                  )}
+                                >
                                   {parts(date)!.day}
                                 </span>
                                 {date === today ? (
@@ -246,9 +266,13 @@ export function Calendar({
                                     aria-hidden="true"
                                     className={cn(
                                       'absolute left-1/2 h-0.5 w-3 -translate-x-1/2',
-                                      // On a picked day the 2px signal underline sits 4 to 6px from the cell's bottom
+                                      // On a picked day the 2px underline sits 4 to 6px from the cell's bottom
                                       // (inside the inset-1 square); the bar rides 3px above it, so the two never touch.
-                                      filled ? 'bottom-[9px] bg-[var(--color-text-primary)]' : 'bottom-1.5 bg-[var(--color-accent-signal-indicator)]'
+                                      solid
+                                        ? 'bottom-[9px] bg-[var(--color-surface-base)]'
+                                        : filled
+                                          ? 'bottom-[9px] bg-[var(--color-text-primary)]'
+                                          : 'bottom-1.5 bg-[var(--color-accent-signal-indicator)]'
                                     )}
                                   />
                                 ) : null}

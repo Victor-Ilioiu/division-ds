@@ -75,6 +75,14 @@ export const meta: ComponentMeta = {
       description: 'The copy being dragged, with a 2px (pixel) signal border, over a dashed outline showing where the card will land.',
     },
     {
+      part: 'Change from outside',
+      description: "When the parent's items change without a move here (a poll brings someone else's move), each card whose place changed slides from where it was to its new place, 320ms, by transform only. A card that wasn't on the board before snaps in. Nothing slides while a card is held, and a card you moved yourself lands without a slide when the data confirms it. With reduced motion, a moved or new card steps its opacity up instead of travelling.",
+    },
+    {
+      part: 'Loading',
+      description: 'Three placeholder cards in each column, shaped like a card, in one SkeletonGroup labelled Loading tasks. They appear 200ms into the load and stay at least 300ms, and the cards then fade in once.',
+    },
+    {
       part: 'Lifted column',
       description: 'With onColumnMove, a press on a column header lifts the whole column, cards and all, with the same signal border and dashed outline. The other columns make room as it passes.',
     },
@@ -163,6 +171,12 @@ export const meta: ComponentMeta = {
       type: 'string | null',
       description: "The card whose details are open beside the board, in a SidePanel. It gets a 2px accent.signal.fill border and aria-current, so the board shows which card the panel is about.",
     },
+    {
+      name: 'loading',
+      type: 'boolean',
+      default: 'false',
+      description: "The first load. While it is true and items is empty, each column shows three placeholder cards, after a 200ms delay so a fast load shows nothing extra. The cards then fade in, on the first load only. It does nothing once cards are on the board, so a refresh keeps them. If the load fails, set it to false and show the error in an Alert: never leave it true, or the placeholder shows for good.",
+    },
     { name: 'className', type: 'string', description: 'Goes on the region.' },
     {
       name: 'applyKanbanMove()',
@@ -203,6 +217,8 @@ export const meta: ComponentMeta = {
     'Apply onMove with applyKanbanMove, or with anything that leaves the card at toIndex in its new column.',
     'Save every column change as it happens (order, name, colour, limit). The board has no Save button of its own.',
     'Set a card limit on the columns where work piles up, such as In progress or Review.',
+    'Pass loading for the first load only. On a refresh, pass the new items and let the board slide the cards that moved.',
+    'Give the board a new key when a different dataset loads in the same place (another project, another filter): a board remembers it has arrived for as long as it is mounted, so only a new instance shows the placeholder and the fade-in again.',
   ],
   donts: [
     "Don't make the card body a link from edge to edge. Put one link on the card's name.",

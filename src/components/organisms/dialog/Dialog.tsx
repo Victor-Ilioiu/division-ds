@@ -204,7 +204,7 @@ export function DialogContent({
       {...rest}
     >
       <DialogHeading title={title} description={description} />
-      <div className="px-5 pb-5 sm:px-6 sm:pb-6 font-body text-sm text-[var(--color-text-primary)]">{children}</div>
+      <div className="px-5 pb-5 sm:px-6 sm:pb-6 font-body text-sm text-[var(--color-text-body)]">{children}</div>
     </OverlayFrame>
   )
 }

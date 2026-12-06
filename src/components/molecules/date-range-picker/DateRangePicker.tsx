@@ -5,7 +5,7 @@ import { cn } from '../../../lib/cn'
 import { IconButton } from '../../atoms/icon-button/IconButton'
 import { Calendar, type DayState } from '../date-picker/Calendar'
 import { DateField } from '../date-picker/DateField'
-import { formatLong, isValidDate, type IsoDate } from '../date-picker/date-utils'
+import { formatLong, isValidDate, type DateFieldFormat, type IsoDate } from '../date-picker/date-utils'
 
 /** A start and an end, each 'YYYY-MM-DD' or '' while not chosen. */
 export type DateRange = { start: IsoDate | ''; end: IsoDate | '' }
@@ -31,6 +31,8 @@ export type DateRangePickerProps = {
   max?: IsoDate
   isDateDisabled?: (date: IsoDate) => boolean
   locale?: string
+  /** Overrides the order of the segments and the separator the locale gives. Names stay the locale's. @default the locale's */
+  fieldFormat?: DateFieldFormat
   weekStartsOn?: number
   /** Next to the calendars, inside the popover: DatePresets, or anything else. */
   aside?: ReactNode
@@ -51,10 +53,10 @@ export type DateRangePickerProps = {
  * A start and an end date in one field: two segmented dates and a button that opens two months
  * side by side. The first day picked is the start; the band then follows the pointer or the
  * keyboard until the second pick sets the end and closes the calendar. Picking an end before the
- * start swaps them; typing one marks the field invalid instead. The ends are solid accent squares, the days between a light accent band.
+ * start swaps them; typing one marks the field invalid instead. The ends are solid `border.selection` squares with a 2px underline in `surface.base`, the days between a band on `surface.selected`.
  *
- * Contrast rows: as DatePicker (the field, the calendar), plus the band "hover wash text
- * (text.primary) on accent.signal.wash over surface.base".
+ * Contrast rows: as DatePicker (the field, the calendar). The band's day numbers are
+ * "text.primary on surface.selected", and an end's number and underline "surface.base on border.selection", both already gated.
  */
 export function DateRangePicker({
   label,
@@ -65,6 +67,7 @@ export function DateRangePicker({
   max,
   isDateDisabled,
   locale,
+  fieldFormat,
   weekStartsOn,
   aside,
   partLabels = ['Start date', 'End date'],
@@ -150,6 +153,7 @@ export function DateRangePicker({
               max={max}
               isDateDisabled={isDateDisabled}
               locale={locale}
+              fieldFormat={fieldFormat}
               disabled={disabled}
               required={required}
               name={name ? `${name}-start` : undefined}
@@ -166,6 +170,7 @@ export function DateRangePicker({
               max={max}
               isDateDisabled={isDateDisabled}
               locale={locale}
+              fieldFormat={fieldFormat}
               disabled={disabled}
               required={required}
               name={name ? `${name}-end` : undefined}

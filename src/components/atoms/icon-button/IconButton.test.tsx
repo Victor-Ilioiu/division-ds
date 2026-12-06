@@ -139,3 +139,66 @@ describe('IconButton', () => {
     </IconButton>
   })
 })
+
+describe('IconButton icon size and tone', () => {
+  const classOf = (props: Parameters<typeof IconButton>[0] extends infer P ? Partial<P> : never) => {
+    const { unmount } = render(<IconButton label="Dismiss" {...(props as object)}><X aria-hidden="true" /></IconButton>)
+    const cls = screen.getByRole('button').className
+    unmount()
+    return cls
+  }
+
+  it('sizes the icon per size: 16px at sm, 18px at md, 20px at lg', () => {
+    expect(classOf({ size: 'sm' })).toContain('[:where(&)_svg]:size-4')
+  })
+  it('sizes the icon 18px at md, and md is the default', () => {
+    expect(classOf({})).toContain('[:where(&)_svg]:size-[18px]')
+  })
+  it('sizes the icon 20px at lg', () => {
+    expect(classOf({ size: 'lg' })).toContain('[:where(&)_svg]:size-5')
+  })
+
+  it('keeps the icon rule at zero class specificity, so an svg that sets its own size wins', () => {
+    // The selector must be zero-specificity on the button's own class. A plain svg descendant rule
+    // would beat an svg's own h-4 w-4 class, the case SidePanelDocs and ai-field rely on.
+    const cls = classOf({})
+    expect(cls).not.toMatch(/(^|\s)\[&_svg\]:/)
+    expect(cls).toContain(':where(&)')
+  })
+
+  it('leaves an svg that sets its own size classes in charge, and passes className through last', () => {
+    render(
+      <IconButton label="Open" variant="ghost" size="sm" className="h-7 w-7">
+        <X aria-hidden="true" className="h-4 w-4" />
+      </IconButton>
+    )
+    expect(screen.getByRole('button').className).toContain('h-7 w-7')
+    expect(screen.getByRole('button').querySelector('svg')).toHaveClass('h-4', 'w-4')
+  })
+
+  it.each(['secondary', 'ghost'] as const)('dims the icon on %s at rest and brightens it on hover, expanded and pressed', variant => {
+    const cls = classOf({ variant })
+    expect(cls).toContain('text-[var(--color-text-body)]')
+    expect(cls).toContain('hover:text-[var(--color-text-primary)]')
+    expect(cls).toContain('aria-expanded:text-[var(--color-text-primary)]')
+    expect(cls).toContain('aria-pressed:text-[var(--color-text-primary)]')
+  })
+
+  it('leaves primary and danger on their own ink', () => {
+    for (const variant of ['primary', 'danger'] as const) {
+      const cls = classOf({ variant })
+      expect(cls).not.toContain('--color-text-body')
+      expect(cls).not.toContain('aria-expanded:')
+    }
+    expect(classOf({})).toContain('--component-button-primary-text')
+  })
+
+  it('lets a className colour win over the dimmed rest colour', () => {
+    expect(classOf({ variant: 'ghost', className: 'text-[var(--color-accent-signal-text)]' })).not.toContain('text-[var(--color-text-body)]')
+  })
+
+  it('keeps the count badge on its own ink', () => {
+    render(<IconButton label="Cart" variant="secondary" count={3}><X aria-hidden="true" /></IconButton>)
+    expect(screen.getByText('3').className).toContain('--color-accent-signal-ink')
+  })
+})

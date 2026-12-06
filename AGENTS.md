@@ -51,7 +51,7 @@ installs these rules into that project's `AGENTS.md`, `GEMINI.md` and Cursor rul
 `.claude/skills/` (Claude Code).
 
 An agent that supports MCP can have the docs and the same checks as tools instead:
-`claude mcp add division-ds -- npx -y division-ds@0.17.1 mcp` (`list_components`, `get_component`,
+`claude mcp add division-ds -- npx -y division-ds@0.18.0 mcp` (`list_components`, `get_component`,
 `search`, `get_tokens`, `validate_code`, `check_contrast`, `get_add_command`,
 `get_review_checklist`, and two that report back: `request_change` and `report_drift`, which open
 an issue on the public repository instead of patching the installed copy).
@@ -88,7 +88,7 @@ provider. A project that uses the components mounts both itself (step 4 of `inst
 
 **Page title, empty, loading.** Plan these before writing a screen. A page title is `PageHeader`
 (it renders the `h1`). An empty list or result is `EmptyState`; inside a `DataTable`, pass it as
-`emptyMessage`. A loading region is `Skeleton` shapes inside a `SkeletonGroup`. The demo's
+`emptyMessage`. A loading region is `Skeleton` shapes inside a `SkeletonGroup`; show it through `useDelayedLoading`. The demo's
 `src/demo/states/` files are not part of the system.
 
 **What the system does not have.** No Popover, no Combobox (single value: use `Select`; several:
@@ -127,7 +127,7 @@ behind it. In a project that uses the components, your own root does this
 is `font-mono text-xs font-semibold uppercase tracking-[0.18em]`. Tailwind's own size, weight
 and spacing utilities are fine; only colour is restricted to tokens.
 
-**Text size.** Secondary text is 14px or larger. 11 to 12px is for uppercase mono labels only, and NavRail item labels: 12px body, sentence case.
+**Text size.** Secondary text is 14px or larger, with three exceptions: uppercase mono labels at 11 to 12px; NavRail item labels at 12px body, sentence case; and the `label`, `caption` and `micro` roles (13, 12 and 11px), for dense data and metadata (table cells, chips, counts, timestamps), never prose.
 
 **Cards.** To highlight or select a `Card`, set the border inline with a token:
 `style={{ border: '2px solid var(--color-accent-signal-fill)' }}`. A border utility class does
@@ -187,8 +187,10 @@ an `Alert` in the `hostile` tone with a retry, not an `EmptyState`. Measurable w
 
 **Motion.** The components animate themselves, and the shell animates a route change. A screen
 adds no keyframes of its own: use the classes in `src/styles/motion.css` (`anim-snap-in` for an
-element arriving, `anim-draw-on` for a hairline) and the motion tokens (`--duration-fast` for
-hover, `--duration-base` by default, `--duration-slow` for a larger change, `--ease-snap`).
+element arriving, `anim-draw-on` for a hairline, `anim-arrive` or `anim-list-in` for content that
+replaces a placeholder, `anim-value-switch` for a changed value) and the motion tokens
+(`--duration-fast` for hover, `--duration-base` by default, `--duration-slow` for a larger change,
+`--ease-snap`).
 Anything you animate yourself stops under `prefers-reduced-motion` (`motion-reduce:` in
 Tailwind), and nothing moves on its own: no autoplay.
 

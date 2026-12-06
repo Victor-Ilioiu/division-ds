@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ComponentDocs } from '../../docs/ComponentDocs'
 import { meta } from './DataTable.meta'
 import { Example } from '../../docs/Example'
 import { Badge, Button } from '../../atoms'
-import { Pagination } from '../../molecules'
+import { Alert, Pagination } from '../../molecules'
 import { DataTable, type DataTableColumn, type DataTableSort } from './DataTable'
 
 type Status = 'In transit' | 'Delivered' | 'Held'
@@ -46,6 +46,40 @@ const COLUMNS: DataTableColumn<Shipment>[] = [
     ),
   },
 ]
+
+/** The first load, replayed on demand: the rows go away and come back 1.2 seconds later. Each load
+ *  is a new dataset in the same place, so the table takes a new `key` and plays its arrival again;
+ *  a table keeps the fact that it has arrived for as long as it is mounted. */
+function LoadingExample() {
+  const [rows, setRows] = useState<Shipment[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadCount, setLoadCount] = useState(0)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const load = () => {
+    clearTimeout(timer.current)
+    setRows([])
+    setLoading(true)
+    setLoadCount(count => count + 1)
+    timer.current = setTimeout(() => {
+      setRows(SHIPMENTS.slice(0, 5))
+      setLoading(false)
+    }, 1200)
+  }
+  useEffect(() => {
+    load()
+    return () => clearTimeout(timer.current)
+  }, [])
+  return (
+    <div className="flex flex-col gap-3">
+      <div>
+        <Button variant="secondary" size="sm" onClick={load}>
+          Load again
+        </Button>
+      </div>
+      <DataTable key={loadCount} caption="Shipments" hideCaption columns={COLUMNS} rows={rows} loading={loading} getRowId={s => s.ref} rowHeader="ref" />
+    </div>
+  )
+}
 
 /** A local, controlled selection: the bulk action button is a real tab stop even while nothing is
  *  selected (`aria-disabled`, never `disabled` — a natively disabled button drops focus to
@@ -162,6 +196,39 @@ export function DataTableDocs() {
 
       <Example caption="With pagination and selection" className="block">
         <PagedExample />
+      </Example>
+
+      <Example caption="Compact: cells in the label size, for a table read like a log" className="block">
+        <DataTable
+          caption="Shipments"
+          hideCaption
+          columns={COLUMNS}
+          rows={SHIPMENTS}
+          getRowId={s => s.ref}
+          rowHeader="ref"
+          density="compact"
+        />
+      </Example>
+
+      <Example caption="Loading: placeholder rows after 200ms, then the rows fade in (first load only)" className="block">
+        <LoadingExample />
+      </Example>
+
+      <Example caption="A failed load: loading is false and the error shows, never a placeholder that stays" className="block">
+        <DataTable
+          caption="Shipments"
+          hideCaption
+          columns={COLUMNS}
+          rows={[]}
+          loading={false}
+          getRowId={s => s.ref}
+          rowHeader="ref"
+          emptyMessage={
+            <Alert tone="hostile" title="Could not load shipments" live>
+              Check the connection and try again.
+            </Alert>
+          }
+        />
       </Example>
 
       <Example caption="Empty" className="block">

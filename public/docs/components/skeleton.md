@@ -102,6 +102,7 @@ Not focusable. No keyboard behaviour of its own.
 - Name what’s loading in the group label: Loading orders, not just Loading.
 - Match the layout of the real content, so nothing jumps when it replaces the placeholder.
 - Use shape="avatar" with the size the real Avatar will have.
+- Show the placeholders through useDelayedLoading (src/lib): it holds them back for 200ms and keeps them for 300ms once shown. Fade the content in with anim-arrive, or anim-list-in on a list, for the first load only.
 
 ## Don't
 
