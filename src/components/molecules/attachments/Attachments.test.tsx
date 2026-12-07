@@ -32,6 +32,14 @@ describe('acceptsFile', () => {
 })
 
 describe('Attachments', () => {
+  it('anchors the hidden file input to the drop zone, so a scroller around it clips it', () => {
+    const { container } = render(<Attachments label="Attachments" files={[]} onAdd={() => {}} />)
+    const zone = screen.getByRole('group', { name: /Attachments/ })
+    const input = container.querySelector('input[type="file"]')
+    expect(input?.parentElement).toBe(zone)
+    expect(zone).toHaveClass('relative')
+  })
+
   it('lists files with a preview, size and link', () => {
     render(<Attachments label="Attachments" files={FILES} />)
     const list = screen.getByRole('list', { name: 'Attachments' })

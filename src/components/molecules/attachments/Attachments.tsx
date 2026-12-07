@@ -211,7 +211,10 @@ export function Attachments({
           onDragOver={onDragOver}
           onDragLeave={() => setOver(false)}
           data-over={over ? '' : undefined}
-          className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 border border-dashed bg-[var(--color-surface-base)] px-4 py-5 text-center"
+          // relative: the hidden file input is sr-only (absolute), so it anchors here. Without it the
+          // input anchors to a positioned ancestor outside any scroller it sits in, escapes that
+          // scroller's clip and makes the whole page scroll (seen in a SidePanel, 2026-12-07).
+          className="relative flex flex-wrap items-center justify-center gap-x-2 gap-y-2 border border-dashed bg-[var(--color-surface-base)] px-4 py-5 text-center"
           style={{ borderColor: over ? 'var(--color-accent-signal-indicator)' : 'var(--color-border-hairline-strong)' }}
         >
           <Paperclip aria-hidden="true" className="h-4 w-4 text-[var(--color-text-secondary)]" />
