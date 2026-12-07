@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.18.1 — 2026-12-07
 
 ### Fixed
 - **Attachments no longer makes the page scroll from inside a scroller.** The drop zone is now `relative`, so its hidden file input (`sr-only`, which is `position: absolute`) anchors to the zone. Before, the input anchored to the nearest positioned ancestor. Inside a scrolling SidePanel that ancestor was outside the panel's scroll area, so the panel didn't clip the input, and the page grew by the input's offset: a blank strip you could scroll to below the app. **A consumer that added `relative` to Attachments to work around this can drop it.**
