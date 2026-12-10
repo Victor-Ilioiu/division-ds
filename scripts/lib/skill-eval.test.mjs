@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,7 +8,8 @@ import { AI_TASK, parseTasks, prompt, scoreFolder, scoreTable } from './skill-ev
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 describe('the skill eval', () => {
-  it('reads the eight tasks from docs/agent-eval/tasks.md and adds the assistant task', () => {
+  // docs/agent-eval stays in the private repository; the public export has no tasks file.
+  it.skipIf(!existsSync(join(REPO_ROOT, 'docs/agent-eval/tasks.md')))('reads the eight tasks from docs/agent-eval/tasks.md and adds the assistant task', () => {
     const tasks = parseTasks(readFileSync(join(REPO_ROOT, 'docs/agent-eval/tasks.md'), 'utf8'))
     expect(tasks.map(task => task.name)).toEqual([
       'SettingsForm', 'OrdersTable', 'DeleteAccountDialog', 'PricingPlans', 'NotificationPanel', 'OpsDashboard', 'TeamMembers', 'SetupWizard', 'AssistantPanel',

@@ -52,7 +52,11 @@ function options(argv) {
 function load() {
   const manifest = JSON.parse(read('public/manifest/components.json'))
   const tokens = JSON.parse(read('public/manifest/tokens.json'))
-  const tasks = parseTasks(read('docs/agent-eval/tasks.md'))
+  // The screen tasks live in docs/agent-eval/, which the public export leaves out: there, S1 is
+  // skipped and the eight lookup jobs still run.
+  const tasksFile = join(ROOT, 'docs/agent-eval/tasks.md')
+  const tasks = existsSync(tasksFile) ? parseTasks(readFileSync(tasksFile, 'utf8')) : []
+  if (!tasks.length) console.error('No docs/agent-eval/tasks.md here, so job S1 (screens) is skipped.')
   return { manifest, tokens, tasks, calls: buildCalls({ manifest, tokens, tasks }) }
 }
 
