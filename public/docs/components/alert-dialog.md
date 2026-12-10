@@ -2,10 +2,24 @@
 
 > Asks for confirmation before something with real consequences. It shows a question, says what will happen, and offers Cancel and the action. Screen readers announce it as an alert, a click outside won't dismiss it, and focus starts on Cancel. If the action returns a promise (a value that finishes later, such as a server call), the dialog stays open and shows it's busy until that work is done.
 
-- **Best for:** Confirming an action that matters and can't be undone, such as a delete.
-- **Not for:** Something that can be undone: just do it and offer Undo in a Toast. A form or a task: use Dialog.
+- **Other names:** Confirm dialog, Confirmation dialog
 - Organism. Source: `src/components/organisms/alert-dialog/AlertDialog.tsx`
 - Rendered docs page: `/components/alert-dialog`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Confirming an action that matters and cannot be undone, such as a delete.
+- **SHOULD NOT** · Something that can be undone. Use [Toast](toast.md) instead when the action can be undone: do it, and offer Undo in a toast.
+- **SHOULD NOT** · A form or a task. Use [Dialog](dialog.md) instead when the overlay holds a task or a form, not a yes-or-no question.
+
+### Similar components
+
+- Use [Alert](alert.md) instead when the message only informs, and the person can carry on.
+- Use [ApprovalRequest](approval-request.md) instead when an assistant, not the person, is about to act outside the conversation.
+- Use [SidePanel](side-panel.md) instead when the person reads or edits one item while the list it came from stays usable beside it.
 
 ## Import
 
@@ -38,6 +52,47 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `loading (Action)` | `boolean` | `false` | Marks it busy from outside, for work you track yourself. It holds the dialog open the same way a pending promise does. |
 | `loadingLabel (Action)` | `string` | `'Working'` | Text you can't see that screen readers announce while it's busy. |
 | `ref (Action)` | `Ref<HTMLButtonElement>` |  | The action button. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `size` on `AlertDialogContent`
+
+The panel’s maximum width. It still shrinks to fit a narrow screen.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `md` (default) | Up to 32rem wide: room for a short list of what will be lost, or a field to type into. | Most confirms, and any that carry a body below the description. |
+| `sm` | Up to 24rem wide: a question, one line of description and the two buttons. | The question and its description are all there is, with no body. |
+
+### `tone` on `AlertDialogAction`
+
+Whether the action destroys something.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `hostile` (default) | The danger button: the action destroys something that cannot be undone. | Delete, remove, revoke: the item or the data is gone afterwards. |
+| `default` | The primary button: the confirm matters but nothing is lost for good. | A consequential step that is safe, like publishing or sending, that still deserves a pause. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `open` (boolean): Whether it is showing, when the page controls it. Pair it with onOpenChange.
+- `loading` on `AlertDialogAction` (boolean): Busy with work tracked outside the dialog: the action shows its spinner, Cancel is turned off, and the dialog stays open, as with a pending promise.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Opening puts focus on Cancel, not on the action, so a stray key cannot confirm; Tab then moves to the action and any field, and from the last one back to Cancel, never out to the page behind. |
+| `Shift+Tab` | Moves focus to the previous button or field, and from Cancel round to the last one, staying inside the dialog. |
+| `Enter` | Presses the focused button as the key goes down. On Cancel, the dialog closes and focus returns to whatever opened it. On the action, its onClick runs: a returned promise keeps the dialog open with the action busy and focused until it settles, then the dialog closes and focus returns to the opener, or stays on the action if the promise rejects. |
+| `Space` | Presses the focused button when the key is released, with the same result as Enter on that button. |
+| `Escape` | Cancels: the dialog closes without acting and focus returns to whatever opened it, the trigger or the control that held focus when it opened. While the action is busy, Escape does nothing and focus stays on the action. |
 
 ## Examples
 
@@ -192,30 +247,26 @@ function TypeToConfirmExample() {
 <TypeToConfirmExample />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves between Cancel, the action and any field, looping around inside the dialog. |
-| `Enter` | Presses the focused button. Focus starts on Cancel, so an accidental Enter cancels. |
-| `Esc` | Cancels and sends focus back to whatever opened it. It waits while the action is busy. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
+- **MUST** · Confirm a destructive action in an `AlertDialog`, not a `Dialog`. (division-ds#destructive-alert-dialog)
+- **MUST** · Report a failed action yourself and then throw the error again, because the dialog stays open but shows nothing on its own, and the throw keeps it open for a retry or a Cancel. (alert-dialog#report-failure-and-rethrow)
+- **SHOULD** · Write the title as the question, with the thing it's about: 'Delete Brasov north?', not 'Are you sure?'. (alert-dialog#title-as-question)
+- **SHOULD** · Say in the description exactly what will be lost or changed, with numbers where you have them. (alert-dialog#describe-what-is-lost)
+- **SHOULD** · Label the action with the verb and the thing: 'Delete depot', never 'OK' or 'Yes'. (alert-dialog#verb-and-thing-label)
+- **SHOULD** · Return the promise from `onClick` for anything that calls a server, so the action goes busy, Cancel and Escape wait, and the dialog closes when the work succeeds or stays open when it fails, with no state of your own. (alert-dialog#return-the-promise)
+- **SHOULD** · For something very costly, add a field asking for the name and disable the action until it matches, as in the last example. (alert-dialog#type-name-to-confirm)
+- **SHOULD NOT** · Use it for something that can be undone; do the thing and offer Undo in a toast instead. (alert-dialog#no-undoable-actions)
+- **SHOULD NOT** · Use it for a form or a task, because that's a `Dialog`. (alert-dialog#no-form-or-task)
+- **MUST NOT** · Add a close button or close it on a click outside, because the only choices are Cancel or the action. (alert-dialog#no-close-button-or-outside-click)
+  - Checked by: the type checker, on `src/components/organisms/alert-dialog/AlertDialog.tsx` (TypeScript rejects `onPointerDownOutside` and `onInteractOutside` on AlertDialogContent, so a click outside cannot be wired to close it; a close button added by hand still compiles).
+- **MUST NOT** · Open a dialog or a sheet from a `DropdownMenu` item, because the item is gone by the time the overlay closes, so focus has nowhere to go. (division-ds#no-overlay-from-menu)
 
-- Write the title as the question, with the thing it's about: 'Delete Brasov north?', not 'Are you sure?'.
-- Say in the description exactly what will be lost or changed, with numbers where you have them.
-- Label the action with the verb and the thing: 'Delete depot', never 'OK' or 'Yes'.
-- Return the promise from onClick for anything that calls a server.
-- For something very costly, add a field asking for the name, and disable the action until it matches (see the last example).
+### Example: division-ds#destructive-alert-dialog
 
-## Don't
-
-- Don't use it for something that can be undone. Do the thing and offer Undo in a toast.
-- Don't use it for a form or a task. That's a Dialog.
-- Don't add a close button or close it on a click outside. The only choices are Cancel or the action.
-- Don't open one from a dropdown menu item. The item is gone by the time the dialog closes, so focus has nowhere to go back to.
-
-## Common mistakes
+MUST · Confirm a destructive action in an `AlertDialog`, not a `Dialog`.
 
 Wrong:
 
@@ -243,26 +294,9 @@ Right:
 </AlertDialog>
 ```
 
-Dialog has the role dialog (the label screen readers use to describe it), closes when someone clicks the scrim behind it, and focuses the first control. A destructive confirm needs the role alertdialog, no dismissal from outside, and focus on Cancel. AlertDialog does all three.
+### Example: alert-dialog#report-failure-and-rethrow
 
-Wrong:
-
-```tsx
-const [busy, setBusy] = useState(false)
-<AlertDialog open={open} onOpenChange={next => { if (!busy) setOpen(next) }}>
-  ...
-  <AlertDialogAction loading={busy} onClick={async event => {
-    event.preventDefault(); setBusy(true); await remove(); setBusy(false); setOpen(false)
-  }}>Delete</AlertDialogAction>
-```
-
-Right:
-
-```tsx
-<AlertDialogAction onClick={() => remove()}>Delete</AlertDialogAction>
-```
-
-Return the promise. The action goes busy, Cancel and Escape wait, and the dialog closes when the work succeeds or stays open when it fails. You don't need any state of your own.
+MUST · Report a failed action yourself and then throw the error again, because the dialog stays open but shows nothing on its own, and the throw keeps it open for a retry or a Cancel.
 
 Wrong:
 
@@ -280,7 +314,26 @@ Right:
 })}>Delete</AlertDialogAction>
 ```
 
-When the promise fails, the dialog stays open but shows nothing on its own. Report the failure, then throw the error again so the dialog stays open for a retry or a Cancel.
+### Example: alert-dialog#return-the-promise
+
+SHOULD · Return the promise from `onClick` for anything that calls a server, so the action goes busy, Cancel and Escape wait, and the dialog closes when the work succeeds or stays open when it fails, with no state of your own.
+
+Wrong:
+
+```tsx
+const [busy, setBusy] = useState(false)
+<AlertDialog open={open} onOpenChange={next => { if (!busy) setOpen(next) }}>
+  ...
+  <AlertDialogAction loading={busy} onClick={async event => {
+    event.preventDefault(); setBusy(true); await remove(); setBusy(false); setOpen(false)
+  }}>Delete</AlertDialogAction>
+```
+
+Right:
+
+```tsx
+<AlertDialogAction onClick={() => remove()}>Delete</AlertDialogAction>
+```
 
 ## Anatomy
 

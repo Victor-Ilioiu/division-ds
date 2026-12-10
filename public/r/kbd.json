@@ -3,7 +3,7 @@
   "name": "kbd",
   "type": "registry:item",
   "title": "Kbd",
-  "description": "Kbd. Best for: Showing a keyboard shortcut next to the action it triggers, with one Kbd per key.",
+  "description": "Kbd. Best for: A keyboard shortcut next to the action it triggers, with one Kbd per key.",
   "dependencies": [
     "react@^19.2.8"
   ],

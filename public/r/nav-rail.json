@@ -3,7 +3,7 @@
   "name": "nav-rail",
   "type": "registry:item",
   "title": "Nav rail",
-  "description": "Nav rail. Best for: A narrow app-wide bar of 4–8 sections that each swap a sidebar.",
+  "description": "Nav rail. Best for: A narrow app-wide bar of four to eight sections that each swap a sidebar.",
   "dependencies": [
     "react@^19.2.8"
   ],

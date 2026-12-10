@@ -3,7 +3,7 @@
   "name": "score-ring",
   "type": "registry:item",
   "title": "Score ring",
-  "description": "Score ring. Best for: A 0 to 100 score with good and bad bands, like an audit, a health check or a quality score. Several side by side read as one report.",
+  "description": "Score ring. Best for: A score from 0 to 100 with good and bad bands, such as an audit, a health check or a quality score.",
   "dependencies": [
     "react@^19.2.8"
   ],

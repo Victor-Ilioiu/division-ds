@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Input',
   title: 'Input',
+  aliases: ['Text field', 'Text input'],
   tier: 'atoms',
   slug: 'input',
   summary:
@@ -104,34 +105,174 @@ export const meta: ComponentMeta = {
         "Every native input prop except aria-invalid, spread onto the element. aria-invalid is removed from the type, so you can't pass it, instead of being quietly overwritten while the page runs. invalid is the only thing that sets both the attribute and the border. If a caller could set one directly, what you see and what screen readers hear could drift apart. size is declared again above as the native number attribute, because inputSize controls the variant.",
     },
   ],
+  traits: [
+    {
+      id: 'inputSize',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'control-size',
+      description: 'The field height and text step, shared with Button and Select so a row of controls lines up.',
+      values: ['md', 'sm', 'lg'],
+    },
+    {
+      id: 'revealable',
+      traitType: 'variant',
+      kind: 'boolean',
+      description:
+        'On type="password", adds a Show password toggle inside the field, with aria-pressed saying whether the password is showing. It hides again when the form submits. Other types ignore it.',
+      useWhen: 'A password field where people need to check what they typed, like sign-up or a password change.',
+    },
+    {
+      id: 'showCount',
+      traitType: 'variant',
+      kind: 'boolean',
+      description:
+        'With maxLength, shows a 12/80 counter in mono inside the field and links it through aria-describedby. Screen readers hear the characters left only near the limit.',
+      useWhen: 'The field has a length limit people are likely to reach, like a title or a short bio.',
+    },
+    {
+      id: 'clearable',
+      traitType: 'variant',
+      kind: 'boolean',
+      description:
+        'Adds a clear button inside the field while it has a value, never when disabled or read-only. It empties the field through onChange, calls onClear and returns focus to the input.',
+      useWhen: 'A search or filter field that people empty often to start again.',
+    },
+    {
+      id: 'invalid',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'invalid',
+      description: 'The value has a problem: sets aria-invalid and shows the invalid border, with no error text of its own. FormField sets it from its error.',
+    },
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+    },
+    {
+      id: 'readOnly',
+      traitType: 'state',
+      kind: 'boolean',
+      description: 'The value can be read, selected and copied but not changed: the text turns secondary and the clear button does not appear.',
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves focus to the input, then to its revert, clear and reveal buttons if they are there.' },
+    { key: 'Tab', does: 'Moves focus into the field, then to its buttons in the order they sit: Revert to suggestion (once you change an AI-filled value), Clear (while there is a value), then Show password. The count and the AI mark are not stops. A disabled field is skipped with its Show password button; a read-only one is still a stop but shows no Clear or Revert button.' },
+    { key: 'Enter', does: 'In the field, the Input adds nothing: in a form the browser may submit it, as from any text field. On a button it presses that button as the key goes down: Clear empties the field and puts focus back in it, Revert to suggestion puts the AI value back and puts focus back in the field, and Show password shows or hides the password with focus staying on the toggle.' },
+    { key: 'Space', does: 'In the field, types a space. On a button it presses that button when the key is released, with the same result as Enter: Clear and Revert to suggestion put focus back in the field, and focus stays on the Show password toggle.' },
+    { key: 'Escape', does: 'The Input adds nothing on Escape, even with clearable, and focus stays in the field. Clearing on Escape is search behaviour, and it lives in the Search molecule.' },
+  ],
+  whenToUse: [
     {
-      keys: ['Esc'],
-      does: "Nothing by default, even with clearable. Clearing on Escape is a search behaviour, and it lives in the Search molecule.",
+      level: 'should',
+      statement: 'One line of text in a form, such as a name, an email or an amount, inside a FormField.',
+    },
+    { level: 'should', statement: 'A number with a unit, such as a duration in minutes.' },
+    {
+      level: 'should-not',
+      statement: 'Text that runs over several lines, such as a description.',
+      alternatives: [
+        { to: 'Textarea', note: 'the answer can run longer than one line.' },
+      ],
     },
     {
-      keys: ['Space'],
-      does: 'On the reveal toggle, shows or hides the password. On the clear button, empties the field and puts focus back in it.',
+      level: 'should-not',
+      statement: 'Searching the content of the page.',
+      alternatives: [
+        { to: 'Search', note: 'typing finds results on this page, inside a search landmark.' },
+      ],
     },
   ],
-  useWhen: 'Single-line text, inside a FormField.',
-  notFor: 'Several lines of text: use Textarea. Searching the page: use Search.',
-  dos: [
-    'Label it: with a real <label> today, and with FormField once that ships.',
-    "Set the right type and autocomplete. They do more for usability than any styling here.",
-    'Pair invalid with visible error text that the input points to through aria-describedby.',
-    "Size the field to the expected input. A four-digit code doesn't need a full-width box.",
-    "Use showCount with maxLength instead of building a counter next to the field. You get the describedby wiring and the near-limit announcement for free.",
-    "Label a field with extras through FormField or a label htmlFor, never a label wrapped around it. A wrapping label pulls the clear and reveal buttons into the field’s name.",
+  alternatives: [
+    { to: 'AiLabel', note: 'the AI wrote a block of text or a value that is not in a form field.' },
+    { to: 'TimeField', note: 'the value is a time of day, such as a pickup slot.' },
+    { to: 'QuantityStepper', note: 'the value is a whole number between real limits, such as a quantity in a cart.' },
+    { to: 'Slider', note: 'the rough position on a range matters more than the exact value.' },
   ],
-  donts: [
-    "Don't use the placeholder as the label. It disappears the moment someone types.",
-    "Don't bevel it. A cut corner on a 40px box looks like damage, and it would clip the focus ring.",
-    "Don't set invalid without saying what's wrong.",
-    "Don't disable a field to make it read-only. Use readOnly, which you can still focus and copy from.",
-    "Don't add clearable to a search field. Search already has its own clear button and the Escape key.",
-    "Don't build your own show-password button next to a revealable field. You'll end up with two.",
-    "Don't set aiValue on a field the person filled in themselves. The AI look says the machine wrote it.",
+  rules: [
+    {
+      id: 'label-it',
+      level: 'must',
+      statement: 'Label every input through `FormField` or a `<label htmlFor>`.',
+      checks: [
+        {
+          kind: 'manual',
+          href: 'skills/division-ds/commands/review.md',
+          note: 'the review checklist\'s "Forms" line; `division-ds check` does not flag an unlabelled `Input`',
+        },
+      ],
+    },
+    {
+      id: 'invalid-with-error-text',
+      level: 'must',
+      statement:
+        'Pair `invalid` with visible error text that the input points to through `aria-describedby`, so it always says what is wrong.',
+    },
+    {
+      id: 'type-and-autocomplete',
+      level: 'should',
+      statement:
+        'Set the right `type` and `autocomplete`, because they do more for usability than any styling here.',
+    },
+    {
+      id: 'size-to-input',
+      level: 'should',
+      statement: 'Size the field to the expected input, so a four-digit code does not get a full-width box.',
+    },
+    {
+      id: 'show-count',
+      level: 'should',
+      statement:
+        'Use `showCount` with `maxLength` instead of building a counter next to the field, so you get the describedby wiring and the near-limit announcement for free.',
+    },
+    {
+      id: 'no-clearable-search',
+      level: 'should-not',
+      statement:
+        'Add `clearable` to a search field, because search already has its own clear button and the Escape key.',
+    },
+    {
+      id: 'no-own-reveal-button',
+      level: 'should-not',
+      statement:
+        'Build your own show-password button next to a `revealable` field, because you end up with two.',
+    },
+    {
+      id: 'no-ai-value-on-own-input',
+      level: 'should-not',
+      statement:
+        'Set `aiValue` on a field the person filled in themselves, because the AI look says the machine wrote it.',
+    },
+    {
+      id: 'no-wrapping-label',
+      level: 'must-not',
+      statement:
+        "Wrap a `<label>` around a field with extras, because a wrapping label pulls the clear and reveal buttons into the field's name.",
+    },
+    {
+      id: 'no-placeholder-label',
+      level: 'must-not',
+      statement: 'Use the placeholder as the label, because it disappears the moment someone types.',
+      checks: [
+        {
+          kind: 'manual',
+          href: 'skills/division-ds/commands/review.md',
+          note: 'the review checklist\'s "Forms" line: an input labelled only by its placeholder is not inside a `FormField`',
+        },
+      ],
+    },
+    {
+      id: 'no-bevel',
+      level: 'must-not',
+      statement:
+        'Bevel an input, because a cut corner on a 40px box looks like damage and clips the focus ring.',
+    },
+    {
+      id: 'no-disabled-for-read-only',
+      level: 'must-not',
+      statement: 'Disable a field to make it read-only, because `readOnly` keeps it focusable and copyable.',
+    },
   ],
 }

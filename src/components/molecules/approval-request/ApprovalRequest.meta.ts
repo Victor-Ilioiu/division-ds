@@ -3,25 +3,29 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'ApprovalRequest',
   title: 'Approval request',
+  aliases: ['Approval prompt', 'Tool approval'],
   tier: 'molecules',
   slug: 'approval-request',
   summary:
     "A pause before an action that changes something in the real world (a side effect). It shows a preview of exactly what will happen, Approve and Reject buttons, and then a status line that takes keyboard focus.",
-  useWhen: 'An assistant is about to send, change or spend something outside the conversation.',
-  notFor: 'Confirming a destructive action on an ordinary screen: use AlertDialog.',
-  requires: ['A parent that holds the state and sets it to approved or rejected in onApprove and onReject.'],
-  pitfalls: [
+  whenToUse: [
     {
-      wrong: '<ApprovalRequest title="Send the email?" ...>An email to the depot lead.</ApprovalRequest>',
-      right: '<ApprovalRequest title="Send this email to Ilse Varga?" ...><p>Subject: Thursday pickup</p><p>Hi Ilse, ...</p></ApprovalRequest>',
-      why: "A person can only approve what they can see. The preview is the content itself, not a summary of it.",
+      level: 'should',
+      statement: 'An assistant is about to send, change or spend something outside the conversation and needs a yes first.',
     },
+    { level: 'should', statement: 'The person has to see exactly what the assistant will do before it does it.' },
     {
-      wrong: '{state === "pending" && <ApprovalRequest ... />}',
-      right: '<ApprovalRequest state={state} ... />',
-      why: "Removing it from the page once it's decided drops focus back to the page and wipes the record of what was decided. The component swaps its own buttons for a status line instead.",
+      level: 'should-not',
+      statement: 'Confirming a destructive action on an ordinary screen.',
+      alternatives: [
+        { to: 'AlertDialog', note: 'a person, not an assistant, starts the action on an ordinary screen.' },
+      ],
     },
   ],
+  alternatives: [
+    { to: 'ToolCall', note: 'the assistant has already run the tool and only shows what it did.' },
+  ],
+  requires: ['A parent that holds the state and sets it to approved or rejected in onApprove and onReject.'],
   anatomy: [
     { part: 'Section', description: "Named by the title. Outlined in the signal colour while pending, and a thin line once it's decided." },
     { part: 'Label', description: '"Needs your approval" with a shield icon while pending, then "Approval".' },
@@ -41,18 +45,76 @@ export const meta: ComponentMeta = {
     { name: 'rejectedLabel', type: 'string', default: "'Rejected'", description: 'The status line once rejected.' },
     { name: 'className', type: 'string', description: 'Goes on the section.' },
   ],
+  traits: [
+    {
+      id: 'state',
+      traitType: 'state',
+      kind: 'enum',
+      description: 'Where the decision stands. The parent sets it: approved in onApprove after the action runs, rejected in onReject.',
+      values: [
+        {
+          id: 'pending',
+          description:
+            'Waiting for the person: a signal-coloured outline, the "Needs your approval" label, and the Approve and Reject buttons.',
+        },
+        {
+          id: 'approved',
+          description: 'The person said yes and the action ran: the buttons give way to the approved status line, which takes focus.',
+        },
+        {
+          id: 'rejected',
+          description: 'The person said no and nothing happened: the buttons give way to the rejected status line, which takes focus.',
+        },
+      ],
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves to Approve, then Reject.' },
-    { keys: ['Enter', 'Space'], does: 'Approves or rejects. Focus then moves to the status line that replaces the buttons.' },
+    { key: 'Tab', does: 'Moves focus through any link in the preview, then to Approve, then to Reject. Neither button takes focus by itself when the request appears. Once the request is resolved the buttons are gone, and the status line that replaces them is not a Tab stop.' },
+    { key: 'Enter', does: 'On Approve or Reject: runs onApprove or onReject as the key goes down. When the parent then sets state, the buttons give way to the status line ("Approved by you" or "Rejected") and focus moves to that line, so it never drops to the page. If focus has moved somewhere else meanwhile, it stays there.' },
+    { key: 'Space', does: 'On Approve or Reject: the same result as Enter, run when the key is released. Focus then moves to the status line once the parent sets state.' },
   ],
-  dos: [
-    'Ask before every action that reaches outside the conversation: a message sent, a record changed, money spent.',
-    'Name the buttons for the action ("Send", "Don\'t send") when the title alone leaves any doubt.',
-    "Keep the decided request in the thread. It's the record of what was agreed.",
-  ],
-  donts: [
-    "Don't run the action before onApprove. The preview is a promise of what will happen, not a report.",
-    "Don't focus the Approve button when the request appears: someone in the middle of typing would approve it with their next Enter.",
-    "Don't summarise the preview. Show the email, the change, the amount.",
+  rules: [
+    {
+      id: 'ask-before-outside-actions',
+      level: 'must',
+      statement:
+        'Ask before every action that reaches outside the conversation: a message sent, a record changed, money spent.',
+    },
+    {
+      id: 'buttons-name-the-action',
+      level: 'should',
+      statement: 'Name the buttons for the action ("Send", "Don\'t send") when the title alone leaves any doubt.',
+    },
+    {
+      id: 'no-summarised-preview',
+      level: 'must-not',
+      statement:
+        'Summarise the preview, because a person can only approve what they can see; show the email, the change, the amount.',
+      example: {
+        wrong: '<ApprovalRequest title="Send the email?" ...>An email to the depot lead.</ApprovalRequest>',
+        right: '<ApprovalRequest title="Send this email to Ilse Varga?" ...><p>Subject: Thursday pickup</p><p>Hi Ilse, ...</p></ApprovalRequest>',
+      },
+    },
+    {
+      id: 'no-removal-once-decided',
+      level: 'must-not',
+      statement:
+        "Remove the request from the page once it's decided, because that drops focus back to the page and wipes the record of what was agreed; pass `state` and the component swaps its own buttons for a status line.",
+      example: {
+        wrong: '{state === "pending" && <ApprovalRequest ... />}',
+        right: '<ApprovalRequest state={state} ... />',
+      },
+    },
+    {
+      id: 'no-action-before-approve',
+      level: 'must-not',
+      statement: 'Run the action before `onApprove`, because the preview is a promise of what will happen, not a report.',
+    },
+    {
+      id: 'no-focus-on-approve',
+      level: 'must-not',
+      statement:
+        'Focus the Approve button when the request appears, because someone in the middle of typing would approve it with their next Enter.',
+    },
   ],
 }

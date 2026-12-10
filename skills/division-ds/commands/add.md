@@ -7,8 +7,8 @@ Paths starting `public/` are in the Division DS repository. In a project that us
 1. Find it in `public/llms.txt`. Its "Best for" should describe your case and its "Not for"
    should not; if "Not for" names your case, use the component it names instead.
 2. Open `public/docs/components/<slug>.md` and read, in order: **Requires** (a provider, a
-   wrapper such as `FormField`, a landmark), **Props**, **Examples**, **Common mistakes** and
-   **Don't**.
+   wrapper such as `FormField`, a landmark), **Props**, **Examples** and **Rules**. A MUST or
+   MUST NOT rule is a hard limit; a SHOULD or SHOULD NOT is advice you need a reason to skip.
 3. Take the import from the page's Import block and rewrite it as a relative path from your
    file. Import a type with `import type`.
 4. Start from the closest example on the page and change only the content. Keep what it sets
@@ -21,5 +21,5 @@ Paths starting `public/` are in the Division DS repository. In a project that us
 
 ## Check
 
-- In a project that uses the components: `npx division-ds check <files or dirs>` (the checker is on npm; Node 22 or newer). It flags a raw colour, an invented token, touching buttons, an unknown prop and a value outside a prop's union.
+- In a project that uses the components: `npx division-ds check <files or dirs>` (the checker is on npm; Node 22 or newer). It flags a raw colour, an invented token, touching buttons, an unknown prop, a value outside a prop's union and props that do not go together.
 - In the Division DS repository itself: `npm run verify` (type-check, every gate, the unit tests).

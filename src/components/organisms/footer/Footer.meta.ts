@@ -132,34 +132,152 @@ export const meta: ComponentMeta = {
     },
     { name: 'ref', type: 'Ref<HTMLElement>', description: 'The footer element.' },
   ],
+  traits: [
+    {
+      id: 'wordmarkFit',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'How the wordmark sits at the bottom of the footer.',
+      values: [
+        {
+          id: 'bleed',
+          description: 'Runs edge to edge, with the foot of the letters cut off by the footer\'s bottom edge. No caption is drawn.',
+          useWhen: 'A brand-led footer where the name is part of the look.',
+        },
+        {
+          id: 'contained',
+          description: 'Kept inside the page gutter, with whole letters and the gutter\'s space under them. The only fit that shows wordmarkCaption.',
+          useWhen: 'The letters must read whole, or a short caption goes under the name.',
+        },
+      ],
+    },
+    {
+      id: 'headingLevel',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'heading-level',
+      description:
+        'Which heading element the link group headings and the aside\'s heading render. The look stays the same at every level; pick the one that fits the page outline.',
+      values: ['2', '3', '4'],
+    },
+  ],
   keyboard: [
+    { key: 'Tab', does: "Moves through the brand when it holds a link, then each group's links, group by group, then whatever the aside and the legal line hold. When the link section is under 28rem wide the groups become an accordion: Tab stops on each group's button, and on the links of open groups only. The wordmark and the backdrop are never stops." },
+    { key: 'Enter', does: "On a link, follows it. On a group's button, opens the group's links or folds them away again; focus stays on the button, and an opened group's links come next in the Tab order." },
+    { key: 'Space', does: "On a group's button, does what Enter does, when the key is released: the group opens or folds and focus stays on the button. On a link, Space scrolls the page instead, as on any link." },
+  ],
+  whenToUse: [
     {
-      keys: ['Tab'],
-      does: "Moves through each link, group by group, then into the aside. In the accordion, it moves through each group button and the links of the open groups. The wordmark and the backdrop aren't tab stops (places the Tab key lands).",
+      level: 'should',
+      statement: 'The bottom of a site, with link groups, a section of your own, the small print and the wordmark.',
     },
     {
-      keys: ['Enter'],
-      does: 'Follows the link. On a group button, opens or closes the group, and focus stays on the button.',
+      level: 'should-not',
+      statement: 'A copy of the main navigation, or the only route to a page.',
+      alternatives: [
+        { to: 'Navbar', note: 'the links are the main routes, which belong at the top.' },
+      ],
     },
-    { keys: ['Space'], does: 'On a group button, opens or closes the group.' },
   ],
-  useWhen: 'The bottom of a site: link groups, a section of your own, the small print and the wordmark.',
-  notFor: 'A copy of the main navigation, or the only route to a page: use Navbar.',
-  dos: [
-    'Keep groups short: four to six links each, and six groups at most.',
-    "Set headingLevel so the headings carry on the page's outline.",
-    'Mark links that leave the site as external.',
-    "Leave the accordion closed unless one group is where most readers are heading. Then give that one defaultOpen.",
-    'Say the name once: a wordmark or a brand, not both.',
-    "Give the backdrop a still version for people who've asked for reduced motion, and pass none where it can't draw.",
-  ],
-  donts: [
-    "Don't repeat the whole navbar here.",
-    "Don't put the only route to a page in the footer.",
-    "Don't shrink the small print below 12px.",
-    "Don't type the slash into a title. The footer draws it, and a typed one would be read out.",
-    "Don't put anything under the wordmark. The footer ends on it.",
-    "Don't put a control, a link or anything a reader needs in the backdrop. It's aria-hidden, so a focusable element there fails axe, the automated accessibility checker (rule aria-hidden-focus).",
-    "Don't switch to the accordion with a JavaScript width check. The component does it in CSS, so the accessibility tree is right on the first paint and after every resize.",
+  rules: [
+    {
+      id: 'heading-level-outline',
+      level: 'must',
+      statement: "Set `headingLevel` so the headings carry on the page's outline.",
+      checks: [
+        {
+          kind: 'manual',
+          href: 'skills/division-ds/commands/review.md',
+          note: 'the review checklist\'s "Headings" line',
+        },
+      ],
+    },
+    {
+      id: 'external-links',
+      level: 'must',
+      statement: 'Mark links that leave the site as `external`.',
+    },
+    {
+      id: 'still-backdrop',
+      level: 'must',
+      statement:
+        "Give the backdrop a still version for people who've asked for reduced motion, and pass none where it can't draw.",
+      checks: [
+        {
+          kind: 'manual',
+          href: 'skills/division-ds/commands/review.md',
+          note: 'the review checklist\'s "Motion" line, for the still version; passing none where it cannot draw is not on the list',
+        },
+      ],
+    },
+    {
+      id: 'short-groups',
+      level: 'should',
+      statement: 'Keep groups short: four to six links each, and six groups at most.',
+    },
+    {
+      id: 'accordion-closed',
+      level: 'should',
+      statement:
+        'Leave the accordion closed unless one group is where most readers are heading, and give that one `defaultOpen`.',
+    },
+    {
+      id: 'name-once',
+      level: 'should',
+      statement: 'Say the name once: a wordmark or a brand, not both.',
+    },
+    {
+      id: 'no-navbar-copy',
+      level: 'should-not',
+      statement: 'Repeat the whole navbar here.',
+    },
+    {
+      id: 'no-only-route',
+      level: 'should-not',
+      statement: 'Put the only route to a page in the footer.',
+    },
+    {
+      id: 'no-content-under-wordmark',
+      level: 'should-not',
+      statement: 'Put anything under the wordmark, because the footer ends on it.',
+    },
+    {
+      id: 'no-small-print-below-12px',
+      level: 'must-not',
+      statement: 'Shrink the small print below 12px.',
+      checks: [
+        {
+          kind: 'manual',
+          href: 'skills/division-ds/commands/review.md',
+          note: 'the review checklist\'s "Text size" line',
+        },
+      ],
+    },
+    {
+      id: 'no-typed-slash',
+      level: 'must-not',
+      statement:
+        'Type the slash into a title, because the footer draws it and a typed one would be read out.',
+    },
+    {
+      id: 'no-content-in-backdrop',
+      level: 'must-not',
+      statement:
+        "Put a control, a link or anything a reader needs in the backdrop, because it's `aria-hidden`, so a focusable element there fails axe, the automated accessibility checker (rule `aria-hidden-focus`).",
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'e2e/demo.spec.ts',
+          role: 'test',
+          note: 'axe (`aria-hidden-focus`) on the demo screens, whose Footer has a backdrop, in both themes: a link or a control in it fails; text a reader needs does not',
+        },
+      ],
+    },
+    {
+      id: 'no-js-width-check',
+      level: 'must-not',
+      statement:
+        'Switch to the accordion with a JavaScript width check, because the component does it in CSS, so the accessibility tree is right on the first paint and after every resize.',
+    },
   ],
 }

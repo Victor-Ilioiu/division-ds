@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Spinner',
   title: 'Spinner',
+  aliases: ['Loader', 'Loading indicator'],
   tier: 'atoms',
   slug: 'spinner',
   summary:
@@ -30,18 +31,88 @@ export const meta: ComponentMeta = {
         "Every native span prop except role, spread onto the span. role is removed from the type instead of being quietly overridden at runtime. Here's why: label is the only source of role=\"status\", and a role in rest would silence the live region a caller asked for when they passed label.",
     },
   ],
-  keyboard: [],
-  useWhen: 'A short wait with no known end, inside a control or a line of text.',
-  notFor: "Progress with a known amount (use Progress), or a wait for a whole page (use Skeleton or LoadingAnimation).",
-  dos: [
-    "Pass label whenever the spinner is the only sign that something's happening.",
-    "Leave it decorative inside a control that already announces aria-busy, like Button. aria-busy is an ARIA (Accessible Rich Internet Applications) attribute that tells screen readers a part of the page is still loading.",
-    "Name what's loading, not the fact of loading: ‘Loading field kits’, not ‘Loading’.",
+  traits: [
+    {
+      id: 'variant',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'Which of the two busy indicators it draws.',
+      values: [
+        {
+          id: 'ring',
+          description: 'A round track with a lit arc that grows and slides as it turns, in the signal indicator colour.',
+          useWhen: 'A wait inside a control or beside a short label, like a button that is working.',
+        },
+        {
+          id: 'conveyor',
+          description: 'Three shaded mono blocks running over a ten-character track, as wide as ten characters of text.',
+          useWhen: 'A wait that sits inside a line of text, where a ring would break the run of characters.',
+        },
+      ],
+    },
+    {
+      id: 'size',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'The ring box, or the height of the conveyor glyphs.',
+      values: [
+        { id: 'md', description: 'A 20px ring, or 14px conveyor glyphs: the everyday size.', useWhen: 'On its own beside body text, with a label.' },
+        { id: 'sm', description: 'A 14px ring, or 12px conveyor glyphs.', useWhen: 'Inside a control, as Button uses it at every size, or beside small text.' },
+        { id: 'lg', description: 'A 24px ring, or 16px conveyor glyphs: the largest it goes.', useWhen: 'Beside large text. A whole page waiting needs Skeleton or LoadingAnimation instead.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't use it for progress with a known amount. That's Progress.",
-    "Don't rely on the rotation alone. It stops when someone has turned on reduced motion in their system settings, so the label carries the meaning.",
-    "Don't scale it past lg. A page-level wait needs a skeleton, not a bigger spinner.",
-    "Don't bevel it. It's the one round shape in the system. A cut corner on something that rotates would travel around the edge instead of marking one spot.",
+  keyboard: { none: 'Not focusable: it only shows a wait, so focus stays on the control that started it.' },
+  whenToUse: [
+    { level: 'should', statement: 'A short wait with no known end, inside a control or a line of text.' },
+    {
+      level: 'should-not',
+      statement: 'Work with a known amount, such as an upload.',
+      alternatives: [
+        { to: 'Progress', note: 'the work is measurable, so a bar can show how far it has got.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'A wait for a whole panel or page.',
+      alternatives: [
+        { to: 'Skeleton', note: 'the layout of the coming content is known.' },
+        { to: 'LoadingAnimation', note: 'the wait takes over a panel or a page and the layout of what comes is not known.' },
+      ],
+    },
+  ],
+  rules: [
+    {
+      id: 'label-when-only-sign',
+      level: 'must',
+      statement:
+        'Pass `label` whenever the spinner is the only sign that something is happening, because the rotation stops under reduced motion and the label carries the meaning.',
+    },
+    {
+      id: 'decorative-inside-busy-control',
+      level: 'should',
+      statement: 'Leave it decorative inside a control that already announces `aria-busy`, such as `Button`.',
+    },
+    {
+      id: 'name-what-loads',
+      level: 'should',
+      statement: 'Name what is loading, not the fact of loading: ‘Loading field kits’, not ‘Loading’.',
+    },
+    {
+      id: 'no-spinner-for-known-amount',
+      level: 'should-not',
+      statement: 'Use it for progress with a known amount, because that is `Progress`.',
+    },
+    {
+      id: 'no-size-past-lg',
+      level: 'should-not',
+      statement: 'Scale it past `lg`, because a page-level wait needs a skeleton, not a bigger spinner.',
+    },
+    {
+      id: 'no-bevel',
+      level: 'should-not',
+      statement:
+        'Bevel it, because it is the one round shape in the system and a cut corner on something that rotates would travel around the edge instead of marking one spot.',
+    },
   ],
 }

@@ -3,7 +3,7 @@
   "name": "checkout-form",
   "type": "registry:item",
   "title": "Checkout form",
-  "description": "Checkout form. Best for: A demo checkout: shipping, delivery and payment in three steps beside the order summary.",
+  "description": "Checkout form. Best for: A demo checkout, with shipping, delivery and payment in three steps beside the order summary.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8"

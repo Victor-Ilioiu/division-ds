@@ -2,10 +2,21 @@
 
 > The navigation down the side of an app. It holds groups of pages, each page with an icon and an optional count or badge. Groups can fold away, there is room for a header and an account line, and its edge can be dragged to make it wider or narrower.
 
-- **Best for:** App navigation down the side: grouped pages with icons and counts.
-- **Not for:** A site header with a few links: use Navbar.
+- **Other names:** Side navigation, Side nav
 - Organism. Source: `src/components/organisms/sidebar/Sidebar.tsx`
 - Rendered docs page: `/components/sidebar`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · App navigation down the side, with grouped pages, icons and counts.
+- **SHOULD NOT** · A site header with a few links. Use [Navbar](navbar.md) instead when there are a few main links across the top of a site.
+
+### Similar components
+
+- Use [NavRail](nav-rail.md) instead when the app has four to eight sections that each swap their own list of pages.
 
 ## Import
 
@@ -32,6 +43,37 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Added to the root classes. Where two Tailwind utility classes clash, the later one wins. className="border-e-0" turns off the inline-end border, where nothing sits beside the Sidebar (in a Sheet, or when your layout draws the line itself). With a resize handle, keep at least 8px of end padding (the Sidebar sets pe-2 itself; more is fine) so the handle never covers an action, and scroll a tall Sidebar from a parent, not with overflow on the Sidebar itself: the handle would scroll away with the items. |
 | `id` | `string` |  | The nav's id, which the resize handle's aria-controls names. One is generated when you give none. |
 | `ref` | `Ref<HTMLElement>` |  | The nav element. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `tone` on `SidebarItemBadge`
+
+The status of an item’s badge, as Badge’s tone: warning for something waiting on the reader.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `neutral` | Inactive, or plain information with no status: a draft, an archived item, a count. | The thing has no state worth colouring, or is switched off. |
+| `signal` | Brand emphasis in orange: a sale, a new feature, the selected thing. Not good or bad news. | The eye should land on it for a reason that is neither success nor failure. |
+| `ok` | Done or healthy: paid, delivered, passing, connected. | A task finished, or a system is working as it should. |
+| `warning` | Degraded or needs attention, while still working: payment due soon, slow sync, low stock. | Someone should look soon, and nothing has failed yet. |
+| `hostile` | Failed or destructive: a declined payment, a failed deploy, a delete that cannot be undone. | Something broke or was refused, or the action destroys data. |
+| `info` | In progress, or neutral news: syncing, scheduled, a tip. | Something is happening or worth knowing, and it is neither good nor bad. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves through whatever you pass in header, then each group in turn: its title when the group can fold, and its action; then each item's link, its action and its fold toggle (named "<label> items"); then the group footer. Items in a folded group or under a folded item are skipped. Then the footer, and last the resize handle when onWidthChange is given. |
+| `Enter` | On an item, follows its link. On a group's title or an item's fold toggle, folds or unfolds it; focus stays on the button, and unfolded items come next in the Tab order. |
+| `Space` | On a group's title or a fold toggle, folds or unfolds it as Enter does, when the key is released; focus stays on the button. On an item's link, Space scrolls the page instead, as on any link. |
+| `ArrowLeft` | On the resize handle, narrows the sidebar by 16 pixels, or 64 with Shift, down to minWidth (200 by default). Focus stays on the handle, whose value gives the new width. In a right-to-left page it widens the sidebar instead. |
+| `ArrowRight` | On the resize handle, widens the sidebar by 16 pixels, or 64 with Shift, up to maxWidth (400 by default). Focus stays on the handle, whose value gives the new width. In a right-to-left page it narrows the sidebar instead. |
+| `Home` | On the resize handle, sets the sidebar to its narrowest, minWidth (200 pixels by default). Focus stays on the handle. |
+| `End` | On the resize handle, sets the sidebar to its widest, maxWidth (400 pixels by default). Focus stays on the handle. |
 
 ## Types and helpers
 
@@ -465,33 +507,23 @@ const closeOnChoose = ({ onClick, ...props }: LinkRenderProps) => (
 </Sheet>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves through each group title that can fold, then each visible item, its action and its fold toggle ("<label> items", which reads as expanded or collapsed). Folded children are skipped. |
-| `Enter` | Follows an item, or folds and unfolds a group or an item's children. |
-| `Space` | Folds and unfolds a group or an item's children. |
-| `←` `→` | On the resize handle: narrower and wider by 16px, by 64px with Shift. |
-| `Home` `End` | On the resize handle: the narrowest and the widest. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Use a description to tell apart items whose labels repeat across groups or projects: the project a pinned task belongs to.
-- Only show counts for things that need attention: open orders, not total products.
-- Keep the group that holds the current page open.
-- On a narrow screen, put the whole sidebar in a Sheet behind a button.
-- Give a badge a label that says what its number counts: { text: '2', tone: 'warning', label: '2 in review' }.
-- Remember the width people drag it to.
-
-## Don't
-
-- Don't write a sentence in a description. A few words: a project, a place, an owner.
-- Don't nest groups inside groups, or items more than one level deep.
-- Don't give the action a second job. It does one thing to its item, such as New task.
-- Don't show a count of zero, or a badge of zero. Leave it off.
-- Don't use a badge for a plain total. It marks something waiting on the reader; a total is a count.
-- Don't rely on icons alone. Every item keeps its label.
+- **SHOULD** · Use a `description` to tell apart items whose labels repeat across groups or projects: the project a pinned task belongs to. (sidebar#description-tells-apart)
+- **SHOULD** · Show counts only for things that need attention: open orders, not total products. (sidebar#counts-need-attention)
+- **SHOULD** · Keep the group that holds the current page open. (sidebar#current-group-open)
+- **SHOULD** · Put the whole sidebar in a `Sheet` behind a button on a narrow screen. (sidebar#sheet-on-narrow-screens)
+- **SHOULD** · Give a badge a `label` that says what its number counts: `{ text: '2', tone: 'warning', label: '2 in review' }`. (sidebar#badge-label)
+- **SHOULD** · Remember the width people drag it to. (sidebar#remember-width)
+- **SHOULD NOT** · Write a sentence in a `description`, because it takes a few words: a project, a place, an owner. (sidebar#no-sentence-description)
+- **SHOULD NOT** · Nest groups inside groups, or items more than one level deep. (sidebar#no-deep-nesting)
+- **SHOULD NOT** · Give the action a second job, because it does one thing to its item, such as New task. (sidebar#no-second-job-for-action)
+- **SHOULD NOT** · Show a count of zero, or a badge of zero; leave it off. (sidebar#no-zero-counts)
+- **SHOULD NOT** · Use a badge for a plain total, because a badge marks something waiting on the reader, and a total is a count. (sidebar#no-badge-for-totals)
+- **MUST NOT** · Rely on icons alone, because every item keeps its label. (sidebar#no-icon-only-items)
+  - Checked by: the type checker, on `src/components/organisms/sidebar/Sidebar.tsx` (TypeScript rejects an item with no `label`: it is required on `SidebarItem`; an empty string still compiles).
 
 ## Anatomy
 

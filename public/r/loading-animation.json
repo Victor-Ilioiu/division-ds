@@ -3,7 +3,7 @@
   "name": "loading-animation",
   "type": "registry:item",
   "title": "Loading animation",
-  "description": "Loading animation. Best for: A wait that takes over a whole panel or page, like a route loading, a report building or a first sync.",
+  "description": "Loading animation. Best for: A wait that takes over a whole panel or page, such as a route loading, a report building or a first sync.",
   "dependencies": [
     "react@^19.2.8",
     "three@^0.186.1"

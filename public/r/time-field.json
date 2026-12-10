@@ -3,7 +3,7 @@
   "name": "time-field",
   "type": "registry:item",
   "title": "Time field",
-  "description": "Time field. Best for: A pickup slot, a meeting start, a shift.",
+  "description": "Time field. Best for: A time of day, such as a pickup slot, a meeting start or a shift.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "radix-ui@^1.6.7",

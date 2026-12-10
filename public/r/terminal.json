@@ -3,7 +3,7 @@
   "name": "terminal",
   "type": "registry:item",
   "title": "Terminal",
-  "description": "Terminal. Best for: A live, interactive process that needs real terminal behaviour: colour, cursor movement, full-screen programs.",
+  "description": "Terminal. Best for: A live, interactive process that needs real terminal behaviour, such as colour, cursor movement and full-screen programs.",
   "dependencies": [
     "@xterm/addon-fit@0.11.0",
     "@xterm/addon-unicode11@0.9.0",

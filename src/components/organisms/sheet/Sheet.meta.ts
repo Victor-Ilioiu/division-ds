@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Sheet',
   title: 'Sheet',
+  aliases: ['Drawer', 'Side sheet', 'Offcanvas'],
   tier: 'organisms',
   slug: 'sheet',
   summary:
@@ -87,22 +88,72 @@ export const meta: ComponentMeta = {
       description: 'Uses its single child as a control that closes the sheet.',
     },
   ],
+  traits: [
+    { id: 'open', traitType: 'state', kind: 'boolean', vocabulary: 'open' },
+    {
+      id: 'side',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'edge',
+      appliesTo: ['SheetContent'],
+      values: ['right', 'left'],
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves to the next control inside the sheet, looping from the last back to the first.' },
-    { keys: ['Shift', 'Tab'], does: 'Moves back, looping from the first to the last.' },
-    { keys: ['Esc'], does: 'Closes it and sends focus back to whatever opened it.' },
+    { key: 'Tab', does: 'On the trigger, the trigger takes focus like any button. Once open, focus is already inside the sheet, on the first control in its body (or on Close when the body has none), and Tab moves to the next control, ending on Close and then looping back to the first; the page behind is inert and never takes focus.' },
+    { key: 'Shift+Tab', does: 'Moves focus to the previous control inside the open sheet, looping from the first back to Close.' },
+    { key: 'Enter', does: 'On the trigger, opens the sheet from its side of the screen and moves focus to its first control. Inside the sheet it acts on the focused control: on Close it closes the sheet and returns focus to whatever opened it; in a form field it submits the form.' },
+    { key: 'Space', does: 'On the trigger, opens the sheet and moves focus inside, as Enter does. Inside, it presses the focused button or ticks the focused checkbox; in a text field it types a space.' },
+    { key: 'Escape', does: 'Closes the sheet and returns focus to whatever opened it: the trigger, or the control that held focus when the sheet opened. If that control is gone, focus goes to the trigger, else to the page toasts or the main region, never to the page body.' },
   ],
-  useWhen: "Filters, navigation on a narrow screen, or one item's details next to a list, sliding in from the side.",
-  notFor: 'A short confirmation: use Dialog or AlertDialog.',
-  dos: [
-    'Use the right side for tools that act on the page, and the left for navigation.',
-    'Keep the apply action at the end of the body, which is where a keyboard user gets to last.',
-    'Close it after a choice that goes to another page.',
-    "Show a toast from inside a sheet when it helps. It appears inside the sheet, screen readers can reach it, and Escape still closes the sheet.",
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'Filters, navigation on a narrow screen, or one item’s details next to a list, sliding in from the side.',
+    },
+    {
+      level: 'should-not',
+      statement: 'A short confirmation.',
+      alternatives: [
+        { to: 'Dialog', note: 'the overlay asks a short question or holds a small task, in the middle of the screen.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't put a second sheet on top of a sheet.",
-    "Don't use a sheet for a two-line confirmation. That's a dialog.",
-    "Don't hide the only way to reach a page inside a sheet on wide screens.",
+  alternatives: [
+    { to: 'SidePanel', note: 'the details stay open beside a board or list that remains usable, rather than sliding over it.' },
+  ],
+  rules: [
+    {
+      id: 'right-for-tools-left-for-nav',
+      level: 'should',
+      statement: 'Use the right side for tools that act on the page, and the left for navigation.',
+    },
+    {
+      id: 'apply-at-the-end',
+      level: 'should',
+      statement: 'Keep the apply action at the end of the body, which is where a keyboard user gets to last.',
+    },
+    {
+      id: 'close-on-navigation',
+      level: 'should',
+      statement: 'Close it after a choice that goes to another page.',
+    },
+    {
+      id: 'toast-inside-sheet',
+      level: 'may',
+      statement:
+        'Show a toast from inside a sheet when it helps, because it appears inside the sheet, screen readers can reach it, and Escape still closes the sheet.',
+    },
+    {
+      id: 'no-sheet-for-confirmation',
+      level: 'should-not',
+      statement: "Use a sheet for a two-line confirmation, because that's a dialog.",
+    },
+    {
+      id: 'no-sheet-only-route',
+      level: 'should-not',
+      statement: 'Hide the only way to reach a page inside a sheet on wide screens.',
+    },
+    { sameAs: 'no-stacked-overlays', level: 'must-not' },
   ],
 }

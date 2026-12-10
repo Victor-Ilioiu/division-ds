@@ -62,21 +62,101 @@ export const meta: ComponentMeta = {
         "Every Radix Checkbox.Root prop except aria-invalid, spread onto the root. aria-invalid is removed from the type, so you can't pass it, instead of being quietly overwritten while the page runs. invalid is the only thing that sets both the attribute and the border. defaultChecked is declared again above, narrowed to boolean.",
     },
   ],
+  traits: [
+    {
+      id: 'checked',
+      traitType: 'state',
+      kind: 'enum',
+      description: 'Whether the box is ticked, when your code controls it. Screen readers hear checked, not checked or mixed.',
+      values: [
+        { id: 'false', description: 'An empty box: the setting it names is switched off.' },
+        { id: 'true', description: 'A tick in the box: the setting it names is switched on.' },
+        {
+          id: 'indeterminate',
+          description: 'A dash in the box, announced as mixed: a parent checkbox whose children are partly ticked.',
+        },
+      ],
+    },
+    {
+      id: 'invalid',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'invalid',
+    },
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+      description: 'Turned off: out of the tab order, it stops toggling and fades to half opacity. Say why in text nearby.',
+    },
+    {
+      id: 'required',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'required',
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves focus to it.' },
-    { keys: ['Space'], does: 'Toggles it.' },
-    { keys: ['Enter'], does: "Nothing. That's how a native checkbox behaves, so it isn't a bug to fix." },
+    { key: 'Tab', does: 'Moves focus to the box in page order, each checkbox its own stop, and the focus ring appears around it. A disabled checkbox is skipped.' },
+    { key: 'Space', does: 'Flips the box when the key is released: unchecked becomes checked, checked becomes unchecked, and indeterminate becomes checked. Focus stays on the box. A controlled checkbox gets the new value in onCheckedChange and shows it once you pass it back.' },
+    { key: 'Enter', does: 'Nothing happens and focus stays on the box: Radix cancels Enter on a checkbox, as a native one ignores it, so it neither flips the box nor submits a form. Use Space.' },
   ],
-  useWhen: 'An on/off choice that applies when the form is saved, or a parent whose children are partly selected.',
-  notFor: 'A setting that takes effect the moment you flip it. Use Switch for that.',
-  dos: [
-    'Give it a real <label htmlFor>, or let FormField do it.',
-    'Use the mixed state for a parent whose children are partly selected.',
-    'Put the label on the right and make it part of the clickable target.',
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'A yes-or-no choice that applies when the form is saved, such as accepting the terms.',
+    },
+    { level: 'should', statement: 'Picking several items from a short list that all fits on screen.' },
+    { level: 'should', statement: 'A parent whose children are partly selected, shown as indeterminate.' },
+    {
+      level: 'should-not',
+      statement: 'A setting that takes effect the moment it is flipped.',
+      alternatives: [
+        { to: 'Switch', note: 'the change applies at once, with no Save.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'One choice from a short set.',
+      alternatives: [
+        { to: 'Radio', note: 'exactly one of the options can be picked.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'Picking several values from a long list.',
+      alternatives: [
+        { to: 'MultiSelect', note: 'the list is too long to show every option at once.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't use a checkbox for something that takes effect right away. That's a Switch.",
-    "Don't rely on the fill colour alone. The tick and the dash are what show the state.",
-    "Don't nest checkbox groups more than one level deep.",
+  rules: [
+    { sameAs: 'label-toggles', level: 'must' },
+    {
+      id: 'mixed-for-partial-parent',
+      level: 'should',
+      statement: 'Use the mixed state for a parent whose children are partly selected.',
+    },
+    {
+      id: 'label-on-the-right',
+      level: 'should',
+      statement: 'Put the label on the right and make it part of the clickable target.',
+    },
+    {
+      id: 'no-checkbox-for-instant-effect',
+      level: 'should-not',
+      statement: 'Use a checkbox for something that takes effect right away, because that is a `Switch`.',
+    },
+    {
+      id: 'no-deep-nested-groups',
+      level: 'should-not',
+      statement: 'Nest checkbox groups more than one level deep.',
+    },
+    {
+      id: 'no-fill-colour-alone',
+      level: 'must-not',
+      statement: 'Rely on the fill colour alone to show the state, because the tick and the dash are what show it.',
+    },
   ],
 }

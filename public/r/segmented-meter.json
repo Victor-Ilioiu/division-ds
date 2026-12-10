@@ -3,7 +3,7 @@
   "name": "segmented-meter",
   "type": "registry:item",
   "title": "Segmented meter",
-  "description": "Segmented meter. Best for: Showing a small count out of a small total, such as 3 of 5 checks passed, where each unit matters.",
+  "description": "Segmented meter. Best for: A small count out of a small total where each unit matters, such as 3 of 5 checks passed.",
   "dependencies": [
     "react@^19.2.8"
   ],

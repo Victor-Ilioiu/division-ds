@@ -4,7 +4,9 @@
 
 Paths starting `public/` are in the Division DS repository. In a project that uses the components, read them online: `public/llms.txt` is `https://victorilioiu.com/systems/division-ds/llms.txt`, and so on. The other procedures named here (`commands/build.md` and the rest) are in the skill: `https://github.com/Victor-Ilioiu/division-ds/blob/main/skills/division-ds/commands/<name>.md`, or `npx division-ds skill` to install them.
 
-Every finding prints `path:line [rule] what was found` and a line saying what to write instead.
+Every finding prints `path:line [kind] what was found (rule division-ds#id)` and a line saying
+what to write instead. The address is the rule it breaks: `public/manifest/rules.json` has it,
+with what else checks it. A props finding without one breaks the component page's props table.
 Do what that line says. Never silence a gate: no new EXEMPT entry, no `token-discipline: allow`
 comment and no ALLOWED_IDIOMS entry to get past one.
 
@@ -17,12 +19,15 @@ comment and no ALLOWED_IDIOMS entry to get past one.
 | `touching-buttons`, "Button-spacing gate FAILED" | Wrap the buttons in one parent with a gap (`flex flex-wrap items-center gap-3`) and move any margin onto it. `DialogFooter` and `CardFooter` already are one. |
 | `[unknown-prop]` "has no prop" | The prop does not exist. Open the page the message names and use a prop from its table. |
 | `[unknown-prop]` "types X away on purpose" | The component sets that attribute itself. Use the prop it names (`label` for a name, `invalid` for an error state). |
-| `[invalid-value]` | The value is not in the prop's union. The message lists the allowed values. |
+| `[invalid-value]` | The value is not in the prop's union. The message lists the allowed values; the page's Variants table says what each one means. |
+| `[combination]` | Two props that do not go together, or one without the prop it needs. The message says why and shows the fix; the page's Combinations section has the wrong code beside the right. |
 | `[ai-in-cta]` | A button says "AI". Name what it does instead: "Summarize", "Draft a reply". |
 | `[assistant-copy]` | An assistant component's label says "answer", "please" or "!". Write "response", drop "please", drop the exclamation point. |
 | "Vocabulary gate FAILED" (this repository only) | Reword the line. If it is an ordinary idiom, ask before adding it to ALLOWED_IDIOMS. |
 | "Agent docs are stale" (this repository only) | Run `npm run agent-docs`, then `npm run verify`. |
 | A props-table test fails in `meta.test.ts` (this repository only) | The `<Name>.meta.ts` table and the real props disagree. Change the table to match the code, both ways. |
+| A traits test fails in `meta.test.ts` (this repository only) | A union value or a boolean has no trait, or a trait lists a value the code dropped. Add or remove it in `traits`, with what the value means and when to use it. |
+| A combination fails in `combos.test.mjs` or `check:rules` (this repository only) | A `combos` entry names a trait or value the component does not have, its fix does not compile, or its `enforcedBy` is wrong: `types` only when the wrong code really fails to compile. |
 | A type error on a component prop | Read the prop's type on its page; for a link that is disabled or busy, render the state directly instead of fighting the type. |
 
 After the fix, run the same command again until it passes.

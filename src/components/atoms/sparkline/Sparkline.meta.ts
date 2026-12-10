@@ -3,12 +3,28 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Sparkline',
   title: 'Sparkline',
+  aliases: ['Mini chart', 'Trend line'],
   tier: 'atoms',
   slug: 'sparkline',
   summary:
     "A small trend line with no axes. It sits beside a Stat or in a table cell. It's plain SVG (Scalable Vector Graphics, the web's format for drawn shapes): one image named by a sentence, with an optional safe band behind it and a square on the last value.",
-  useWhen: "You want the shape of a recent series, not its values. Think of a reading over the last hour.",
-  notFor: "Values people need to read, compare or hover over. Use ChartPanel for those.",
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'The shape of a recent series matters more than its values, such as a reading over the last hour.',
+    },
+    {
+      level: 'should-not',
+      statement: 'Values people need to read, compare or hover over.',
+      alternatives: [
+        { to: 'ChartPanel', note: 'people need the values, the axes or the table, not only the shape.' },
+      ],
+    },
+  ],
+  alternatives: [
+    { to: 'StatusTracker', note: 'each day is up, degraded or down rather than a measured value.' },
+    { to: 'MeterRow', note: 'the values are ranked against one max, not shown over time.' },
+  ],
   anatomy: [
     { part: 'Frame', description: "An inline box. It's 96 x 24 by default, or the container's width with className=\"w-full\"." },
     { part: 'Image', description: "An svg with role=\"img\", named by label. Screen readers (software that reads the page aloud) don't get the points one by one." },
@@ -38,16 +54,58 @@ export const meta: ComponentMeta = {
     { name: 'className', type: 'string', description: 'Goes on the frame.' },
     { name: 'ref', type: 'Ref<HTMLSpanElement>', description: 'Forwarded to the frame.' },
   ],
-  keyboard: [],
-  dos: [
-    "Write the label as the reading a person takes from the shape: the range and the direction.",
-    "Fix min and max when several sparklines sit side by side and have to share a scale.",
-    "Put the current value beside it in text. The line shows the trend, not the number.",
-    "Use a tone for what the trend means (hostile for out of range), and say it in text too.",
+  traits: [
+    {
+      id: 'tone',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'status-tone',
+      description:
+        "The line's colour, meaning what it means on Badge. Neutral draws it in secondary text grey. Say what the trend means in text too.",
+      values: ['neutral', 'signal', 'ok', 'warning', 'hostile', 'info'],
+    },
+    {
+      id: 'showLast',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Puts a 6px square in the line colour on the newest point, hidden from screen readers.',
+      useWhen: 'The latest reading matters more than the rest of the series, as in a live value over the last hour.',
+    },
   ],
-  donts: [
-    "Don't use a sparkline where someone has to read values off it. That's a job for ChartPanel.",
-    "Don't leave the label as a title like \"Temperature\". It's the only thing a screen reader hears.",
-    "Don't colour every sparkline on a page. Neutral is the default for a reason.",
+  keyboard: { none: 'Not focusable: one image named by a sentence, read in place with the value beside it.' },
+  rules: [
+    {
+      id: 'label-is-reading',
+      level: 'must',
+      statement:
+        'Write the `label` as the reading a person takes from the shape (the range and the direction), not a title like "Temperature", because it is the only thing a screen reader hears.',
+    },
+    { sameAs: 'status-with-word', level: 'must' },
+    {
+      id: 'shared-scale',
+      level: 'should',
+      statement: 'Fix `min` and `max` when several sparklines sit side by side and have to share a scale.',
+    },
+    {
+      id: 'value-beside',
+      level: 'should',
+      statement: 'Put the current value beside it in text, because the line shows the trend, not the number.',
+    },
+    {
+      id: 'tone-for-trend',
+      level: 'should',
+      statement: 'Use a `tone` for what the trend means, such as `hostile` for out of range.',
+    },
+    {
+      id: 'no-reading-values',
+      level: 'should-not',
+      statement:
+        'Use a sparkline where someone has to read values off it, because that is a job for `ChartPanel`.',
+    },
+    {
+      id: 'no-tone-on-every-sparkline',
+      level: 'should-not',
+      statement: 'Give every sparkline on a page a tone, because neutral is the default for a reason.',
+    },
   ],
 }

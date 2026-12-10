@@ -3,7 +3,7 @@
   "name": "list-item",
   "type": "registry:item",
   "title": "List item",
-  "description": "List item. Best for: A row people scan in a List: media, a title, meta and one or two actions.",
+  "description": "List item. Best for: A row people scan in a List, with media, a title, meta and one or two actions.",
   "dependencies": [
     "react@^19.2.8"
   ],

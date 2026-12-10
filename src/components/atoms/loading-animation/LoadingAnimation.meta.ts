@@ -67,18 +67,105 @@ export const meta: ComponentMeta = {
         'Every native div prop except role, for the same reason as Spinner: label is the only thing that sets role="status".',
     },
   ],
-  keyboard: [],
-  useWhen: 'A wait that takes over a whole panel or page, like a route loading, a report building or a first sync.',
-  notFor: "A wait inside a button or a line of text: use Spinner. A wait with a known end: use Progress.",
-  dos: [
-    'Use it for a wait that takes over a panel or a page, like a route loading, a report building or a first sync.',
-    'Pass label, and say what is loading: ‘Loading field kits’, not ‘Loading’.',
-    "Pick one dial for each product surface and stick with it. The three are a family. They aren't meant to rotate.",
+  traits: [
+    {
+      id: 'variant',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'Which of the three dials it draws. They share one set of rules, so they read as a family; pick one per product surface.',
+      values: [
+        {
+          id: 'aperture',
+          description: 'Shaded blades stepping round a spinning core, like a lens stopping down.',
+          useWhen: 'The product surface has not chosen a dial yet, or has chosen this one.',
+        },
+        {
+          id: 'gyro',
+          description: 'Nested rings turning against each other.',
+          useWhen: 'The product surface has chosen the gyro dial. Use it for every full-panel wait there.',
+        },
+        {
+          id: 'reticle',
+          description: 'A progress ring filling up from a marker at 12 o’clock.',
+          useWhen: 'The product surface has chosen the reticle dial. Use it for every full-panel wait there.',
+        },
+      ],
+    },
+    {
+      id: 'size',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'The largest square the dial draws in. It shrinks with a smaller container but never grows past this.',
+      values: [
+        { id: 'md', description: 'Up to a 160px square: the everyday size.', useWhen: 'A panel or a card that is waiting on its content.' },
+        { id: 'sm', description: 'Up to a 96px square: the smallest dial.', useWhen: 'A small panel or a narrow column where 160px would crowd the space.' },
+        { id: 'lg', description: 'Up to a 240px square: the largest dial.', useWhen: 'A whole page or route that is loading, with nothing else on screen.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't put it in a button or a line of text. That's Spinner, which doesn't use up a WebGL context.",
-    "Don't show more than a handful at once. Each one uses a WebGL context (one slot of the browser's graphics engine), and browsers cap how many you get.",
-    "Don't rely on the motion. When someone has reduced motion turned on, it shows one still frame, so the label has to carry the meaning.",
-    "Don't use it for a wait with a known end. That's Progress.",
+  keyboard: { none: 'Not focusable: it only shows that a panel is loading, so focus stays wherever it was.' },
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'A wait that takes over a whole panel or page, such as a route loading, a report building or a first sync.',
+    },
+    {
+      level: 'should-not',
+      statement: 'A wait inside a button or a line of text.',
+      alternatives: [
+        { to: 'Spinner', note: 'the wait sits inside a control or a line of text.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'A wait with a known end.',
+      alternatives: [
+        { to: 'Progress', note: 'the work is measurable, so a bar can show how far it has got.' },
+      ],
+    },
+  ],
+  alternatives: [
+    { to: 'Skeleton', note: 'the layout of the coming content is known, so placeholders in its shape can stand in for it.' },
+  ],
+  rules: [
+    {
+      id: 'panel-or-page-waits',
+      level: 'should',
+      statement:
+        'Use it for a wait that takes over a panel or a page, like a route loading, a report building or a first sync.',
+    },
+    {
+      id: 'label-says-what',
+      level: 'should',
+      statement: 'Pass `label`, and say what is loading: ‘Loading field kits’, not ‘Loading’.',
+    },
+    {
+      id: 'one-dial-per-surface',
+      level: 'should',
+      statement:
+        'Pick one dial for each product surface and stick with it, because the three are a family and are not meant to rotate.',
+    },
+    {
+      id: 'no-inline-use',
+      level: 'should-not',
+      statement: 'Put it in a button or a line of text, because that is `Spinner`, which does not use up a WebGL context.',
+    },
+    {
+      id: 'no-known-end',
+      level: 'should-not',
+      statement: 'Use it for a wait with a known end, because that is `Progress`.',
+    },
+    {
+      id: 'no-many-at-once',
+      level: 'must-not',
+      statement:
+        "Show more than a handful at once, because each one uses a WebGL context (one slot of the browser's graphics engine), and browsers cap how many you get.",
+    },
+    {
+      id: 'no-meaning-in-motion',
+      level: 'must-not',
+      statement:
+        'Rely on the motion, because when someone has reduced motion turned on it shows one still frame, so the label has to carry the meaning.',
+    },
   ],
 }

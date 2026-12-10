@@ -2,10 +2,18 @@
 
 > Pairs of a term and its value, all about one thing, in one to three columns. The columns drop away as the space they get narrows. It's a real dl (the HTML description list element): a label in a monospaced font over each value, and a thin line above each pair.
 
-- **Best for:** The fixed fields of one record: serial, firmware, owner, dates.
-- **Not for:** Many records: use DataTable; one headline number: use Stat.
+- **Other names:** Key-value list, Definition list, Property list
 - Molecule. Source: `src/components/molecules/description-list/DescriptionList.tsx`
 - Rendered docs page: `/components/description-list`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · The fixed fields of one record, such as serial, firmware, owner and dates.
+- **SHOULD NOT** · Many records. Use [DataTable](data-table.md) instead when there is more than one record to compare.
+- **SHOULD NOT** · One headline number. Use [Stat](stat.md) instead when one number and how it has moved is the point.
 
 ## Import
 
@@ -25,6 +33,28 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `ref` | `Ref<HTMLDivElement>` |  | Forwarded to the container. |
 | `term (DescriptionListItem)` | `string` |  | Required. The field name: "Serial". |
 | `description (DescriptionListItem)` | `ReactNode` |  | Required. Its value. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `columns`
+
+How many columns the term and value pairs flow into at full width. The count follows the container’s width, not the screen’s, and drops to one when the container is narrow.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `1` (default) | One pair under another in a single column, at every width. | A side panel, a Sheet, or a short list of a few fields. |
+| `2` | Two columns once the container is wide enough, one below that. | A detail page with a dozen or so short fields, where one column leaves the right side empty. |
+| `3` | Up to three columns in a wide container: two at medium width, one when narrow. | A full-width summary with many short values, such as a device’s specifications. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus through any links or buttons you put in the descriptions, pair by pair in source order. The list, its terms and plain-text descriptions are never stops. |
 
 ## Types and helpers
 
@@ -76,23 +106,16 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves to any link or button inside a description. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Order pairs the way someone reads the record: identity first, then state, then dates.
-- Say "None" or "Not set" for an empty value rather than leaving the description blank.
-- Use two or three columns only for short values; long text reads better in one.
-
-## Don't
-
-- Don't use it for a list of records. That's what DataTable is for.
-- Don't put a form field in a description. A record people can edit is a form.
-- Don't repeat a term inside one list.
+- **SHOULD** · Order pairs the way someone reads the record: identity first, then state, then dates. (description-list#reading-order)
+- **SHOULD** · Say "None" or "Not set" for an empty value rather than leaving the description blank. (description-list#say-none)
+- **SHOULD** · Use two or three columns only for short values, because long text reads better in one. (description-list#columns-for-short-values)
+- **SHOULD NOT** · Use it for a list of records, because that is what `DataTable` is for. (description-list#no-list-of-records)
+- **SHOULD NOT** · Put a form field in a description, because a record people can edit is a form. (description-list#no-form-fields)
+- **SHOULD NOT** · Repeat a term inside one list. (description-list#no-repeated-terms)
 
 ## Anatomy
 

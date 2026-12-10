@@ -2,10 +2,22 @@
 
 > The top of a page: the brand, the main links and a few actions. When its container gets narrow, the links move into a menu sheet. Nothing gets cut off, and nothing is hidden for good.
 
-- **Best for:** The top of a site: the brand, up to about six main links and a few actions.
-- **Not for:** App navigation across many grouped pages: use Sidebar.
+- **Other names:** Top bar, App bar, Navigation bar
 - Organism. Source: `src/components/organisms/navbar/Navbar.tsx`
 - Rendered docs page: `/components/navbar`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · The top of a site, with the brand, up to about six main links and a few actions.
+- **SHOULD NOT** · App navigation across many grouped pages. Use [Sidebar](sidebar.md) instead when there are many pages in groups, with icons and counts.
+
+### Similar components
+
+- Use [Footer](footer.md) instead when the links are secondary, such as legal pages, at the bottom of the site.
+- Use [Tabs](tabs.md) instead when the sections are views of one page, not pages of their own.
 
 ## Import
 
@@ -29,6 +41,35 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `collapseBelow` | `'2xl' \| '4xl'` | `'2xl'` | The bar's own width below which the links fold into the menu sheet: 2xl is 42rem, 4xl is 56rem. Pick the one at which the brand, every link and the actions still fit on one row with room to spare. |
 | `className` | `string` |  | Added to the root classes. Where two Tailwind utility classes clash, the later one wins. |
 | `ref` | `Ref<HTMLElement>` |  | The header element. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `collapseBelow`
+
+The bar's own width below which the links fold into the menu sheet. It measures the bar, not the window.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `2xl` (default) | Folds the links when the bar is narrower than 42rem. | A short set of links, so the brand, the links and the actions fit on one row down to 42rem. |
+| `4xl` | Folds the links when the bar is narrower than 56rem. | Four or more links next to a labelled search, which would crowd the row below 56rem. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves through the brand, then each link and menu button in the bar, then the actions. When the bar is narrower than collapseBelow, the links are hidden and the menu button after the actions takes their place. With the menu sheet open, Tab stays inside it, looping through its links, the menuFooter content and Close. |
+| `Shift+Tab` | Moves focus back through the bar the same way. In the open menu sheet it loops from the first link back to Close, never out to the page. |
+| `Enter` | On a link, follows it. On a menu's button in the bar, opens its dropdown with focus on the first entry; on an entry, follows that link, and the dropdown closes with focus back on its button. On the menu button, opens the menu sheet with focus on its first link. A link followed from the sheet closes it, and focus returns to the menu button. |
+| `Space` | On a menu's button or the menu button, opens it as Enter does. On a dropdown entry, follows its link. On a plain link, Space scrolls the page instead, as on any link. |
+| `ArrowDown` | On a menu button in the bar, opens its dropdown with focus on the first entry. In an open dropdown, moves focus to the next entry, stopping at the last. |
+| `ArrowUp` | In an open dropdown, moves focus to the previous entry, stopping at the first. |
+| `Home` | In an open dropdown, moves focus to its first entry. |
+| `End` | In an open dropdown, moves focus to its last entry. |
+| `Escape` | In an open dropdown, closes it and returns focus to its button. In the open menu sheet, closes the sheet and returns focus to the menu button. |
 
 ## Types and helpers
 
@@ -166,25 +207,16 @@ const ACTIONS = (
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves through the brand, each link and the actions, then the menu button when it shows. |
-| `Enter` | Follows a link, or opens the menu. |
-| `Esc` | Closes the menu and sends focus back to its button. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Mark exactly one item as current.
-- Keep actions to icon buttons with names, or one short button.
-- If a page has more than one navbar, give each its own label.
-
-## Don't
-
-- Don't put more than about six links in the bar. Group the rest under a page.
-- Don't hide an action inside the menu that the bar shows at wide widths only.
-- Don't mark a link as current with colour alone. The selected surface, the underline and aria-current all move with it.
+- **MUST** · Mark exactly one item as current. (navbar#one-current-item)
+- **MUST** · Give each navbar its own label when a page has more than one. (navbar#label-each-navbar)
+- **SHOULD** · Keep actions to icon buttons with names, or one short button. (navbar#few-actions)
+- **SHOULD NOT** · Put more than about six links in the bar; group the rest under a page. (navbar#no-more-than-six-links)
+- **SHOULD NOT** · Hide an action inside the menu that the bar shows at wide widths only. (navbar#no-action-only-in-menu)
+- **MUST NOT** · Mark a link as current with colour alone, because the selected surface, the underline and `aria-current` all move with it. (navbar#no-colour-only-current)
 
 ## Anatomy
 

@@ -3,7 +3,7 @@
   "name": "date-presets",
   "type": "registry:item",
   "title": "Date presets",
-  "description": "Date presets. Best for: Reports and logs, where people want the usual periods.",
+  "description": "Date presets. Best for: Reports and logs, where people want the usual periods, such as the last 7 days.",
   "dependencies": [
     "react@^19.2.8"
   ],

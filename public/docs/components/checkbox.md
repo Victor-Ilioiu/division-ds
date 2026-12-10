@@ -2,10 +2,20 @@
 
 > A checkbox with three states: off, on and mixed. Radix (the open-source library of accessible building blocks underneath it) handles the semantics and the keyboard behaviour. The look comes from the system's shape language: a square with no rounding and a tick in ink.
 
-- **Best for:** An on/off choice that applies when the form is saved, or a parent whose children are partly selected.
-- **Not for:** A setting that takes effect the moment you flip it. Use Switch for that.
 - Atom. Source: `src/components/atoms/checkbox/Checkbox.tsx`
 - Rendered docs page: `/components/checkbox`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A yes-or-no choice that applies when the form is saved, such as accepting the terms.
+- **SHOULD** · Picking several items from a short list that all fits on screen.
+- **SHOULD** · A parent whose children are partly selected, shown as indeterminate.
+- **SHOULD NOT** · A setting that takes effect the moment it is flipped. Use [Switch](switch.md) instead when the change applies at once, with no Save.
+- **SHOULD NOT** · One choice from a short set. Use [Radio](radio.md) instead when exactly one of the options can be picked.
+- **SHOULD NOT** · Picking several values from a long list. Use [MultiSelect](multi-select.md) instead when the list is too long to show every option at once.
 
 ## Import
 
@@ -31,6 +41,28 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Merged with the control's classes. If two clash, the later Tailwind utility wins (Tailwind is the CSS framework this system styles with). |
 | `ref` | `Ref<HTMLButtonElement>` |  | Passed through to the Radix root button. |
 | `...rest` | `Omit<CheckboxProps, 'aria-invalid' \| 'defaultChecked'>` |  | Every Radix Checkbox.Root prop except aria-invalid, spread onto the root. aria-invalid is removed from the type, so you can't pass it, instead of being quietly overwritten while the page runs. invalid is the only thing that sets both the attribute and the border. defaultChecked is declared again above, narrowed to boolean. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `checked`: Whether the box is ticked, when your code controls it. Screen readers hear checked, not checked or mixed.
+  - `false`: An empty box: the setting it names is switched off.
+  - `true`: A tick in the box: the setting it names is switched on.
+  - `indeterminate`: A dash in the box, announced as mixed: a parent checkbox whose children are partly ticked.
+- `invalid` (boolean): The value has a problem: sets aria-invalid and shows the invalid border. FormField sets it from its error.
+- `disabled` (boolean): Turned off: out of the tab order, it stops toggling and fades to half opacity. Say why in text nearby.
+- `required` (boolean): The form can not be sent without a value: sets aria-required, so a screen reader says so.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to the box in page order, each checkbox its own stop, and the focus ring appears around it. A disabled checkbox is skipped. |
+| `Space` | Flips the box when the key is released: unchecked becomes checked, checked becomes unchecked, and indeterminate becomes checked. Focus stays on the box. A controlled checkbox gets the new value in onCheckedChange and shows it once you pass it back. |
+| `Enter` | Nothing happens and focus stays on the box: Radix cancels Enter on a checkbox, as a native one ignores it, so it neither flips the box nor submits a form. Use Space. |
 
 ## Examples
 
@@ -122,25 +154,17 @@ function GroupExample() {
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves focus to it. |
-| `Space` | Toggles it. |
-| `Enter` | Nothing. That's how a native checkbox behaves, so it isn't a bug to fix. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Give it a real <label htmlFor>, or let FormField do it.
-- Use the mixed state for a parent whose children are partly selected.
-- Put the label on the right and make it part of the clickable target.
-
-## Don't
-
-- Don't use a checkbox for something that takes effect right away. That's a Switch.
-- Don't rely on the fill colour alone. The tick and the dash are what show the state.
-- Don't nest checkbox groups more than one level deep.
+- **MUST** · Give `Switch`, `Checkbox` and `Radio` an `id` and a `<label htmlFor>`, because they are not `FormField` children. (division-ds#label-toggles)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Forms" line).
+- **SHOULD** · Use the mixed state for a parent whose children are partly selected. (checkbox#mixed-for-partial-parent)
+- **SHOULD** · Put the label on the right and make it part of the clickable target. (checkbox#label-on-the-right)
+- **SHOULD NOT** · Use a checkbox for something that takes effect right away, because that is a `Switch`. (checkbox#no-checkbox-for-instant-effect)
+- **SHOULD NOT** · Nest checkbox groups more than one level deep. (checkbox#no-deep-nested-groups)
+- **MUST NOT** · Rely on the fill colour alone to show the state, because the tick and the dash are what show it. (checkbox#no-fill-colour-alone)
 
 ## Anatomy
 

@@ -18,7 +18,8 @@ Before writing a screen, list its regions and, for each, its states: empty, load
 | You want | Read |
 |---|---|
 | Every component, one line each with best for and not for | `public/llms.txt` |
-| One component: props, examples, keyboard, mistakes | `public/docs/components/<slug>.md` |
+| Whether a component exists: other names, and what is not in this system | `public/docs/components/README.md` |
+| One component: props, examples, keyboard, its rules | `public/docs/components/<slug>.md` |
 | Which token to use for what | `public/llms-tokens.txt` |
 | Shared helpers: form errors, money, links, theme, streamed text | `public/docs/helpers.md` |
 | The same as data | `public/manifest/components.json`, `public/manifest/tokens.json` |
@@ -27,7 +28,7 @@ Outside this repository, read the same files online: `https://victorilioiu.com/s
 
 ## Check your work
 
-- In a project that uses the components: `npx division-ds check <files or dirs>` (the checker is on npm; Node 22 or newer). It flags a raw colour, an invented token, touching buttons, an unknown prop and a value outside a prop's union.
+- In a project that uses the components: `npx division-ds check <files or dirs>` (the checker is on npm; Node 22 or newer). It flags a raw colour, an invented token, touching buttons, an unknown prop, a value outside a prop's union and props that do not go together.
 - In the Division DS repository itself: `npm run verify` (type-check, every gate, the unit tests).
 
 A finding says what to write instead. `commands/fix.md` explains each one.
@@ -51,40 +52,45 @@ A finding says what to write instead. `commands/fix.md` explains each one.
 
 ## Core rules
 
-Each of these is something an agent got wrong or had to guess when it first used the system.
+Each of these is something an agent got wrong or had to guess when it first used the system. Each
+rule has a level, from strongest to weakest MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (as in RFC
+2119), and an address such as `division-ds#focus-ring` that stays the same when the wording
+changes. A component page lists its own rules the same way (`button#one-primary-per-page`) and
+points to these by address rather than repeating them.
 
-**Imports.** Import a component from its own file, by relative path. There is no path alias: the
-docs write `src/components/atoms/button/Button`, and from `src/pages/Screen.tsx` that is
-`'../components/atoms/button/Button'`. Helpers work the same way: `src/lib/money` is
-`'../lib/money'` from there. The tier barrels (`components/atoms`, `/molecules`,
-`/organisms`) are for the system's own composition; the organisms barrel pulls the chart library
-into whatever imports it. Icons come from `lucide-react`, with `aria-hidden="true"` unless the
-icon is the only content. Installed with shadcn, paths start `src/division-ds/` instead of `src/`.
+**Imports.** The docs write paths from the repository root (`src/components/atoms/button/Button`);
+installed with shadcn, they start `src/division-ds/` instead of `src/`.
+- **MUST** · Import a component or a helper from its own file by relative path, since there is no path alias: from `src/pages/Screen.tsx`, Button is `'../components/atoms/button/Button'` and `src/lib/money` is `'../lib/money'`. (division-ds#import-own-file)
+- **MUST** · Take icons from `lucide-react` with `aria-hidden="true"` unless the icon is the only content, so a screen reader does not read a picture name beside the label. (division-ds#icons-aria-hidden)
+- **SHOULD NOT** · Import a screen's components from the tier barrels (`components/atoms`, `/molecules`, `/organisms`), because they are for the system's own composition and the organisms barrel pulls the chart library into whatever imports it. (division-ds#no-tier-barrels)
 
-**Colour.** Every colour is a semantic token inside a Tailwind arbitrary value:
-`text-[var(--color-text-primary)]`, `bg-[var(--color-surface-base)]`. Never a hex, never
-`rgb()`, never a Tailwind palette class (`bg-red-500`, `text-white`), never a token name you
-have not seen in `llms-tokens.txt`. An invented name fails silently in the browser and loudly in
-`npm run verify`.
+**Colour.**
+- **MUST** · Write every colour as a semantic token inside a Tailwind arbitrary value, such as `text-[var(--color-text-primary)]` or `bg-[var(--color-surface-base)]`. (division-ds#colour-tokens-only)
+- **MUST NOT** · Write a hex, `rgb()`, a Tailwind palette class (`bg-red-500`, `text-white`) or a token name you have not seen in `llms-tokens.txt`, because an invented name fails silently in the browser and loudly in `npm run verify`. (division-ds#no-literal-colours)
 
 **Providers.** One `<Toaster>` and one `<TooltipProvider>` sit at the root of the app (`AppShell`,
-`DemoLayout` in this repository). Assume both, including for a screen you are writing that is not
-mounted anywhere yet: it will be mounted under one of the two shells. Call `useToast()` freely; do
-not mount a second `Toaster`, and do not drop a toast or a tooltip because you cannot see the
-provider. A project that uses the components mounts both itself (step 4 of `install.md`).
+`DemoLayout` in this repository). A project that uses the components mounts both itself (step 4
+of `install.md`).
+- **SHOULD** · Assume both providers and keep a screen's toasts and tooltips, even when the screen is not mounted anywhere yet, because it will be mounted under one of the two shells. (division-ds#assume-providers)
+- **MAY** · Call `useToast()` from any screen or component under the root. (division-ds#use-toast-freely)
+- **MUST NOT** · Mount a second `Toaster` or `TooltipProvider`. (division-ds#one-provider-each)
 
-**Focus.** Anything focusable that you style yourself gets
-`focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]`.
+**Focus.**
+- **MUST** · Give anything focusable that you style yourself `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]`, so a keyboard user can see where focus is. (division-ds#focus-ring)
 
-**Page title, empty, loading.** Plan these before writing a screen. A page title is `PageHeader`
-(it renders the `h1`). An empty list or result is `EmptyState`; inside a `DataTable`, pass it as
-`emptyMessage`. A loading region is `Skeleton` shapes inside a `SkeletonGroup`; show it through `useDelayedLoading`. The demo's
+**Page title, empty, loading.** Plan these three before writing a screen. The demo's
 `src/demo/states/` files are not part of the system.
+- **SHOULD** · Give a page its title with `PageHeader`, which renders the `h1`. (division-ds#page-title)
+- **SHOULD** · Show an empty list or result with `EmptyState`, passed as `emptyMessage` inside a `DataTable`. (division-ds#empty-state)
+- **SHOULD** · Show a loading region as `Skeleton` shapes inside a `SkeletonGroup`, shown through `useDelayedLoading`. (division-ds#loading-skeleton)
 
-**What the system does not have.** No Popover, no Combobox (single value: use `Select`; several:
-`MultiSelect`). Do not reach into `src/demo/` from a component.
+**What the system does not have.** No Popover and no Combobox. The complete list, each with
+what to use instead, is "Not in this system" in `public/docs/components/README.md`.
+- **MUST NOT** · Build your own Popover or Combobox, because a single value is `Select` and several are `MultiSelect`. (division-ds#no-popover-combobox)
+- **MUST NOT** · Reach into `src/demo/` from a component. (division-ds#no-demo-imports)
 
 **Vocabulary.** Inside this repository, `npm run check:vocabulary` bans a list of words in `src/`,
 `scripts/` and `e2e/` (the list is `scripts/lib/vocabulary.mjs`; it is not published with the
-docs). Run it on sample copy too: an ordinary phrase can match. Products in sample data are
-"replicas". The gate does not apply to a project that only uses the components.
+docs). The gate does not apply to a project that only uses the components.
+- **SHOULD** · Run `npm run check:vocabulary` on sample copy too, because an ordinary phrase can match. (division-ds#vocabulary-sample-copy)
+- **SHOULD** · Call the products in sample data "replicas". (division-ds#sample-replicas)

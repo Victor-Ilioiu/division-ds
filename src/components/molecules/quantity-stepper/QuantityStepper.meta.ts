@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'QuantityStepper',
   title: 'Quantity stepper',
+  aliases: ['Number stepper', 'Spin button'],
   tier: 'molecules',
   slug: 'quantity-stepper',
   summary:
@@ -56,26 +57,82 @@ export const meta: ComponentMeta = {
     },
     { name: 'required', type: 'boolean', description: 'Marks the field as required. FormField sets it.' },
   ],
-  keyboard: [
-    { keys: ['↑', '↓'], does: 'One step.' },
-    { keys: ['Page Up', 'Page Down'], does: 'Ten steps.' },
-    { keys: ['Home', 'End'], does: 'Jumps to the minimum or maximum.' },
-    { keys: ['Enter'], does: 'Confirms what you typed.' },
+  traits: [
     {
-      keys: ['Tab'],
-      does: "Leaves the field and confirms what you typed. Tab doesn't stop on the buttons.",
+      id: 'inputSize',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'control-size',
+      description: 'The height of the field and both buttons, the same steps as Input, so it lines up with other controls in a row.',
+      values: ['md', 'sm'],
+    },
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+      description: 'Turned off: the field and both buttons can not be used. Say why in text nearby.',
+    },
+    { id: 'invalid', traitType: 'state', kind: 'boolean', vocabulary: 'invalid' },
+    { id: 'required', traitType: 'state', kind: 'boolean', vocabulary: 'required' },
+  ],
+  keyboard: [
+    { key: 'Tab', does: "Moves focus to the number field, the only stop: the Decrease and Increase buttons are skipped, since the field's own keys do what they do. Leaving the field confirms what you typed, snapped to the step and kept between min and max. A disabled stepper is skipped." },
+    { key: 'ArrowUp', does: 'Adds one step to the number, starting from what is typed if you are typing, and stops at the largest value the step can reach under max. Focus stays in the field.' },
+    { key: 'ArrowDown', does: 'Takes one step off the number, starting from what is typed if you are typing, and stops at min. Focus stays in the field.' },
+    { key: 'PageUp', does: 'Adds ten steps at once, stopping at the largest value the step can reach under max. Focus stays in the field.' },
+    { key: 'PageDown', does: 'Takes ten steps off at once, stopping at min. Focus stays in the field.' },
+    { key: 'Home', does: 'Sets the number to min. Focus stays in the field.' },
+    { key: 'End', does: 'Sets the number to the largest value the step can reach at or under max (with min 0, max 99 and step 5, that is 95). Focus stays in the field.' },
+    { key: 'Enter', does: 'Confirms the number you typed, snapped to the step and kept between min and max. Focus stays in the field.' },
+  ],
+  whenToUse: [
+    { level: 'should', statement: 'A whole number between real limits, such as a quantity in a cart.' },
+    {
+      level: 'should-not',
+      statement: 'A value that is not a whole number.',
+      alternatives: [
+        { to: 'Input', note: 'the value has decimals or a unit, or no real limits.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'A range of hundreds.',
+      alternatives: [
+        { to: 'Slider', note: 'the range is wide and the rough position matters.' },
+      ],
     },
   ],
-  useWhen: 'A whole number between real limits, such as a quantity in a cart.',
-  notFor: "A value that isn't a whole number: use Input. A range of hundreds: use Slider or Input.",
-  dos: [
-    'Set a real maximum, like the stock level or an order limit, not an arbitrary 99.',
-    "Name the field after the item: 'Speed loader quantity'.",
-    'Show the line total beside it, updating as the value changes.',
-  ],
-  donts: [
-    "Don't use it for values that aren't whole numbers; that's an Input.",
-    "Don't use it for a range of hundreds; that's a Slider or an Input.",
-    "Don't pull the value back inside the limits while someone's still typing.",
+  rules: [
+    {
+      id: 'real-max',
+      level: 'should',
+      statement: 'Set a real maximum, like the stock level or an order limit, not an arbitrary 99.',
+    },
+    {
+      id: 'name-after-item',
+      level: 'should',
+      statement: 'Name the field after the item, such as ‘Speed loader quantity’.',
+    },
+    {
+      id: 'line-total',
+      level: 'should',
+      statement: 'Show the line total beside it, updating as the value changes.',
+    },
+    {
+      id: 'no-fractions',
+      level: 'should-not',
+      statement: 'Use it for values that are not whole numbers, which belong in an `Input`.',
+    },
+    {
+      id: 'no-large-ranges',
+      level: 'should-not',
+      statement: 'Use it for a range of hundreds, which is a `Slider` or an `Input`.',
+    },
+    {
+      id: 'no-clamp-while-typing',
+      level: 'must-not',
+      statement: 'Pull the value back inside the limits while someone is still typing.',
+    },
   ],
 }

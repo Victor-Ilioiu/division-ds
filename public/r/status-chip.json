@@ -3,7 +3,7 @@
   "name": "status-chip",
   "type": "registry:item",
   "title": "Status chip",
-  "description": "Status chip. Best for: Tagging a row or a value with one short state word in a dense panel, such as NEW beside a list row.",
+  "description": "Status chip. Best for: One short state word beside a row or a value in a dense panel, such as NEW beside a list row.",
   "dependencies": [
     "react@^19.2.8"
   ],

@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'DatePicker',
   title: 'Date picker',
+  aliases: ['Date input'],
   tier: 'molecules',
   slug: 'date-picker',
   summary:
@@ -57,26 +58,131 @@ export const meta: ComponentMeta = {
     { name: 'numberOfMonths (Calendar)', type: '1 | 2', default: '1', description: 'Months side by side, stacked on narrow screens.' },
     { name: 'autoFocus (Calendar)', type: 'boolean', default: 'false', description: 'Moves focus to the picked day, or today, when the calendar appears.' },
   ],
+  traits: [
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+      appliesTo: ['DatePicker', 'DateField'],
+      description:
+        'Turned off: the segments can not be typed into and the calendar button can not open, and assistive tech says it is unavailable. Say why in text nearby.',
+    },
+    {
+      id: 'invalid',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'invalid',
+      appliesTo: ['DatePicker', 'DateField'],
+      description:
+        'The date has a problem: sets aria-invalid and shows the invalid border. FormField sets it from its error. A typed date outside min and max, or one isDateDisabled rejects, does the same on its own.',
+    },
+    {
+      id: 'required',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'required',
+      appliesTo: ['DatePicker', 'DateField'],
+    },
+    {
+      id: 'showToday',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'A Today button under the calendar, shown only when today can be picked. On by default.',
+      useWhen: 'Keep it on for most dates. Turn it off when today is never the answer, such as a date of birth.',
+    },
+    {
+      id: 'bare',
+      traitType: 'variant',
+      kind: 'boolean',
+      appliesTo: ['DateField'],
+      description: 'Drops the field’s own border, fill, padding and focus ring, so a container can draw one around several fields.',
+      useWhen: 'Two or more dates share one border, as in DateRangePicker.',
+    },
+    {
+      id: 'numberOfMonths',
+      traitType: 'variant',
+      kind: 'enum',
+      appliesTo: ['Calendar'],
+      description: 'How many months the calendar shows side by side. They stack on narrow screens.',
+      values: [
+        { id: '1', description: 'A single month grid, named by the month in the header.', useWhen: 'Picking a single date, as in DatePicker.' },
+        {
+          id: '2',
+          description: 'Two consecutive months next to each other, each with its own visible month name.',
+          useWhen: 'Picking a range, which often crosses the end of a month. DateRangePicker shows two.',
+        },
+      ],
+    },
+  ],
   keyboard: [
-    { keys: ['0–9'], does: 'Types into the focused segment and moves on once it is full.' },
-    { keys: ['↑', '↓'], does: 'In the field: one more or one less in the segment. In the calendar: a week earlier or later.' },
-    { keys: ['←', '→'], does: 'In the field: the previous or next segment. In the calendar: the day before or after.' },
-    { keys: ['Backspace'], does: 'Clears the segment, or moves back when it is already empty.' },
-    { keys: ['Page Up', 'Page Down'], does: 'The same day a month earlier or later. With Shift, a year.' },
-    { keys: ['Home', 'End'], does: 'The first or last day of the week.' },
-    { keys: ['Enter', 'Space'], does: 'Picks the focused day and closes the calendar.' },
-    { keys: ['Esc'], does: 'Closes the calendar without a change.' },
+    { key: 'Tab', does: 'Moves focus through the day, month and year segments, in the order the locale writes them, then to the calendar button. In the open calendar the order is Previous month, Next month, the grid (one stop, on the focused day), then Today. Tabbing out of the calendar closes it and leaves focus where Tab put it. A disabled picker has no stops.' },
+    { key: '0–9', does: 'In a segment: types the digit. Focus moves to the next segment by itself once this one is full, or once no second digit could fit (a 4 in the day is the 4th). A whole, real date fires onValueChange.' },
+    { key: 'ArrowUp', does: "In a segment: adds one, wrapping from the highest day or month back to 1; an empty segment takes today's value. In the calendar: moves focus to the same weekday a week earlier, never before min." },
+    { key: 'ArrowDown', does: "In a segment: takes one away, wrapping from 1 to the highest day or month; an empty segment takes today's value. In the calendar: moves focus to the same weekday a week later, never after max." },
+    { key: 'ArrowLeft', does: 'In a segment: moves focus to the previous segment, and does nothing on the first. In the calendar: moves focus to the day before, turning the month when needed.' },
+    { key: 'ArrowRight', does: 'In a segment: moves focus to the next segment, and does nothing on the last. In the calendar: moves focus to the day after, turning the month when needed.' },
+    { key: 'Backspace', does: 'In a segment: clears it, and focus stays there. On a segment that is already empty, moves focus to the previous segment instead.' },
+    { key: 'Delete', does: 'In a segment: clears it, and focus stays there, even when it is already empty.' },
+    { key: '/', does: 'In a segment: moves focus to the next segment, so a date can be typed with its separators (6/12/2026).' },
+    { key: '.', does: 'In a segment: moves focus to the next segment, so a date can be typed as 06.12.2026.' },
+    { key: '-', does: 'In a segment: moves focus to the next segment, so a date can be typed as 2026-12-06.' },
+    { key: 'Space', does: 'In a segment: moves focus to the next segment, like a separator. On the calendar button: opens the calendar when the key is released, like Enter. On a day or on Today: picks it when the key is released, closing the calendar and returning focus to the calendar button.' },
+    { key: 'Enter', does: 'On the calendar button: opens the calendar with focus on the picked day, or on today (kept within min and max) when the field is empty. On a day: picks it, fills the field, closes the calendar and returns focus to the calendar button; an unavailable day does nothing. On Today: picks today the same way. On Previous month or Next month: shows that month, and focus stays on the button.' },
+    { key: 'PageUp', does: 'In the calendar: moves focus to the same day a month earlier, and the months shown follow.' },
+    { key: 'PageDown', does: 'In the calendar: moves focus to the same day a month later, and the months shown follow.' },
+    { key: 'Shift+PageUp', does: 'In the calendar: moves focus to the same day a year earlier, and the months shown follow.' },
+    { key: 'Shift+PageDown', does: 'In the calendar: moves focus to the same day a year later, and the months shown follow.' },
+    { key: 'Home', does: "In the calendar: moves focus to the first day of the focused day's week (the week starts on the locale's first day, or weekStartsOn)." },
+    { key: 'End', does: "In the calendar: moves focus to the last day of the focused day's week." },
+    { key: 'Escape', does: 'With the calendar open: closes it without changing the date, and returns focus to the calendar button.' },
   ],
-  useWhen: 'One date: a delivery day, a deadline, a birthday.',
-  notFor: 'A range: DateRangePicker. A time: TimeField.',
-  dos: [
-    "Store and send the 'YYYY-MM-DD' value as it is. It has no time zone, so it can't shift by a day.",
-    'Set min and max to the real limits, so days nobody can book are struck through rather than refused after the fact.',
-    'Wrap it in a FormField for a visible label, help text and errors.',
+  whenToUse: [
+    { level: 'should', statement: 'One date, such as a delivery day, a deadline or a birthday, inside a FormField.' },
+    {
+      level: 'should-not',
+      statement: 'A range of dates.',
+      alternatives: [
+        { to: 'DateRangePicker', note: 'the person picks a start date and an end date.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'A time of day.',
+      alternatives: [
+        { to: 'TimeField', note: 'the value is a time, such as a pickup slot.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't convert the value with new Date('2026-11-14'): that reads it as midnight UTC and can show the day before in the Americas.",
-    "Don't hide unavailable days. Struck through and announced, they explain themselves.",
-    "Don't use it for a date of birth without setting max to today.",
+  rules: [
+    {
+      id: 'keep-iso-value',
+      level: 'must',
+      statement:
+        "Store and send the `'YYYY-MM-DD'` value as it is, because it has no time zone and so cannot shift by a day.",
+    },
+    {
+      id: 'real-min-max',
+      level: 'should',
+      statement:
+        'Set `min` and `max` to the real limits, so days nobody can book are struck through rather than refused after the fact.',
+    },
+    { sameAs: 'date-picker', level: 'should' },
+    {
+      id: 'birth-date-max',
+      level: 'should',
+      statement: 'Set `max` to today when the picker takes a date of birth.',
+    },
+    {
+      id: 'no-hidden-days',
+      level: 'should-not',
+      statement: 'Hide unavailable days, because struck through and announced, they explain themselves.',
+    },
+    {
+      id: 'no-new-date',
+      level: 'must-not',
+      statement:
+        "Convert the value with `new Date('2026-11-14')`, because that reads it as midnight UTC and can show the day before in the Americas.",
+    },
   ],
 }

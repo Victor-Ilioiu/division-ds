@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { axeClean } from '../../test/axe'
 import { ComponentDocs } from './ComponentDocs'
 import { Example } from './Example'
@@ -10,21 +11,36 @@ import type { ComponentMeta } from './meta'
 const meta: ComponentMeta = {
   name: 'Thing',
   title: 'Thing',
+  aliases: ['Widget', 'Gizmo'],
   tier: 'atoms',
   slug: 'thing',
   summary: 'A thing.',
-  useWhen: 'Naming a thing.',
-  notFor: 'Several things: use Things.',
-  requires: ['One provider at the root.'],
-  pitfalls: [
-    { wrong: '<Thing />', right: '<Thing label="Go" />', why: 'It needs a name.' },
-    { wrong: '<Thing a />', right: '<Thing b />', why: 'Use b.' },
+  whenToUse: [
+    { level: 'should', statement: 'Naming a thing.' },
+    { level: 'should-not', statement: 'Naming several things at once.', alternatives: [{ to: 'Things', note: 'there is more than one thing.' }] },
   ],
+  requires: ['One provider at the root.'],
   anatomy: [{ part: 'Box', description: 'The box.' }],
-  props: [{ name: 'label', type: 'string', description: 'Its name.' }],
-  keyboard: [],
-  dos: ['Name it.'],
-  donts: ['Leave it bare.'],
+  props: [
+    { name: 'label', type: 'string', description: 'Its name.' },
+    { name: 'tone', type: "'neutral' | 'ok'", default: "'neutral'", description: 'Its status.' },
+  ],
+  traits: [
+    { id: 'tone', traitType: 'variant', kind: 'enum', vocabulary: 'status-tone', values: ['neutral', 'ok'] },
+    { id: 'disabled', traitType: 'state', kind: 'boolean', vocabulary: 'disabled' },
+  ],
+  keyboard: { none: 'Not focusable: a test fixture with nothing to operate.' },
+  rules: [
+    { sameAs: 'focus-ring', level: 'must' },
+    { id: 'name-it', level: 'must', statement: 'Give it a name, so a screen reader can say what it is.', example: { right: '<Thing label="Go" />' } },
+    {
+      id: 'short-name',
+      level: 'should',
+      statement: 'Keep the name to a `word` or two.',
+      checks: [{ kind: 'programmatic', href: 'src/components/atoms/button/Button.test.tsx', role: 'test', note: 'a long name fails' }],
+    },
+    { id: 'no-a', level: 'must-not', statement: 'Pass `a`, because it was replaced by `b`.', example: { wrong: '<Thing a />', right: '<Thing b />' } },
+  ],
 }
 
 describe('Example', () => {
@@ -66,11 +82,13 @@ describe('Example', () => {
 describe('ComponentDocs, from metadata', () => {
   const page = () =>
     render(
-      <Toaster>
-        <ComponentDocs meta={meta}>
-          <Example caption="Plain">content</Example>
-        </ComponentDocs>
-      </Toaster>
+      <MemoryRouter>
+        <Toaster>
+          <ComponentDocs meta={meta}>
+            <Example caption="Plain">content</Example>
+          </ComponentDocs>
+        </Toaster>
+      </MemoryRouter>
     )
 
   it('links its markdown twin', () => {
@@ -104,14 +122,33 @@ describe('ComponentDocs, from metadata', () => {
     vi.unstubAllGlobals()
   })
 
-  it('says what it is best for and not for, under the summary', () => {
+  it('opens with when to use it, each situation tagged, the alternative a link with its condition', () => {
     page()
-    const best = screen.getByText('Naming a thing.')
-    expect(best.tagName).toBe('DD')
-    expect(best.previousElementSibling).toHaveTextContent('Best for')
-    const not = screen.getByText('Several things: use Things.')
-    expect(not.previousElementSibling).toHaveTextContent('Not for')
-    expect(best.compareDocumentPosition(screen.getByRole('heading', { level: 1 }))).toBe(Node.DOCUMENT_POSITION_PRECEDING)
+    const headings = screen.getAllByRole('heading', { level: 2 }).map(heading => heading.textContent)
+    expect(headings.findIndex(text => /When to use/.test(text ?? ''))).toBeLessThan(headings.findIndex(text => /Examples/.test(text ?? '')))
+    const should = screen.getByText('Naming a thing.').closest('li')!
+    expect(should).toHaveTextContent('SHOULD')
+    const not = screen.getByText('Naming several things at once.').closest('li')!
+    expect(not).toHaveTextContent('SHOULD NOT')
+    expect(not).toHaveTextContent('Use Things instead when there is more than one thing.')
+    expect(screen.getByRole('link', { name: 'Things' })).toHaveAttribute('href', '/components/things')
+  })
+
+  it('names its other names under the markdown link', () => {
+    page()
+    const other = screen.getByText('Widget, Gizmo')
+    expect(other.tagName).toBe('DD')
+    expect(other.previousElementSibling).toHaveTextContent('Other names')
+  })
+
+  it('lists each variant value with its meaning and use, and the states', () => {
+    page()
+    expect(screen.getByRole('heading', { name: /Variants and states/ })).toBeInTheDocument()
+    const values = screen.getByRole('region', { name: 'Thing tone values' })
+    expect(values).toHaveTextContent('neutralDefault')
+    expect(values).toHaveTextContent('Done or healthy: paid, delivered, passing, connected.')
+    expect(values).toHaveTextContent('A task finished, or a system is working as it should.')
+    expect(screen.getByText(/Turned off: it can not be used/)).toBeInTheDocument()
   })
 
   it('states what the component requires', () => {
@@ -120,12 +157,32 @@ describe('ComponentDocs, from metadata', () => {
     expect(screen.getByText('One provider at the root.')).toBeInTheDocument()
   })
 
-  it('shows each mistake as wrong beside right, each region named once', () => {
+  it('lists the rules strongest first, each with its level as a tag and its address', () => {
     page()
-    expect(screen.getByRole('region', { name: 'tsx, Mistake 1, wrong' })).toHaveTextContent('<Thing />')
-    expect(screen.getByRole('region', { name: 'tsx, Mistake 1, right' })).toHaveTextContent('<Thing label="Go" />')
-    expect(screen.getByRole('region', { name: 'tsx, Mistake 2, right' })).toHaveTextContent('<Thing b />')
-    expect(screen.getByText('It needs a name.')).toBeInTheDocument()
+    const rules = screen.getAllByRole('listitem').filter(item => /#/.test(item.textContent ?? ''))
+    expect(rules.map(item => item.querySelector('span span')?.textContent)).toEqual(['MUST', 'MUST', 'SHOULD', 'MUST NOT'])
+    expect(rules[0]).toHaveTextContent('division-ds#focus-ring · for every screen, from AGENTS.md')
+    expect(rules[1]).toHaveTextContent('Give it a name, so a screen reader can say what it is.thing#name-it')
+    // A code span in the sentence is set as code.
+    expect(screen.getByText('word').tagName).toBe('CODE')
+  })
+
+  it('says what checks a rule, its own checks and those a system rule brings, and nothing under an unchecked one', () => {
+    page()
+    const rules = screen.getAllByRole('listitem').filter(item => /#/.test(item.textContent ?? ''))
+    // focus-ring's checks come from system-rule-checks.ts: the review checklist's Focus line.
+    expect(rules[0]).toHaveTextContent('Checked by: a person, with skills/division-ds/commands/review.md')
+    expect(rules[2]).toHaveTextContent('Checked by: test src/components/atoms/button/Button.test.tsx (a long name fails).')
+    expect(rules[1]).not.toHaveTextContent('Checked by')
+    expect(rules[3]).not.toHaveTextContent('Checked by')
+  })
+
+  it("shows a rule's code, wrong beside right, each region named once by the rule's address", () => {
+    page()
+    expect(screen.getByRole('region', { name: 'tsx, thing#name-it, right' })).toHaveTextContent('<Thing label="Go" />')
+    expect(screen.queryByRole('region', { name: 'tsx, thing#name-it, wrong' })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'tsx, thing#no-a, wrong' })).toHaveTextContent('<Thing a />')
+    expect(screen.getByRole('region', { name: 'tsx, thing#no-a, right' })).toHaveTextContent('<Thing b />')
   })
 
   it('is axe clean', async () => {

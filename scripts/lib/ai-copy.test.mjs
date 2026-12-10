@@ -57,4 +57,15 @@ describe('checkText', () => {
     expect(findings).toMatchObject([{ gate: 'ai-copy', rule: 'ai-in-cta', line: 1 }])
     expect(checkText('const x = "<Button>Ask AI</Button>"', 'data.ts', new Map(), [])).toEqual([])
   })
+
+  it('names the rule each finding breaks, by its address', () => {
+    const at = (text, path = 'Screen.tsx') => checkText(text, path, new Map(), ['--color-text-primary']).map(f => [f.rule, f.address])
+    expect(at('<Button>Ask AI</Button>')).toEqual([['ai-in-cta', 'division-ds#no-ai-label']])
+    expect(at('<PromptInput label="Your answer" />')).toEqual([['assistant-copy', 'division-ds#say-response']])
+    expect(at('<PromptInput label="Ask, please" />')).toEqual([['assistant-copy', 'division-ds#no-please']])
+    expect(at('<div className="bg-red-500" />')).toEqual([['palette-class', 'division-ds#no-literal-colours']])
+    expect(at('<div style={{ color: "var(--color-text-primry)" }} />')).toEqual([['unknown-token', 'division-ds#no-literal-colours']])
+    expect(at('<div>\n  <Button>A</Button>\n  <Button>B</Button>\n</div>')).toEqual([['touching-buttons', 'division-ds#button-gap']])
+    for (const finding of checkText('<Button>Ask AI</Button>', 'Screen.tsx', new Map(), [])) expect(finding.text).toContain('(rule division-ds#no-ai-label)')
+  })
 })

@@ -3,7 +3,7 @@
   "name": "chart-panel",
   "type": "registry:item",
   "title": "Chart panel",
-  "description": "Chart panel. Best for: One chart (a line over time, bars by category, a donut of one whole, or a radar of several measures) with a summary sentence and the numbers as a table.",
+  "description": "Chart panel. Best for: One chart, such as a line over time, bars by category, a donut of one whole or a radar of several measures, with a summary sentence and the numbers as a table.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8",

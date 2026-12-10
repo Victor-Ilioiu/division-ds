@@ -3,12 +3,36 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Timeline',
   title: 'Timeline',
+  aliases: ['Activity feed'],
   tier: 'molecules',
   slug: 'timeline',
   summary:
     'Events in time order down a vertical line. Each one has a square marker with an icon, a title line, a time and an optional body. You can group them by day, or not.',
-  useWhen: 'A record of what happened to one thing, newest or oldest first: a shipment, a depot, an account.',
-  notFor: 'Steps of a flow someone is going through: use Stepper. Rows people sort and compare: use DataTable.',
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'A record of what happened to one thing, newest or oldest first, such as a shipment, a depot or an account.',
+    },
+    {
+      level: 'should-not',
+      statement: 'Steps of a flow someone is going through.',
+      alternatives: [
+        { to: 'Stepper', note: 'the person is in the middle of a flow of steps.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'Rows people sort and compare.',
+      alternatives: [
+        { to: 'DataTable', note: 'people sort and compare the entries across columns.' },
+      ],
+    },
+  ],
+  alternatives: [
+    { to: 'LogFeed', note: 'the events are a running stream from a system and only the last few matter.' },
+    { to: 'CommentThread', note: 'people discuss the item, rather than recording what happened to it.' },
+    { to: 'ChatThread', note: 'the record is a conversation with an assistant.' },
+  ],
   anatomy: [
     { part: 'List', description: 'An ol (numbered list element) named by label. It holds items, groups, or both.' },
     { part: 'Group', description: 'A list item with a heading in a monospaced font, a thin line running to the edge, and its own ol.' },
@@ -36,19 +60,61 @@ export const meta: ComponentMeta = {
     { name: 'timeLabel (TimelineItem)', type: 'string', description: 'Required. What people see, for example "09:40" or "Mon 12 Oct".' },
     { name: 'details (TimelineItem)', type: 'ReactNode', description: 'Extra information, folded away behind a "Show details" button.' },
   ],
+  traits: [
+    {
+      id: 'level',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'heading-level',
+      appliesTo: ['TimelineGroup'],
+      description:
+        'Which heading element the group title renders. The look stays the same at every level; pick the one below the heading the timeline sits under.',
+      values: ['3', '2', '4'],
+    },
+    {
+      id: 'tone',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'status-tone',
+      appliesTo: ['TimelineItem'],
+      description:
+        'The status of one event, as the colour of its marker’s icon and outline, with Badge’s meanings. The title still says it in words.',
+      values: ['neutral', 'signal', 'ok', 'warning', 'hostile', 'info'],
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves to each "Show details" button, and to any link inside an event.' },
-    { keys: ['Enter', 'Space'], does: 'On "Show details": shows or hides the details.' },
+    { key: 'Tab', does: 'Moves through the events in time order, stopping on anything focusable you put in an event (a link in its title, meta or body) and on its "Show details" button when it has details. Hidden details are skipped until they are shown. The list, the markers and the times are never stops.' },
+    { key: 'Enter', does: 'On "Show details", opens the details under the button, which then reads "Hide details"; on "Hide details", closes them. Focus stays on the button either way.' },
+    { key: 'Space', does: 'On "Show details" or "Hide details", does the same as Enter when the key is released, and focus stays on the button.' },
   ],
-  dos: [
-    'Label the timeline for what it records, for example "Activity on Depot 4".',
-    'Group by day once there are more than a handful of events.',
-    'Keep the title to one line and put the rest in the body or details.',
-    'Pick a tone for what the event means (ok for done, hostile for failed), and say it in the title too.',
-  ],
-  donts: [
-    "Don't use a Timeline for a flow someone is going through. That's what Stepper is for.",
-    "Don't put the only copy of something important in details.",
-    "Don't colour every marker. Neutral is the default for a reason.",
+  rules: [
+    { sameAs: 'status-with-word', level: 'must' },
+    {
+      id: 'label-what-it-records',
+      level: 'should',
+      statement: 'Label the timeline for what it records, for example "Activity on Depot 4".',
+    },
+    { id: 'group-by-day', level: 'should', statement: 'Group by day once there are more than a handful of events.' },
+    {
+      id: 'one-line-title',
+      level: 'should',
+      statement: 'Keep the title to one line, and put the rest in the body or `details`.',
+    },
+    { sameAs: 'tone-by-meaning', level: 'should' },
+    {
+      id: 'no-flows',
+      level: 'should-not',
+      statement: 'Use a `Timeline` for a flow someone is going through, because that is what `Stepper` is for.',
+    },
+    {
+      id: 'no-only-copy-in-details',
+      level: 'should-not',
+      statement: 'Put the only copy of something important in `details`.',
+    },
+    {
+      id: 'no-colour-every-marker',
+      level: 'should-not',
+      statement: 'Colour every marker, because neutral is the default for a reason.',
+    },
   ],
 }

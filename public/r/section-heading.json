@@ -3,7 +3,7 @@
   "name": "section-heading",
   "type": "registry:item",
   "title": "Section heading",
-  "description": "Section heading. Best for: Opening a section of a page, at the level that carries on the outline.",
+  "description": "Section heading. Best for: Opening a section of a page, at the heading level that carries on the outline.",
   "dependencies": [
     "react@^19.2.8"
   ],

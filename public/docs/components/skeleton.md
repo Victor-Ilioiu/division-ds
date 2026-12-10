@@ -2,10 +2,24 @@
 
 > A loading placeholder shaped like the content it stands in for: lines of text, a cut-corner block, or an Avatar’s footprint. The shapes themselves are silent. SkeletonGroup is what tells people the region is loading.
 
-- **Best for:** A region whose content is loading, shown as placeholders in its shape inside one SkeletonGroup.
-- **Not for:** A busy button: use Button loading. A wait under a few hundred milliseconds: show nothing.
+- **Other names:** Shimmer, Loading placeholder
 - Atom. Source: `src/components/atoms/skeleton/Skeleton.tsx`
 - Rendered docs page: `/components/skeleton`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A region whose content is loading, shown as placeholders in its shape inside one SkeletonGroup.
+- **SHOULD NOT** · A busy button or a wait inside a line of text. Use [Spinner](spinner.md) instead when the wait sits inside a control or a line of text; a busy Button takes `loading`, which shows one.
+- **SHOULD NOT** · A wait under a few hundred milliseconds, which shows nothing at all.
+
+### Similar components
+
+- Use [LoadingAnimation](loading-animation.md) instead when the wait takes over a whole panel or page and the layout of what comes is not known yet.
+- Use [Progress](progress.md) instead when the work is measurable and the person waits for it to finish.
+- Use [EmptyState](empty-state.md) instead when the load has finished and there is nothing to show.
 
 ## Import
 
@@ -29,6 +43,34 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className (SkeletonGroup)` | `string` |  | Lay the placeholders out here, the way the real content will be laid out. |
 | `ref (SkeletonGroup)` | `Ref<HTMLDivElement>` |  | Passed through to the container. |
 | `...rest (SkeletonGroup)` | `HTMLAttributes<HTMLDivElement>` |  | Every native div prop. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `shape`
+
+Which kind of content the placeholder stands in for.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `text` (default) | 12px bars, 8px apart and full width, one per line; with several, the last is three fifths wide. | A heading, a sentence or a paragraph is loading. Set lines to match. |
+| `block` | A rectangle with the 8px cut corner, sized by className, at least 24px tall. | An image, a chart, a card or any other box is loading. |
+| `avatar` | An Avatar's exact square footprint, at the size set by size. | An Avatar is loading. Give it the size the real Avatar will have. |
+
+### `size`
+
+The avatar shape's size, matching Avatar's size prop. The other shapes ignore it.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `md` (default) | A 36px square with a cut corner, like a md Avatar. | The real Avatar is md: a list row, a comment or a card header. |
+| `sm` | A 24px square with no cut corner, like a sm Avatar. | The real Avatar is sm: inline with text or in a table cell. |
+| `lg` | A 48px square with a cut corner, like a lg Avatar. | The real Avatar is lg: a profile header. |
+
+## Keyboard
+
+Takes no keyboard input. Not focusable: a placeholder with nothing to operate, which SkeletonGroup announces as loading.
 
 ## Examples
 
@@ -92,26 +134,25 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 </SkeletonGroup>
 ```
 
-## Keyboard
+## Rules
 
-Not focusable. No keyboard behaviour of its own.
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
+- **MUST** · Wrap one region’s placeholders in one `SkeletonGroup` and remove it when the content arrives, because every shape is `aria-hidden`, so without the group a screen reader hears nothing at all while the region loads. (skeleton#one-group-per-region)
+- **SHOULD** · Name what’s loading in the group label: Loading orders, not just Loading. (skeleton#name-what-loads)
+- **SHOULD** · Match the layout of the real content, so nothing jumps when it replaces the placeholder. (skeleton#match-real-layout)
+- **SHOULD** · Use `shape="avatar"` with the size the real `Avatar` will have. (skeleton#avatar-size)
+- **SHOULD** · Show the placeholders through `useDelayedLoading` (`src/lib`), which holds them back for 200ms and keeps them for 300ms once shown. (skeleton#use-delayed-loading)
+- **SHOULD** · Fade the content in with `anim-arrive`, or `anim-list-in` on a list, for the first load only. (skeleton#fade-in-first-load)
+- **SHOULD NOT** · Round a skeleton or draw a circle, because the system has square corners and `Avatar` is a square too. (skeleton#no-round-shapes)
+  - Checked by: the type checker, on `src/components/atoms/skeleton/Skeleton.tsx` (TypeScript rejects `shape="circle"`: the union is text, block and avatar; a `rounded-*` class in `className` still compiles); then lint rule `scripts/lib/props-validator.mjs` (`invalid-value` in `division-ds check` and `validate_code`: a `shape` outside text, block and avatar; a `rounded-*` class is not caught).
+- **SHOULD NOT** · Put a skeleton on a busy button or control, because a busy `Button` takes `loading`. (skeleton#no-skeleton-on-busy-control)
+- **SHOULD NOT** · Show a skeleton for a wait under a few hundred milliseconds, because the flash is worse than the wait. (skeleton#no-short-wait-skeleton)
+- **MUST NOT** · Nest one `SkeletonGroup` inside another, because one busy region gets one announcement. (skeleton#no-nested-groups)
 
-- Wrap one region’s placeholders in one SkeletonGroup, and remove it when the content arrives.
-- Name what’s loading in the group label: Loading orders, not just Loading.
-- Match the layout of the real content, so nothing jumps when it replaces the placeholder.
-- Use shape="avatar" with the size the real Avatar will have.
-- Show the placeholders through useDelayedLoading (src/lib): it holds them back for 200ms and keeps them for 300ms once shown. Fade the content in with anim-arrive, or anim-list-in on a list, for the first load only.
+### Example: skeleton#one-group-per-region
 
-## Don't
-
-- Don't round a skeleton or draw a circle. The system has square corners, and Avatar is a square too.
-- Don't put a skeleton on a busy button or control. A busy Button takes loading.
-- Don't nest one SkeletonGroup inside another. One busy region gets one announcement.
-- Don't show a skeleton for a wait under a few hundred milliseconds. The flash is worse than the wait.
-
-## Common mistakes
+MUST · Wrap one region’s placeholders in one `SkeletonGroup` and remove it when the content arrives, because every shape is `aria-hidden`, so without the group a screen reader hears nothing at all while the region loads.
 
 Wrong:
 
@@ -124,8 +165,6 @@ Right:
 ```tsx
 <SkeletonGroup label="Loading orders"><Skeleton lines={3} /></SkeletonGroup>
 ```
-
-Every shape is aria-hidden, an ARIA (Accessible Rich Internet Applications) attribute that hides it from assistive tech. So without the group, a screen reader, the software that reads the page aloud, hears nothing at all while the region loads.
 
 ## Anatomy
 

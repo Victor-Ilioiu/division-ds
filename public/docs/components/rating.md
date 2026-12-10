@@ -2,10 +2,17 @@
 
 > A score out of five, either shown or collected. The display is one image that a screen reader reads as one sentence. The input is a radio group, because picking a rating means picking one value.
 
-- **Best for:** Showing or collecting a score out of five.
-- **Not for:** Anything that isn't a rating, such as a difficulty grade.
+- **Other names:** Star rating, Stars
 - Molecule. Source: `src/components/molecules/rating/Rating.tsx`
 - Rendered docs page: `/components/rating`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Showing or collecting a score out of five, such as a product review.
+- **SHOULD NOT** · Anything that is not a rating, such as a difficulty grade.
 
 ## Import
 
@@ -34,6 +41,50 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `disabled (RatingInput)` | `boolean` |  | Disables every star. |
 | `className (RatingInput)` | `string` |  | Combined with the root classes. |
 | `ref (RatingInput)` | `Ref<HTMLDivElement>` |  | Passed through to the Radix radiogroup root. It's built straight on that, not on the Radio atom: see the anatomy row above. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `size`
+
+How big the stars of the display are. RatingInput has one size.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `md` (default) | 20px stars, the same as the stars in RatingInput. | The rating stands on its own, like on a product page or in a review. |
+| `sm` | 14px stars, a smaller footprint that sits on one line with body text. | Beside a price or a product name, where 20px stars would outweigh the text. |
+
+### On or off
+
+Boolean props, off by default unless the props table says otherwise.
+
+| Prop | When true | Use when |
+|---|---|---|
+| `showValue` | Prints the rounded number beside the stars in small mono text. Screen readers skip it, since the name already says it. | People compare scores across items, where a number reads faster than counting half stars. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `disabled` on `RatingInput` (boolean): Turned off: no star can be picked, and assistive tech says the group is unavailable. Say why in text nearby.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | On RatingInput, moves into the stars as one stop, landing on the chosen star, or on the first star when none is chosen; the next Tab leaves the group. A disabled RatingInput is skipped. The read-only Rating is never a stop. |
+| `Shift+Tab` | Leaves the stars in one step, back to the control before them, from whichever star has focus. |
+| `ArrowLeft` | Moves focus one star down and chooses it, so the rating drops by one. From the first star it wraps to the last. |
+| `ArrowRight` | Moves focus one star up and chooses it, so the rating rises by one. From the last star it wraps to the first. |
+| `ArrowUp` | The same as ArrowLeft: focus moves one star down and chooses it, wrapping from the first star to the last. |
+| `ArrowDown` | The same as ArrowRight: focus moves one star up and chooses it, wrapping from the last star to the first. |
+| `Home` | Moves focus to the first star without choosing it; press Space to choose it. |
+| `End` | Moves focus to the last star without choosing it; press Space to choose it. |
+| `Space` | Chooses the star that has focus, setting the rating to its number. Focus stays on it. |
+| `Enter` | Does nothing on a star, as in any radio group: choose with Space or the arrow keys. |
 
 ## Examples
 
@@ -77,25 +128,17 @@ function LiveInput() {
 <LiveInput />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves into the group, onto the selected star, or the first one. |
-| `←` `↑` `→` `↓` | One star less (Left or Up) or more (Right or Down), selecting as it goes. It wraps round: past the last star goes to the first, and past the first goes to the last. |
-| `Space` | Selects the focused star. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Name what is rated in the display's label when the surrounding page doesn't.
-- Show the number of reviews next to the stars: "4.5 (212)".
-- Label an input with the action: "Rate the Prism holo sight".
-
-## Don't
-
-- Don't use more than five stars.
-- Don't let hovering over a star select anything.
-- Don't use stars for anything that isn't a rating, such as a difficulty grade.
+- **MUST** · Name what is rated in the display's `label` when the surrounding page doesn't. (rating#name-what-is-rated)
+- **SHOULD** · Show the number of reviews next to the stars: "4.5 (212)". (rating#show-review-count)
+- **SHOULD** · Label an input with the action: "Rate the Prism holo sight". (rating#input-label-is-the-action)
+- **SHOULD NOT** · Use more than five stars. (rating#no-more-than-five-stars)
+- **SHOULD NOT** · Use stars for anything that isn't a rating, such as a difficulty grade. (rating#no-stars-for-non-ratings)
+- **MUST NOT** · Let hovering over a star select anything. (rating#no-select-on-hover)
+  - Checked by: test `src/components/molecules/rating/Rating.test.tsx` ("previews on hover without filling or selecting" fails if hovering a star in `RatingInput` changes the value; a star input built by hand is not covered).
 
 ## Anatomy
 

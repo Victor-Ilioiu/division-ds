@@ -3,7 +3,7 @@
   "name": "panel",
   "type": "registry:item",
   "title": "Panel",
-  "description": "Panel. Best for: Framing content that has no title, body and footer structure: a feature tile, a demo area, or a tile that is one link.",
+  "description": "Panel. Best for: Framing content that has no title, body and footer, such as a feature tile, a demo area or a tile that is one link.",
   "dependencies": [
     "radix-ui@^1.6.7",
     "react@^19.2.8"

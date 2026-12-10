@@ -7,24 +7,6 @@ export const meta: ComponentMeta = {
   slug: 'button',
   summary:
     "The main control for taking an action. It comes in five variants (one of them a button that looks like a text link) and four sizes, with optional icons on either side of the label. It also draws its own focus ring, the outline that shows which control the keyboard is on. The component places that ring for you, because the bevel (the cut corners) would clip one placed anywhere else.",
-  pitfalls: [
-    {
-      wrong: `<div>
-  <Button variant="secondary">Cancel</Button>
-  <Button>Save</Button>
-</div>`,
-      right: `<div className="flex flex-wrap gap-3">
-  <Button variant="secondary">Cancel</Button>
-  <Button>Save</Button>
-</div>`,
-      why: "Buttons render inline-flex, and JSX (the HTML-like syntax React components are written in) drops the whitespace between them, so buttons placed side by side touch. The parent sets the gap. npm run check:button-spacing fails if there isn't one.",
-    },
-    {
-      wrong: `<Button disabled={saving}>Save</Button>`,
-      right: `<Button loading={saving}>Save</Button>`,
-      why: "A busy button stays focusable and tells people it's busy through loading. Native disabled is for an action that isn't available, and it takes the button out of the tab order, so the Tab key skips it.",
-    },
-  ],
   anatomy: [
     {
       part: 'Focus wrapper',
@@ -117,32 +99,294 @@ export const meta: ComponentMeta = {
         'Every native button prop except aria-busy. aria-busy is removed from the types rather than quietly overwritten when the page runs. loading is the only thing that sets it, and a loading button saying aria-busy="false" would be a spinning, aria-disabled control telling assistive tech (screen readers and other tools people with disabilities use) that it\'s idle. children is its own declared prop above, not part of rest.',
     },
   ],
+  traits: [
+    {
+      id: 'variant',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'The fill and border treatment, which says how much the action matters and whether it destroys something.',
+      values: [
+        {
+          id: 'primary',
+          description: 'Filled with the orange signal colour, with a cut corner.',
+          useWhen: 'The one main action on the page, like Save or Dispatch team. At most one per page.',
+        },
+        {
+          id: 'secondary',
+          description: 'No fill, with a 1px control border that follows the cut corner.',
+          useWhen: 'An action beside the primary one, like Cancel or Export.',
+        },
+        {
+          id: 'danger',
+          description: 'Filled with the hostile colour, with a cut corner.',
+          useWhen: 'An action that destroys something and cannot be undone, like Delete project.',
+        },
+        {
+          id: 'ghost',
+          description: 'No fill and no border, in secondary text that turns primary on hover.',
+          useWhen: 'A low-priority action in a toolbar or a row, where a border on every button would be noise.',
+        },
+        {
+          id: 'link',
+          description: 'Looks like a text link: underlined text, no fill, no cut corner and no fixed height. It is still a button.',
+          useWhen: 'An action inside a sentence or next to a heading, like Reset filters, that stays on this page.',
+        },
+      ],
+    },
+    {
+      id: 'tone',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'The colour of a link-variant button. The other variants ignore it.',
+      values: [
+        {
+          id: 'signal',
+          description: 'Orange signal text, underlined at rest, with a thicker underline on hover.',
+          useWhen: 'An action in running text that should read as a link.',
+        },
+        {
+          id: 'neutral',
+          description: 'Primary text with no underline until hover or keyboard focus.',
+          useWhen: 'A clickable title on a kanban card or a list row, where a column of orange links would be too loud.',
+        },
+      ],
+    },
+    {
+      id: 'size',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'control-size',
+      description: 'The button height, shared with the form controls so a row lines up. The link variant ignores it and takes the size of the text around it.',
+      values: ['md', 'xs', 'sm', 'lg'],
+    },
+    {
+      id: 'fullWidth',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Stretches the button and its focus wrapper across the width of their container.',
+      useWhen: 'A narrow column or a phone layout where the button is the only action in its row, like a sign-in form.',
+    },
+    {
+      id: 'asChild',
+      traitType: 'variant',
+      kind: 'boolean',
+      description:
+        'Renders the one child element, such as an anchor or a router link, with the button’s look in place of a `<button>`, so what goes somewhere stays a real link.',
+      useWhen: 'The control goes to another page or address but should look like a button, like a Get started link.',
+    },
+    {
+      id: 'loading',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'loading',
+      description:
+        'Waiting for the action to finish: a spinner replaces the start icon, aria-busy and aria-disabled are set, and the click and form submit are blocked. The button stays focusable.',
+    },
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+    },
+  ],
+  combos: [
+    {
+      subject: 'asChild',
+      level: 'must-not',
+      items: ['loading', 'disabled'],
+      note: 'A link cannot be busy or disabled, so the `asChild` path removes `loading`, `disabled` and `loadingLabel` from the types rather than letting them do nothing.',
+      enforcedBy: 'types',
+      example: {
+        wrong: `<Button asChild loading>
+  <a href="/reports">Open reports</a>
+</Button>`,
+        right: `<Button asChild>
+  <a href="/reports">Open reports</a>
+</Button>`,
+      },
+    },
+    {
+      subject: 'tone',
+      level: 'must',
+      items: ['variant.link'],
+      note: 'Only the link variant reads `tone`, so on any other variant it changes nothing and the button stays orange or grey.',
+      enforcedBy: 'check',
+      example: {
+        wrong: `<Button tone="neutral">Fuel cell order</Button>`,
+        right: `<Button variant="link" tone="neutral">Fuel cell order</Button>`,
+      },
+    },
+    {
+      subject: 'loading',
+      level: 'should-not',
+      items: ['disabled'],
+      note: '`disabled` takes the button out of the tab order, which is what `loading` exists to avoid: a busy button keeps focus and says it is busy.',
+      enforcedBy: 'check',
+      example: {
+        wrong: `<Button loading disabled>Save</Button>`,
+        right: `<Button loading>Save</Button>`,
+      },
+    },
+    {
+      subject: 'size',
+      level: 'should-not',
+      items: ['variant.link'],
+      note: 'The link variant takes the size of the text around it, so a `size` on it does nothing and reads as if it did.',
+      enforcedBy: 'check',
+      example: {
+        wrong: `<Button variant="link" size="sm">Reset filters</Button>`,
+        right: `<Button variant="link">Reset filters</Button>`,
+      },
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves focus to the button. The ring appears on the wrapper.' },
-    { keys: ['Enter'], does: "Activates it. While loading it does nothing, and the caller's onClick doesn't run." },
-    { keys: ['Space'], does: "Activates it. While loading it does nothing, and the caller's onClick doesn't run." },
+    {
+      key: 'Tab',
+      does: 'Moves focus to the button in page order, and the focus ring appears on its unclipped wrapper. A disabled button is skipped; a loading one stays a stop, so focus never drops to the page.',
+    },
+    {
+      key: 'Shift+Tab',
+      does: 'Moves focus back to the stop before the button.',
+    },
+    {
+      key: 'Enter',
+      does: 'Clicks the button as the key goes down: it runs onClick, or submits the form when type is submit. Focus stays on the button. With asChild around a link it follows the link instead. While loading, nothing runs and the form is not submitted.',
+    },
+    {
+      key: 'Space',
+      does: 'Clicks the button when the key is released, not when it goes down, with the same result as Enter; focus stays on the button. With asChild around a link, Space scrolls the page instead, as on any link, so a link-like Button never runs on Space. While loading, nothing runs.',
+    },
   ],
-  useWhen: 'An action on this page, like submit, save or open a dialog.',
-  notFor: "Going somewhere (use Link, or Button asChild around an anchor), or an action with no visible word (use IconButton).",
-  dos: [
-    "At most one primary (filled orange) button per page; selected and current items use the neutral selected surface, never orange. The signal colour only means something if it's rare.",
-    'Show a toggle button as pressed (a filter tag, a page number, an open panel) by passing `pressedButtonClasses` as its className, together with aria-pressed or aria-current. It is the neutral selected surface and a 2px signal underline, never the orange fill.',
-    'Use asChild for a link that should look like a button, so it stays a real link.',
-    'Say what the button does: ‘Dispatch team’, not ‘Submit’.',
-    'Use loading instead of disabling the button and swapping the label yourself.',
-    "Use loading on a submit button. It keeps focus while the form works, so a keyboard user is never thrown back to the top of the page.",
-    'Pass icons through iconStart and iconEnd, not as children. That way they stay hidden from assistive tech and get sized with the button.',
-    'Use the link variant for an action that sits in running text or next to a heading (‘Reset filters’). Use Link for anything that goes somewhere.',
-    'Use variant="link" tone="neutral" for a card or row title that opens something on this page, such as the detail panel of a kanban card.',
+  whenToUse: [
+    { level: 'should', statement: 'An action on this page, such as Save, Submit or opening a dialog.' },
+    { level: 'should', statement: 'A form or a dialog with one main action and a few secondary ones.' },
+    {
+      level: 'should-not',
+      statement: 'Going to another page, a section or another site.',
+      alternatives: [
+        { to: 'Link', note: 'activating it changes the URL; a Button with `asChild` around an anchor is the exception, for a link that must look like a button.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'An action shown as an icon with no visible word.',
+      alternatives: [
+        { to: 'IconButton', note: 'there is no room for a word and the icon is the whole control.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'Several related actions that would crowd a toolbar.',
+      alternatives: [
+        { to: 'DropdownMenu', note: 'there are more actions than room, so they sit behind one button.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't add bevel-* or an outline class yourself. You'll clip the ring off.",
-    "Don't use danger for anything that can be undone.",
-    "Don't put a ghost button next to a secondary one. People can't tell which matters more any more.",
-    "Don't disable a button without saying somewhere why it's disabled.",
-    "Don't use the link variant to go to another page. A control that goes somewhere is a Link, or a Button with asChild around an anchor.",
-    "Don't make an icon-only button by passing iconStart with no label. That's IconButton, which requires a name.",
-    "Don't use xs for a page's main actions. It's the minimum target size, for dense rows only.",
-    "Don't try to disable a link (asChild) or give it a loading state. Render the state you want directly instead (a plain span, or a real disabled button) rather than fighting the type error.",
+  rules: [
+    {
+      sameAs: 'button-gap',
+      level: 'must',
+      example: {
+        wrong: `<div>
+  <Button variant="secondary">Cancel</Button>
+  <Button>Save</Button>
+</div>`,
+        right: `<div className="flex flex-wrap gap-3">
+  <Button variant="secondary">Cancel</Button>
+  <Button>Save</Button>
+</div>`,
+      },
+    },
+    {
+      sameAs: 'busy-loading',
+      level: 'must',
+      example: {
+        wrong: `<Button disabled={saving}>Save</Button>`,
+        right: `<Button loading={saving}>Save</Button>`,
+      },
+    },
+    { sameAs: 'icon-button-label', level: 'must' },
+    {
+      id: 'label-names-action',
+      level: 'should',
+      statement: 'Label the button with what it does, such as ‘Dispatch team’ rather than ‘Submit’.',
+    },
+    {
+      id: 'pressed-state-classes',
+      level: 'should',
+      statement:
+        'Show a toggle button as pressed (a filter tag, a page number, an open panel) by passing `pressedButtonClasses` as its className together with `aria-pressed` or `aria-current`, so it gets the neutral selected surface and a 2px signal underline rather than the orange fill.',
+    },
+    {
+      id: 'as-child-for-links',
+      level: 'should',
+      statement: 'Use `asChild` for a link that should look like a button, so it stays a real link.',
+    },
+    {
+      id: 'icons-through-props',
+      level: 'should',
+      statement:
+        'Pass icons through `iconStart` and `iconEnd` rather than as children, so they stay hidden from assistive tech and are sized with the button.',
+    },
+    {
+      id: 'link-variant-in-text',
+      level: 'should',
+      statement:
+        'Use `variant="link"` for an action that sits in running text or next to a heading (‘Reset filters’), and `Link` for anything that goes somewhere.',
+    },
+    {
+      id: 'neutral-link-for-titles',
+      level: 'should',
+      statement:
+        'Use `variant="link" tone="neutral"` for a card or row title that opens something on this page, such as the detail panel of a kanban card.',
+    },
+    { sameAs: 'say-why-disabled', level: 'should' },
+    {
+      id: 'no-ghost-beside-secondary',
+      level: 'should-not',
+      statement: 'Put a ghost button next to a secondary one, because people can no longer tell which matters more.',
+    },
+    {
+      id: 'no-xs-for-main-actions',
+      level: 'should-not',
+      statement: "Use size `xs` for a page's main actions, because it is the minimum target size and meant for dense rows only.",
+    },
+    { sameAs: 'one-primary', level: 'must-not' },
+    { sameAs: 'selected-not-orange', level: 'must-not' },
+    {
+      id: 'no-own-bevel-or-outline',
+      level: 'must-not',
+      statement: 'Add a `bevel-*` or an outline class to a Button yourself, because it clips the focus ring off.',
+    },
+    {
+      id: 'no-danger-for-undoable',
+      level: 'must-not',
+      statement: 'Use `variant="danger"` for an action that can be undone.',
+    },
+    {
+      id: 'no-link-variant-to-navigate',
+      level: 'must-not',
+      statement:
+        'Use the link variant to go to another page, because a control that goes somewhere is a `Link` or a Button with `asChild` around an anchor.',
+    },
+    {
+      id: 'no-disabled-as-child-link',
+      level: 'must-not',
+      statement:
+        'Give an `asChild` link `disabled` or `loading`, because a link cannot be disabled or busy; render the state you want directly instead (a plain span, or a real disabled button).',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/atoms/button/Button.tsx',
+          note: 'TypeScript rejects it: the `asChild` props have no `disabled` or `loading`, and `scripts/lib/combos.test.mjs` proves the wrong code does not compile',
+        },
+        {
+          kind: 'programmatic',
+          href: 'scripts/lib/props-validator.mjs',
+          role: 'lint-rule',
+          note: '`combination` in `division-ds check` and `validate_code`, for plain JavaScript',
+        },
+      ],
+    },
   ],
 }

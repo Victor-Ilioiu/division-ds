@@ -3,7 +3,7 @@
   "name": "icon-button",
   "type": "registry:item",
   "title": "Icon button",
-  "description": "Icon button. Best for: An action shown as a single icon, with a label that names the action.",
+  "description": "Icon button. Best for: An action shown as a single icon, such as close, edit or more, with a `label` that names it.",
   "dependencies": [
     "class-variance-authority@^0.7.1",
     "radix-ui@^1.6.7",

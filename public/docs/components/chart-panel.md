@@ -2,10 +2,25 @@
 
 > One chart in a card. A sentence says what it shows, and the same numbers sit in a table. The data below is sample data.
 
-- **Best for:** One chart (a line over time, bars by category, a donut of one whole, or a radar of several measures) with a summary sentence and the numbers as a table.
-- **Not for:** One number and its change: use Stat. One score from 0 to 100: use ScoreRing. Two measures on two scales: use two panels.
+- **Other names:** Chart, Graph
 - Organism. Source: `src/components/organisms/chart-panel/ChartPanel.tsx`
 - Rendered docs page: `/components/chart-panel`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · One chart, such as a line over time, bars by category, a donut of one whole or a radar of several measures, with a summary sentence and the numbers as a table.
+- **SHOULD NOT** · One number and its change. Use [Stat](stat.md) instead when one number and how it has moved is the whole message.
+- **SHOULD NOT** · One score from 0 to 100. Use [ScoreRing](score-ring.md) instead when the value is a single score read against good and bad bands.
+- **SHOULD NOT** · Two measures on two scales, which need two panels.
+
+### Similar components
+
+- Use [Sparkline](sparkline.md) instead when only the shape of a recent series matters, in a small space.
+- Use [MeterRow](meter-row.md) instead when values are ranked against one max, as a list.
+- Use [KnowledgeGraph](knowledge-graph.md) instead when the data is notes and the links between them, not values.
 
 ## Import
 
@@ -40,6 +55,155 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `headingLevel` | `2 \| 3 \| 4` | `3` | Pick the level that fits the page's heading outline. |
 | `className` | `string` |  | Merged with the Card classes. Later Tailwind utilities win. |
 | `ref` | `Ref<HTMLElement>` |  | Points at the section element. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `kind`
+
+Which chart draws the rows. The title, summary and "Show as table" disclosure stay the same for every kind.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `line` | One or two lines across the categories, with an optional area fill and a smooth curve. | Showing change over time, such as requests per hour or spend per month. |
+| `bar` | A bar per category for each series, side by side when there are two. | Comparing separate categories, such as spend per team. |
+| `donut` | A ring with a slice per row, from the first series only, and the total in the centre. The table adds a Share column. | Showing the parts of one whole, such as how a budget splits across a few groups. |
+| `radar` | A web with an axis per row, one filled shape per series. | Comparing several measures of one or two things, such as scores across five qualities. |
+
+### `size`
+
+How much chart the panel draws.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `md` (default) | The full chart, with axes, the grid and any limit lines. | The chart is the content: a dashboard panel someone reads in detail. |
+| `sm` | The stat-card size: a short sparkline with no axes or grid, and the caption under it. Limits are not drawn. | A card about one figure, set in headline, where the chart only shows the trend behind it. |
+
+### `curve`
+
+How a line chart joins its points. Line only.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `linear` (default) | Straight segments from point to point, so every change reads exactly as measured. | Most line charts, and any where the exact turn at each point matters. |
+| `smooth` | A monotone curve through the points, which never overshoots a data point. | A softer trend line, such as a sparkline or a series with many points, where the overall shape matters more than each step. |
+
+### `headingLevel`
+
+Which heading element the panel title renders. The look stays the same at every level; pick the one that fits the page outline.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `3` (default) | Renders an h3 element, so the outline a screen reader lists puts it at level 3. | It sits inside a section that has an h2. |
+| `2` | Renders an h2 element, so the outline a screen reader lists puts it at level 2. | It sits directly under the page title. |
+| `4` | Renders an h4 element, so the outline a screen reader lists puts it at level 4. | It sits inside a subsection that has an h3. |
+
+### On or off
+
+Boolean props, off by default unless the props table says otherwise.
+
+| Prop | When true | Use when |
+|---|---|---|
+| `area` | Fills under each line with a gradient of its colour that fades to nothing. Line only; the line on top still carries the value. | A line chart that should read as volume, such as traffic over a day, or a sparkline in a stat card. |
+| `grid` | Draws the dashed horizontal grid and the axis lines (on a radar, its web). false drops both and keeps the tick labels. Line and bar charts at size sm leave it out anyway. | On by default. Turn it off when the panel sits among other cards and the shape of the data matters more than reading off exact values. |
+
+## Combinations
+
+Props that must not be passed together, or that only work together. Under MUST NOT and SHOULD NOT, the first prop with any prop after "with" is wrong; under MUST and SHOULD, the first prop needs one of them beside it. The same list is `combos` in `manifest/components.json`, and in a project that uses the components `npx division-ds check` reports every one held by the types or by the check.
+
+### MUST · `curve` with `kind="line"`
+
+Only a line chart joins points, so `curve` on a bar, donut or radar chart changes nothing. Not held by the types: `npx division-ds check` and the MCP tool `validate_code` report it.
+
+Wrong:
+
+```tsx
+<ChartPanel
+  title="Returns by category"
+  summary="Parts have the most returns (26), then replicas (18)."
+  kind="bar"
+  curve="smooth"
+  data={[
+    { category: 'Parts', returns: 26 },
+    { category: 'Replicas', returns: 18 },
+  ]}
+  xKey="category"
+  xLabel="Category"
+  series={[{ key: 'returns', label: 'Returns' }]}
+/>
+```
+
+Right:
+
+```tsx
+<ChartPanel
+  title="Returns by category"
+  summary="Parts have the most returns (26), then replicas (18)."
+  kind="bar"
+  data={[
+    { category: 'Parts', returns: 26 },
+    { category: 'Replicas', returns: 18 },
+  ]}
+  xKey="category"
+  xLabel="Category"
+  series={[{ key: 'returns', label: 'Returns' }]}
+/>
+```
+
+### MUST · `area` with `kind="line"`
+
+Only a line chart has an area under it to fill, so `area` on a bar, donut or radar chart changes nothing. Not held by the types: `npx division-ds check` and the MCP tool `validate_code` report it.
+
+Wrong:
+
+```tsx
+<ChartPanel
+  title="Visits this week"
+  summary="Visits peaked on Saturday at 3,890."
+  kind="bar"
+  area
+  data={[
+    { day: 'Fri', visits: 2410 },
+    { day: 'Sat', visits: 3890 },
+    { day: 'Sun', visits: 3120 },
+  ]}
+  xKey="day"
+  xLabel="Day"
+  series={[{ key: 'visits', label: 'Visits' }]}
+/>
+```
+
+Right:
+
+```tsx
+<ChartPanel
+  title="Visits this week"
+  summary="Visits peaked on Saturday at 3,890."
+  kind="line"
+  area
+  data={[
+    { day: 'Fri', visits: 2410 },
+    { day: 'Sat', visits: 3890 },
+    { day: 'Sun', visits: 3120 },
+  ]}
+  xKey="day"
+  xLabel="Day"
+  series={[{ key: 'visits', label: 'Visits' }]}
+/>
+```
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Skips the chart, which is hidden from assistive tech and never a stop, and moves focus to Show as table. With the table shown, Tab goes on to the table's scroll region, its only stop: it has no sort buttons or checkboxes. |
+| `Enter` | On Show as table, shows the table under the button, or hides it again. The button says which (expanded or collapsed), and focus stays on it either way. |
+| `Space` | On Show as table, does what Enter does, when the key is released: the table shows or hides, and focus stays on the button. |
+| `ArrowLeft` | With the table shown and its scroll region focused, scrolls the table left when it is wider than the panel. Focus stays on the region. |
+| `ArrowRight` | With the table shown and its scroll region focused, scrolls the table right when it is wider than the panel. Focus stays on the region. |
 
 ## Types and helpers
 
@@ -337,29 +501,22 @@ const PROFILES: Profile[] = [
 />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Skips the chart, which isn't a tab stop (a place the Tab key lands), and goes to Show as table. |
-| `Enter` `Space` | On Show as table, shows or hides the table. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Write the summary as the finding. Don't just describe the axes.
-- Use a line for change over time and bars to compare categories.
-- Keep to two series. Give a third its own panel.
-- In print or greyscale, you can rely on the second line series being dashed. It doesn't depend on colour alone.
-- Use size sm with a headline for a stat card. The caption and the table stay.
-- Use bands for context such as night hours or a sale, and give each one a label.
-- Past six slices, fold a donut's smallest slices into one Other row.
-
-## Don't
-
-- Don't give a chart two y-axes. Two measures means two panels.
-- Don't colour a series with a status colour. Those colours mean state.
-- Don't put a number on every point. The table has them all.
-- Don't use a donut to compare categories over time. That's a job for a line or bars.
+- **SHOULD** · Write the summary as the finding, not just a description of the axes. (chart-panel#summary-is-finding)
+- **SHOULD** · Use a line for change over time and bars to compare categories. (chart-panel#line-or-bars)
+- **SHOULD** · Keep to two series, and give a third its own panel. (chart-panel#two-series-max)
+  - Checked by: the type checker, on `src/components/organisms/chart-panel/ChartPanel.tsx` (TypeScript rejects a third series: `series` is a tuple of one or two).
+- **SHOULD** · Use `size="sm"` with a `headline` for a stat card; the caption and the table stay. (chart-panel#sm-for-stat-card)
+- **SHOULD** · Use `bands` for context such as night hours or a sale, and give each one a label. (chart-panel#label-each-band)
+- **SHOULD** · Past six slices, fold a donut's smallest slices into one Other row. (chart-panel#fold-small-slices)
+- **MAY** · Rely on the second line series being dashed in print or greyscale, because it doesn't depend on colour alone. (chart-panel#rely-on-dashed-series)
+- **SHOULD NOT** · Give a chart two y-axes, because two measures means two panels. (chart-panel#no-two-y-axes)
+- **SHOULD NOT** · Colour a series with a status colour, because those colours mean state. (chart-panel#no-status-colour-series)
+- **SHOULD NOT** · Put a number on every point, because the table has them all. (chart-panel#no-number-on-every-point)
+- **SHOULD NOT** · Use a donut to compare categories over time, because that's a job for a line or bars. (chart-panel#no-donut-over-time)
 
 ## Anatomy
 

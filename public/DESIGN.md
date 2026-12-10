@@ -546,10 +546,10 @@ For anything you animate yourself, use the classes in `src/styles/motion.css` (`
 - **Tone of voice.** Precise and restrained. Short declaratives that say what happened and what to do next, with no enthusiasm and no adjectives doing the work of evidence.
 - **Capitalization.** Copy is written in sentence case ("Reset filters", "Last 7 days"). Button labels, section titles, eyebrows, tab labels and status chips are uppercase through CSS, so the words themselves stay in sentence case.
 - **Button and action labels.** A button names its action with a verb ("Reset filters", "Summarize"). A `disabled` button has the reason in text nearby.
-- **Assistant copy.** A button names the action ("Summarize"), never "AI". Say "response", not "answer". No "please" or "!" in assistant labels. The interface says "Assistant"; only its own messages say "I". Response feedback: `ResponseFeedback` in `actions`. A value the assistant filled is `aiValue` on that `Input` or `Textarea` only; leaving it accepts it.
-- **Status tones.** `ok` done or healthy; `warning` degraded or needs attention; `hostile` failed or destructive; `info` in progress or neutral news; `signal` brand emphasis (a sale, the selected thing); `neutral` inactive. Always with a word: colour alone is not a status.
+- **Assistant copy.** The interface says "Assistant"; only its own messages say "I". Its rules, under Do's and Don'ts: `division-ds#ai-name-action`, `division-ds#say-response`, `division-ds#response-feedback`, `division-ds#ai-value`, `division-ds#no-ai-label`, `division-ds#no-please`.
+- **Status tones.** `ok` done or healthy; `warning` degraded or needs attention; `hostile` failed or destructive; `info` in progress or neutral news; `signal` brand emphasis (a sale, the selected thing); `neutral` inactive. Its rules, under Do's and Don'ts: `division-ds#status-with-word`, `division-ds#tone-by-meaning`.
 - **Empty and loading states.** An empty list or result is an `EmptyState`: an icon, a title that names what is empty, a sentence on why, and the action that fills it. A loading region is `Skeleton` shapes in a `SkeletonGroup`.
-- **Feedback.** A `Toast` confirms something the person just did and then leaves, so it never holds the only copy of anything; a message that must stay is an `Alert` in the page. A failed load is an `Alert` in the `hostile` tone with a retry, not an `EmptyState`. Measurable work is `Progress`; a short wait inside a control or a line of text is `Spinner`; a busy `Button` takes `loading`.
+- **Feedback.** A `Toast` confirms something the person just did and then leaves. Its rules, under Do's and Don'ts: `division-ds#failed-load-alert`, `division-ds#wait-indicators`, `division-ds#toast-not-only-copy`.
 - **Numbers, dates and units.** Numbers, ids, timestamps and logs are set in `font-data` with tabular figures. A number that matters is a `Stat`, whose leading zeros dim to `numeral-pad`. A date value is `YYYY-MM-DD` (`DatePicker`). Money is formatted by `formatMoney` from `src/lib/money`; `formatMoneyCompact` abbreviates it for a tight space such as a chart axis, never for a total someone reads exactly.
 
 ## Components
@@ -664,33 +664,80 @@ Build screens from the components below, not from the pairs. Each line points to
 
 ## Do's and Don'ts
 
-The rules in full, with the reasons: `@llms-guidelines.txt` ([llms-guidelines.txt](llms-guidelines.txt)).
+Every rule from AGENTS.md, with its level (RFC 2119) and its address, which stays the same when the wording changes. The rules grouped by subject, with context: `@llms-guidelines.txt` ([llms-guidelines.txt](llms-guidelines.txt)); as data: [manifest/rules.json](manifest/rules.json). Each component page adds its own rules.
 
 ### Do
 
-- Write every colour as a semantic token inside a Tailwind arbitrary value: `text-[var(--color-text-primary)]`, `bg-[var(--color-surface-base)]`.
-- Put `accent.<state>.ink` on `accent.<state>.fill`, and `accent.<state>.text` on a normal surface.
-- Pick the tone by meaning (`ok`, `warning`, `hostile`, `info`, `signal`, `neutral`) and always pair it with a word.
-- Give anything focusable you style yourself `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]`.
-- Plan the page title (`PageHeader`), the empty state (`EmptyState`) and the loading state (`Skeleton`) before writing a screen.
-- Put `Input`, `Textarea`, `Select`, `MultiSelect` and `QuantityStepper` inside a `FormField`, and render `ErrorSummary` on a failed submit.
-- Give two or more buttons side by side a parent with a gap (`flex flex-wrap gap-3`). Use `loading` on a busy button; say why near a disabled one. At most one primary (filled orange) button per page; selected and current items use the neutral selected surface, never orange.
-- Use `IconButton` with its required `label` for a button that is only an icon.
-- Load a screen with `ChartPanel` or `Sparkline` through `React.lazy`, so the chart library stays in its own chunk.
-- Animate with the classes in `src/styles/motion.css` and the motion tokens, and stop what you animate under `prefers-reduced-motion`.
+- **MUST** · Import a component or a helper from its own file by relative path, since there is no path alias: from `src/pages/Screen.tsx`, Button is `'../components/atoms/button/Button'` and `src/lib/money` is `'../lib/money'`. (division-ds#import-own-file)
+- **MUST** · Take icons from `lucide-react` with `aria-hidden="true"` unless the icon is the only content, so a screen reader does not read a picture name beside the label. (division-ds#icons-aria-hidden)
+- **MUST** · Write every colour as a semantic token inside a Tailwind arbitrary value, such as `text-[var(--color-text-primary)]` or `bg-[var(--color-surface-base)]`. (division-ds#colour-tokens-only)
+- **MUST** · Give anything focusable that you style yourself `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]`, so a keyboard user can see where focus is. (division-ds#focus-ring)
+- **MUST** · Put `accent.<state>.ink` on `accent.<state>.fill`, and `accent.<state>.text` only on a normal surface. (division-ds#ink-on-fill)
+- **MUST** · Pair every status colour with a word, because colour alone is not a status. (division-ds#status-with-word)
+- **MUST** · Paint `surface.base` on a form or an overlay itself, so its field colours never depend on what is behind it. (division-ds#form-paints-surface)
+- **MUST** · Set secondary text at 14px or larger, except uppercase mono labels at 11 to 12px, NavRail item labels at 12px body in sentence case, and the `label`, `caption` and `micro` roles (13, 12 and 11px) for dense data and metadata (table cells, chips, counts, timestamps), never prose. (division-ds#text-size-floor)
+- **MUST** · Highlight or select a `Card` by setting its border inline with a token, as `style={{ border: '2px solid var(--color-accent-signal-fill)' }}`, because a border utility class does not win against the panel's own border. (division-ds#card-border-inline)
+- **MUST** · Pass `renderLink` to a component that renders links when the app has a router, as `({ href, ...rest }) => <Link to={href} {...rest} />`, because no component imports a router and the default is a plain `<a>`. (division-ds#render-link)
+- **MUST** · Put `Input`, `Textarea`, `Select`, `MultiSelect` and `QuantityStepper` inside a `FormField` in a form. (division-ds#formfield-wraps-controls)
+- **MUST** · Give `Switch`, `Checkbox` and `Radio` an `id` and a `<label htmlFor>`, because they are not `FormField` children. (division-ds#label-toggles)
+- **MUST** · Render `ErrorSummary` at the top of a form after a failed submit and move focus to it. (division-ds#error-summary)
+- **MUST** · Put a `RadioGroup` in a form inside a `<fieldset>` whose `<legend>` names it, as on the Radio page. (division-ds#radio-fieldset)
+- **MUST** · Give two or more buttons side by side a parent with a gap (`flex flex-wrap gap-3`), because buttons render inline-flex and touch without one; `DialogFooter` and `CardFooter` already are one. (division-ds#button-gap)
+- **MUST** · Set `type="submit"` on the button that submits a form, because a `Button` is `type="button"` unless you say otherwise. (division-ds#submit-type)
+- **MUST** · Give a busy button `loading`, not `disabled`, so it stays focusable and says it is busy. (division-ds#busy-loading)
+- **MUST** · Make a button that is only an icon an `IconButton` with its required `label`. (division-ds#icon-button-label)
+- **MUST** · Confirm a destructive action in an `AlertDialog`, not a `Dialog`. (division-ds#destructive-alert-dialog)
+- **MUST** · Show a failed load as an `Alert` in the `hostile` tone with a retry, not as an `EmptyState`. (division-ds#failed-load-alert)
+- **MUST** · Stop anything you animate yourself under `prefers-reduced-motion` (`motion-reduce:` in Tailwind). (division-ds#reduced-motion)
+- **SHOULD** · Assume both providers and keep a screen's toasts and tooltips, even when the screen is not mounted anywhere yet, because it will be mounted under one of the two shells. (division-ds#assume-providers)
+- **SHOULD** · Give a page its title with `PageHeader`, which renders the `h1`. (division-ds#page-title)
+- **SHOULD** · Show an empty list or result with `EmptyState`, passed as `emptyMessage` inside a `DataTable`. (division-ds#empty-state)
+- **SHOULD** · Show a loading region as `Skeleton` shapes inside a `SkeletonGroup`, shown through `useDelayedLoading`. (division-ds#loading-skeleton)
+- **SHOULD** · Run `npm run check:vocabulary` on sample copy too, because an ordinary phrase can match. (division-ds#vocabulary-sample-copy)
+- **SHOULD** · Call the products in sample data "replicas". (division-ds#sample-replicas)
+- **SHOULD** · Pick a status tone by what it means, not by the colour you want. (division-ds#tone-by-meaning)
+- **SHOULD** · Give a screen its own `max-w-*` and vertical spacing. (division-ds#screen-sets-width)
+- **SHOULD** · Switch the theme with `setTheme()` from `src/lib/theme.ts`. (division-ds#set-theme)
+- **SHOULD** · Use `Navbar` for a few views, with `current: true` on the open one, and `Sidebar` for many. (division-ds#navbar-or-sidebar)
+- **SHOULD** · Write a page title as `<h1 className="font-display font-semibold text-2xl">`, body as `text-base` or `text-sm`, and a label as `font-mono text-xs font-semibold uppercase tracking-[0.18em]`. (division-ds#type-recipes)
+- **SHOULD** · Give the one link in an `interactive` card `className={cardLinkClass}` (from `Card`), so it stretches over the card. (division-ds#card-link-class)
+- **SHOULD** · Load a route or screen that uses a chart with `React.lazy` and a `<Suspense>` fallback, so recharts lands in its own chunk and screens without a chart never download it. (division-ds#lazy-charts)
+- **SHOULD** · Take a date with `DatePicker` in a `FormField`, whose value is 'YYYY-MM-DD'. (division-ds#date-picker)
+- **SHOULD** · Say in text near a disabled button why its action is not available. (division-ds#say-why-disabled)
+- **SHOULD** · Use a `Dialog` for a task on top of the page, and a `Sheet` for filters, navigation on a narrow screen or one item's detail beside a list. (division-ds#dialog-or-sheet)
+- **SHOULD** · Put a dialog's actions in `DialogFooter`. (division-ds#dialog-footer)
+- **SHOULD** · Show measurable work with `Progress`, a short wait inside a control or a line of text with `Spinner`, and a busy `Button` with `loading`. (division-ds#wait-indicators)
+- **SHOULD** · Animate a screen with the classes and tokens above. (division-ds#motion-classes)
+- **SHOULD** · Name an assistant button by its action, such as "Summarize". (division-ds#ai-name-action)
+- **SHOULD** · Say "response", not "answer". (division-ds#say-response)
+- **SHOULD** · Collect response feedback with `ResponseFeedback` in `actions`. (division-ds#response-feedback)
+- **SHOULD** · Mark a value the assistant filled with `aiValue` on that `Input` or `Textarea` only, where leaving it unchanged accepts it. (division-ds#ai-value)
+- **MAY** · Call `useToast()` from any screen or component under the root. (division-ds#use-toast-freely)
+- **MAY** · Use Tailwind's own size, weight and spacing utilities, since only colour is restricted to tokens. (division-ds#tailwind-utilities)
+- **MAY** · Change a live chart's data as often as you like, because a chart animates its first draw only. (division-ds#live-chart-data)
+- **MAY** · Leave a control repeated on every row of a list out of a `FormField`, named through its own `label` prop ("Role for Ilse Varga"). (division-ds#row-control-label)
 
 ### Don't
 
-- Don't write a hex, `rgb()`, a Tailwind palette class (`bg-red-500`, `text-white`) or a token name that is not in `llms-tokens.txt`.
-- Don't put `text.primary` on a fill.
-- Don't let colour alone carry a status.
-- Don't set secondary text below 14px, with three exceptions: uppercase mono labels at 11 to 12px; NavRail item labels at 12px body, sentence case; and the `label`, `caption` and `micro` roles (13, 12 and 11px), for dense data and metadata (table cells, chips, counts, timestamps), never prose.
-- Don't mount a second `Toaster` or `TooltipProvider`: one of each sits at the root.
-- Don't build a Popover or a Combobox. A single value is `Select`; several are `MultiSelect`.
-- Don't confirm a destructive action in a `Dialog` (that is `AlertDialog`), and don't open a dialog from a dialog, a sheet from a sheet, or either from a `DropdownMenu` item.
-- Don't put the only copy of anything in a `Toast`, and don't show a failed load as an `EmptyState`.
-- Don't add keyframes of your own, and don't make anything move on its own.
-- Don't label an assistant action "AI", and don't write "please" or "!" in an assistant label.
+- **SHOULD NOT** · Import a screen's components from the tier barrels (`components/atoms`, `/molecules`, `/organisms`), because they are for the system's own composition and the organisms barrel pulls the chart library into whatever imports it. (division-ds#no-tier-barrels)
+- **SHOULD NOT** · Write theme logic in a screen, because a screen built from tokens follows the theme on its own. (division-ds#no-theme-logic)
+- **SHOULD NOT** · Paint a page background on a screen, because the shell already paints `surface.base`. (division-ds#no-page-background)
+- **SHOULD NOT** · Add keyframes of your own to a screen. (division-ds#no-own-keyframes)
+- **MUST NOT** · Write a hex, `rgb()`, a Tailwind palette class (`bg-red-500`, `text-white`) or a token name you have not seen in `llms-tokens.txt`, because an invented name fails silently in the browser and loudly in `npm run verify`. (division-ds#no-literal-colours)
+- **MUST NOT** · Mount a second `Toaster` or `TooltipProvider`. (division-ds#one-provider-each)
+- **MUST NOT** · Build your own Popover or Combobox, because a single value is `Select` and several are `MultiSelect`. (division-ds#no-popover-combobox)
+- **MUST NOT** · Reach into `src/demo/` from a component. (division-ds#no-demo-imports)
+- **MUST NOT** · Put `text.primary` on a fill. (division-ds#no-primary-text-on-fill)
+- **MUST NOT** · Set `interactive` on a card that holds more than one link or button. (division-ds#interactive-card-one-action)
+- **MUST NOT** · Put more than one primary (filled orange) button on a page, because the signal colour only means something when it is rare. (division-ds#one-primary)
+- **MUST NOT** · Show a selected or current item in orange, because those use the neutral selected surface (`surface.selected`). (division-ds#selected-not-orange)
+- **MUST NOT** · Use a `Tooltip` in place of that label, because a tooltip adds detail and does not name the button. (division-ds#tooltip-not-label)
+- **MUST NOT** · Open a dialog from a dialog or a sheet from a sheet. (division-ds#no-stacked-overlays)
+- **MUST NOT** · Open a dialog or a sheet from a `DropdownMenu` item, because the item is gone by the time the overlay closes, so focus has nowhere to go. (division-ds#no-overlay-from-menu)
+- **MUST NOT** · Put the only copy of anything in a `Toast`, because it leaves; a message that has to stay is an `Alert` in the page. (division-ds#toast-not-only-copy)
+- **MUST NOT** · Make anything move on its own, such as autoplay. (division-ds#no-autoplay)
+- **MUST NOT** · Label a button "AI". (division-ds#no-ai-label)
+- **MUST NOT** · Write "please" or "!" in an assistant label. (division-ds#no-please)
 
 ## Responsive Behavior
 

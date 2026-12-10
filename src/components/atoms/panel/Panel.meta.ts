@@ -3,22 +3,11 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Panel',
   title: 'Panel',
+  aliases: ['Surface', 'Frame'],
   tier: 'atoms',
   slug: 'panel',
   summary:
     "The system's framed surface: a thin border around a fill, with the crosshair corner marks and the cut corner as options. Card is a Panel with a title, body and footer; Panel is the frame alone, for a feature tile, a demo frame or a tile that is one link.",
-  pitfalls: [
-    {
-      wrong: `<Panel className="bg-[var(--color-surface-base)] border-[var(--color-border-selection)]">`,
-      right: `<Panel tone="base">`,
-      why: "The panel's fill and border come from its tone, through CSS that sits outside Tailwind's layers, so a bg- or border- class never wins. Pick the tone.",
-    },
-    {
-      wrong: `<Panel interactive onClick={open}>Replicas</Panel>`,
-      right: `<Panel interactive asChild><Link to="/replicas">Replicas</Link></Panel>`,
-      why: 'A div with a click handler cannot be reached by keyboard and is not announced as a link. interactive styles a panel that already is a link or a button; asChild makes it one.',
-    },
-  ],
   anatomy: [
     { part: 'Frame', description: 'A div (or, with asChild, your element) with the .panel class: a one-pixel border and a fill, both set by the tone.' },
     { part: 'Tone', description: 'base: surface.base fill, border.hairline border. raised: surface.raised fill, border.hairline border. signal: accent.signal.wash fill, border.selection border. All tokens, so each one is right in both themes.' },
@@ -37,20 +26,135 @@ export const meta: ComponentMeta = {
     { name: 'ref', type: 'Ref<HTMLDivElement>', description: 'Passed through to the div, or to the child with asChild.' },
     { name: '...rest', type: 'HTMLAttributes<HTMLDivElement>', description: 'Every native attribute, passed onto the element.' },
   ],
+  traits: [
+    {
+      id: 'padding',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'The inner spacing between the border and the content.',
+      values: [
+        { id: 'md', description: '20px on every side: the everyday spacing.', useWhen: 'A feature tile or a demo area with ordinary content.' },
+        {
+          id: 'none',
+          description: 'No inner spacing, so the content runs to the border.',
+          useWhen: 'The content brings its own spacing or must touch the edges, like an image, a chart or a table.',
+        },
+        { id: 'sm', description: '12px on every side.', useWhen: 'A small tile in a dense grid, or a panel inside another panel.' },
+        { id: 'lg', description: '32px on every side.', useWhen: 'A large panel that frames one thing on a sparse page, like a hero demo.' },
+      ],
+    },
+    {
+      id: 'tone',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'The fill and border, which say how the panel sits against the page.',
+      values: [
+        {
+          id: 'raised',
+          description: 'The raised surface, one step up from the page, with a hairline border.',
+          useWhen: 'Most panels: content that should read as a tile on the page.',
+        },
+        {
+          id: 'base',
+          description: 'The page surface itself, with a hairline border, so the panel sits flush with the page.',
+          useWhen: 'The panel already sits on a raised surface, or only its border should frame the content.',
+        },
+        {
+          id: 'signal',
+          description: 'The orange signal wash with the selection border.',
+          useWhen: 'The one panel in a group that leads, like the recommended plan. At most one per group.',
+        },
+      ],
+    },
+    {
+      id: 'crosshair',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Draws muted crosshair marks at the four corners, 5px outside the border.',
+      useWhen: 'The panel should carry the corner-mark motif, as a demo area or a feature tile can. Leave 8px around it so a parent that clips does not cut the marks off.',
+    },
+    {
+      id: 'cut',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Cuts the bottom-right corner off the fill, with the border following the diagonal.',
+      useWhen: 'The panel should carry the cut-corner shape. Keep buttons away from that corner, where the cut can clip them.',
+    },
+    {
+      id: 'interactive',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Adds a pointer cursor, a focus ring, and a signal-coloured border on hover and keyboard focus. It adds no behaviour of its own.',
+      useWhen: 'The whole panel is one link or button, rendered with asChild around it.',
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'With interactive and asChild on a link or button: moves focus to the panel and shows the focus ring.' },
-    { keys: ['Enter'], does: 'Follows the link, or presses the button, that the panel was rendered as.' },
+    { key: 'Tab', does: 'A plain Panel is never a stop: Tab moves through the controls you put inside it. With asChild on a link or button, the panel is that element and takes focus as one stop; interactive adds the focus ring around it.' },
+    { key: 'Enter', does: 'With asChild on a link, follows the link. With asChild on a button, presses it as the key goes down, and focus stays on the panel. A plain Panel adds nothing: the control inside it that has focus handles Enter.' },
+    { key: 'Space', does: 'With asChild on a button, presses it when the key is released, and focus stays on the panel. On a link, Space scrolls the page and does not follow it. A plain Panel adds nothing.' },
   ],
-  useWhen: 'Framing content that has no title, body and footer structure: a feature tile, a demo area, or a tile that is one link.',
-  notFor: 'Content with a title, a body and actions: use Card. A page-width layout wrapper: use a plain div with max-w-*.',
-  dos: [
-    'Use signal on at most one panel in a group: the one that leads.',
-    'Give a clickable panel interactive and asChild, with a real link or button as the child.',
-    'Leave 8px around a panel with the crosshair, so a parent that clips does not cut the marks off.',
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'Framing content that has no title, body and footer, such as a feature tile, a demo area or a tile that is one link.',
+    },
+    {
+      level: 'should-not',
+      statement: 'Content with a title, a body and actions.',
+      alternatives: [
+        { to: 'Card', note: 'the content has a title, a body or actions of its own.' },
+      ],
+    },
+    { level: 'should-not', statement: 'A page-width layout wrapper, which is a plain div with `max-w-*`.' },
   ],
-  donts: [
-    'Don’t put a button near the bottom-right corner of a cut panel; the cut can clip it.',
-    'Don’t set a fill or border colour with a class. Choose a tone.',
-    'Don’t put a second link or button inside an interactive panel.',
+  rules: [
+    {
+      id: 'clickable-with-as-child',
+      level: 'must',
+      statement:
+        'Give a clickable panel `interactive` and `asChild` with a real link or button as the child, because a div with a click handler cannot be reached by keyboard and is not announced as a link.',
+      example: {
+        wrong: '<Panel interactive onClick={open}>Replicas</Panel>',
+        right: '<Panel interactive asChild><Link to="/replicas">Replicas</Link></Panel>',
+      },
+      checks: [
+        {
+          kind: 'manual',
+          href: 'skills/division-ds/commands/review.md',
+          note: 'the review checklist\'s "Focus" line: a panel that is a div with a click handler is not reached by Tab; TypeScript allows `onClick` on a `Panel`',
+        },
+      ],
+    },
+    {
+      id: 'one-signal-panel',
+      level: 'should',
+      statement: 'Use `tone="signal"` on at most one panel in a group, the one that leads.',
+    },
+    {
+      id: 'crosshair-room',
+      level: 'should',
+      statement:
+        'Leave 8px around a panel with the `crosshair`, so a parent that clips does not cut the marks off.',
+    },
+    {
+      id: 'no-button-in-cut-corner',
+      level: 'should-not',
+      statement: 'Put a button near the bottom-right corner of a `cut` panel, because the cut can clip it.',
+    },
+    {
+      id: 'no-fill-or-border-class',
+      level: 'must-not',
+      statement:
+        "Set a panel's fill or border colour with a class, because both come from its `tone` through CSS outside Tailwind's layers, so a `bg-` or `border-` class never wins.",
+      example: {
+        wrong: '<Panel className="bg-[var(--color-surface-base)] border-[var(--color-border-selection)]">',
+        right: '<Panel tone="base">',
+      },
+    },
+    {
+      id: 'no-second-action',
+      level: 'must-not',
+      statement: 'Put a second link or button inside an `interactive` panel.',
+    },
   ],
 }

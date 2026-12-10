@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Link',
   title: 'Link',
+  aliases: ['Anchor', 'Hyperlink'],
   tier: 'atoms',
   slug: 'link',
   summary:
@@ -49,25 +50,107 @@ export const meta: ComponentMeta = {
     { name: 'ref', type: 'Ref<HTMLAnchorElement>', description: 'Passed through to the anchor element.' },
     { name: '...rest', type: 'AnchorHTMLAttributes<HTMLAnchorElement>', description: 'Every native anchor prop.' },
   ],
-  keyboard: [
+  traits: [
     {
-      keys: ['Tab'],
-      does: "Moves focus to it. The focus ring (the outline that shows which element the keyboard is on) is drawn on the link itself, and nothing clips it here.",
+      id: 'tone',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'The colour and underline treatment.',
+      values: [
+        {
+          id: 'signal',
+          description: 'Orange signal text, underlined, with a thicker underline on hover.',
+          useWhen: 'Links inside running text, where the underline and colour are what mark them out.',
+        },
+        {
+          id: 'quiet',
+          description: 'Secondary text, underlined, that turns primary on hover.',
+          useWhen: 'Dense lists where every row is a link anyway, and orange on each would be loud.',
+        },
+        {
+          id: 'neutral',
+          description: 'Primary text with no underline until hover or keyboard focus.',
+          useWhen: 'A clickable title in a list or on a card, where its position already says it is a link.',
+        },
+      ],
     },
-    { keys: ['Enter'], does: 'Follows the link.' },
+    {
+      id: 'external',
+      traitType: 'variant',
+      kind: 'boolean',
+      description:
+        'Opens the link in a new tab: adds target="_blank", the rel hardening, a trailing icon and a hidden "(opens in a new tab)" for screen readers.',
+      useWhen: 'The link leaves the app for another site.',
+    },
   ],
-  useWhen: 'Text that takes you somewhere: another page, a section or another site.',
-  notFor: "Something that does an action. Use Button for that (its link variant if it's inside running text).",
-  dos: [
-    'Keep the underline on links inside running text.',
-    "Put the destination in the link text: 'the field kit index', not 'click here'.",
-    'Set external on anything that leaves the app, so screen readers announce the new tab.',
-    'Use quiet in dense lists where every row is a link anyway.',
+  keyboard: [
+    { key: 'Tab', does: 'Moves focus to the link in page order. The focus ring (the outline that shows which element the keyboard is on) is drawn on the link itself, and nothing clips it here. A link without an href is not a stop.' },
+    { key: 'Enter', does: 'Follows the href: the page navigates and focus moves to the new page. With external, the page opens in a new tab and focus goes to that tab, while this page keeps focus on the link.' },
+    { key: 'Space', does: 'Scrolls the page down, as on any link, and does not follow it. Focus stays on the link.' },
   ],
-  donts: [
-    "Don't use a link for something that does an action. That's a Button.",
-    "Don't open a new tab without external. The rel hardening and the warning both come with it.",
-    "Don't remove the underline to make a paragraph look tidier.",
-    "Don't pass target or rel together with external. Those props are removed from the type, so you can't override them. If you need different values, render a plain anchor yourself.",
+  whenToUse: [
+    { level: 'should', statement: 'Text that takes the person somewhere: another page, a section or another site.' },
+    { level: 'should', statement: 'A link inside running text, such as a sentence of help.' },
+    {
+      level: 'should-not',
+      statement: 'Something that does an action on this page, such as Save.',
+      alternatives: [
+        { to: 'Button', note: 'activating it does something here rather than going somewhere; its `link` variant keeps the look inside running text.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'A control that is only an icon and acts on this page.',
+      alternatives: [
+        { to: 'IconButton', note: 'the control is only an icon and does something on this page.' },
+      ],
+    },
+  ],
+  rules: [
+    {
+      id: 'underline-in-text',
+      level: 'must',
+      statement:
+        'Keep the underline on links inside running text, even when a paragraph would look tidier without it.',
+    },
+    {
+      id: 'external-leaves-app',
+      level: 'must',
+      statement: 'Set `external` on anything that leaves the app, so screen readers announce the new tab.',
+    },
+    {
+      id: 'destination-in-text',
+      level: 'should',
+      statement: "Put the destination in the link text: 'the field kit index', not 'click here'.",
+    },
+    {
+      id: 'quiet-in-dense-lists',
+      level: 'should',
+      statement: 'Use `tone="quiet"` in dense lists where every row is a link anyway.',
+    },
+    {
+      id: 'no-link-for-actions',
+      level: 'must-not',
+      statement: 'Use a link for something that does an action, because that is a `Button`.',
+    },
+    {
+      id: 'no-new-tab-without-external',
+      level: 'must-not',
+      statement:
+        'Open a new tab without `external`, because the rel hardening and the warning both come with it.',
+    },
+    {
+      id: 'no-target-rel-with-external',
+      level: 'must-not',
+      statement:
+        'Pass `target` or `rel` together with `external`, because those props are removed from the type; render a plain anchor yourself if you need different values.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/atoms/link/Link.tsx',
+          note: 'TypeScript rejects `target` or `rel` on a Link with `external`: the external props type both `never`; `division-ds check` does not catch it in plain JavaScript',
+        },
+      ],
+    },
   ],
 }

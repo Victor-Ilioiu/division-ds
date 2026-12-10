@@ -2,10 +2,16 @@
 
 > A row of small squares for a count out of a small total: filled, empty, or struck through for a step that does not apply. It reads at a glance where a bar would need a number beside it.
 
-- **Best for:** Showing a small count out of a small total, such as 3 of 5 checks passed, where each unit matters.
-- **Not for:** A percentage or a large total: use Progress.
 - Atom. Source: `src/components/atoms/segmented-meter/SegmentedMeter.tsx`
 - Rendered docs page: `/components/segmented-meter`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A small count out of a small total where each unit matters, such as 3 of 5 checks passed.
+- **SHOULD NOT** · A percentage or a large total. Use [Progress](progress.md) instead when the total is large or the value is a percentage.
 
 ## Import
 
@@ -28,6 +34,32 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Merged with the component's classes. |
 | `ref` | `Ref<HTMLDivElement>` |  | Passed through to the meter div. |
 | `...rest` | `HTMLAttributes<HTMLDivElement>` |  | Every native attribute, passed onto the meter div. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `tone`
+
+The fill of the filled squares: the signal accent, or one of the ten category fills. Empty and struck squares stay a muted outline whatever the tone.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `signal` (default) | The orange signal fill, the accent. | The one meter on a screen that asks for action. |
+| `gray` | A category hue with no status meaning, and the quietest of the ten. | The meter belongs to a catch-all group, or to a group that is gray elsewhere on the screen. |
+| `brown` | A category hue with no status meaning. | The meter belongs to a group, like a project or a topic, that is brown elsewhere on the screen. |
+| `orange` | A category hue with no status meaning: orange here is not the brand signal. | The meter belongs to a group, like a project or a topic, that is orange elsewhere on the screen. |
+| `yellow` | A category hue with no status meaning: yellow here is not a warning. | The meter belongs to a group, like a project or a topic, that is yellow elsewhere on the screen. |
+| `green` | A category hue with no status meaning: green here is not a success. | The meter belongs to a group, like a project or a topic, that is green elsewhere on the screen. |
+| `teal` | A category hue with no status meaning. | The meter belongs to a group, like a project or a topic, that is teal elsewhere on the screen. |
+| `blue` | A category hue with no status meaning: blue here is not information or progress. | The meter belongs to a group, like a project or a topic, that is blue elsewhere on the screen. |
+| `purple` | A category hue with no status meaning. | The meter belongs to a group, like a project or a topic, that is purple elsewhere on the screen. |
+| `pink` | A category hue with no status meaning. | The meter belongs to a group, like a project or a topic, that is pink elsewhere on the screen. |
+| `red` | A category hue with no status meaning: red here is not an error. | The meter belongs to a group, like a project or a topic, that is red elsewhere on the screen. |
+
+## Keyboard
+
+Takes no keyboard input. Not focusable: a read-only count, read in place with the label beside it.
 
 ## Types and helpers
 
@@ -63,19 +95,14 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 <SegmentedMeter label="Purple" value={2} max={8} tone="purple" />
 ```
 
-## Keyboard
+## Rules
 
-Not focusable. No keyboard behaviour of its own.
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Put the number in words nearby, or in valueText, so the meter is never the only place the value lives.
-- Use signal for the one meter on a screen that asks for action; a category fill otherwise.
-
-## Don't
-
-- Don’t use more than about 12 squares: they stop being countable.
-- Don’t use struck squares for failed steps. They mean "does not apply"; a failure is a status with a word.
+- **MUST** · Put the number in words nearby, or in `valueText`, so the meter is never the only place the value lives. (segmented-meter#value-in-words)
+- **SHOULD** · Use `tone="signal"` for the one meter on a screen that asks for action, and a category fill otherwise. (segmented-meter#signal-for-action)
+- **SHOULD NOT** · Use more than about 12 squares, because they stop being countable. (segmented-meter#no-more-than-12-squares)
+- **SHOULD NOT** · Use struck squares for failed steps, because they mean "does not apply" and a failure is a status with a word. (segmented-meter#no-struck-for-failed)
 
 ## Anatomy
 

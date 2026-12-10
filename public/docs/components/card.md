@@ -2,10 +2,23 @@
 
 > A surface that groups related content. It gets the crosshair corners, the visual mark this system uses for a frame around several things. It never gets the cut corner, because cards hold buttons.
 
-- **Best for:** Grouping related content on one surface, or one item in a grid whose whole surface is one link.
-- **Not for:** A card inside another card: cards don't nest.
+- **Other names:** Tile
 - Molecule. Source: `src/components/molecules/card/Card.tsx`
 - Rendered docs page: `/components/card`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Related content with a title, a body and actions, grouped on one surface.
+- **SHOULD** · One item in a grid whose whole surface is one link, set `interactive`.
+- **SHOULD NOT** · A card inside another card, since cards do not nest.
+- **SHOULD NOT** · Framing content with no title, body or footer, such as a feature tile. Use [Panel](panel.md) instead when the content has no header, body and footer of its own.
+
+### Similar components
+
+- Use [ProductCard](product-card.md) instead when the item is a product in a shop grid, with a price and Add to cart.
 
 ## Import
 
@@ -28,6 +41,56 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Merged onto any part. |
 | `...rest` | `HTMLAttributes<...>` |  | Standard HTML attributes on every part, except aria-labelledby on Card: the Card points that at its CardTitle itself, and the types won't accept one passed in. Give CardTitle an id only if something else needs it. |
 | `ref` | `Ref<HTMLElement>` |  | Passed through to the Card root DOM element. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `as`
+
+Which element the card renders as its root. The look stays the same. An article or section is named by its CardTitle automatically.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `article` (default) | A self-contained item that would make sense on its own, announced as an article. | It is one entry in a feed or a grid: a post, a product, a comment. |
+| `section` | A themed part of the page, a region when it has a heading. | It groups a part of the page that has its own heading. |
+| `div` | A plain container with no meaning of its own, and no name from its title. | The card is neither a self-contained item nor a section of the page. |
+
+### `aspect` on `CardMedia`
+
+The shape of the box the picture is cropped to. The picture fills it and the overflow is cut off.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `16/9` (default) | A wide box, sixteen units across for every nine down. | Photos, screenshots and video stills, which are usually wide. |
+| `4/3` | A slightly wide box, four across for every three down. | Product shots or pictures that lose too much at 16/9. |
+| `1/1` | A square box, as wide as it is tall. | Logos, avatars or items shown in a grid of equal tiles. |
+
+### `level` on `CardTitle`
+
+Which heading element it renders. The look stays the same at every level; pick the level that fits the page outline, one below the heading the component sits under.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `3` (default) | Renders an h3 element, so the outline a screen reader lists puts it at level 3. | It sits inside a section that has an h2. |
+| `2` | Renders an h2 element, so the outline a screen reader lists puts it at level 2. | It sits directly under the page title. |
+| `4` | Renders an h4 element, so the outline a screen reader lists puts it at level 4. | It sits inside a subsection that has an h3. |
+
+### On or off
+
+Boolean props, off by default unless the props table says otherwise.
+
+| Prop | When true | Use when |
+|---|---|---|
+| `interactive` | Marks the whole card as one click target: the border takes the signal accent and the card lifts 4px on hover and while something inside has keyboard focus. Adds no role, no tab stop and no click handler. | The card holds a link or button stretched over it, so a click anywhere does something, as on ProductCard or a category tile. Never on a card that is not a click target. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus through the buttons and links you put in the card, in order. The card itself is never a stop, interactive or not. In an interactive card, focus on anything inside lights its border and lifts it 4px (the lift is left out with reduced motion), and a title link with cardLinkClass draws its focus ring around the whole card. |
 
 ## Types and helpers
 
@@ -198,37 +261,32 @@ function DepotLink({ title, note, href }: { title: string; note: string; href: s
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves through the card's own buttons and links. The card itself isn't a stop, interactive or not. Focus on anything inside an interactive card lights its border and lifts it 4px. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
+- **MUST** · Highlight or select a `Card` by setting its border inline with a token, as `style={{ border: '2px solid var(--color-accent-signal-fill)' }}`, because a border utility class does not win against the panel's own border. (division-ds#card-border-inline)
+- **MUST** · Give every card a title, even a short one, because it names the card for screen readers. (card#title-every-card)
+- **MUST** · Make the click target a real link stretched over the card from its title, so the name, the focus ring and middle-click all belong to the link. (card#stretched-title-link)
+- **SHOULD** · Put actions in `CardFooter` when the card ends in an action bar, a right-aligned row with the gap between buttons already set and the primary last; a `fullWidth` button fills it. (card#footer-for-action-bar)
+- **SHOULD** · Put actions in `CardActions`, inside `CardBody`, when the button belongs to the text above it and there should be no bar, with the primary first and then the secondary. (card#card-actions-for-inline-buttons)
+- **SHOULD** · Put a secondary or ghost button (Details, Cancel) beside a card's primary button, unless the card really has only one action. (card#secondary-beside-primary)
+- **SHOULD** · Put `CardMedia` first in the card, and give a row of cards the same `aspect`, so the titles line up. (card#media-first-same-aspect)
+- **SHOULD** · Give every card in a row the same parts, so they line up. (card#same-parts-in-a-row)
+- **SHOULD** · Use `section` for a group inside a page and `article` for an item that stands on its own. (card#section-or-article)
+- **SHOULD** · Set `interactive` only on a card whose whole surface is one link, such as a product or a category tile, because the lit border promises that a click anywhere does something. (card#interactive-only-whole-link)
+- **SHOULD NOT** · Add your own hover border, lift or glow to a card, because there's one prop and one treatment, so every clickable card responds the same way. (card#no-own-hover-treatment)
+- **SHOULD NOT** · Clip an interactive card, because it lifts 4px and its crosshair arms reach 5px outside it; `Carousel` leaves that room by itself. (card#no-clipping-interactive)
+- **SHOULD NOT** · Put `CardActions` and `CardFooter` in the same card, because two places to act, with opposite alignment and order, read as two different decisions. (card#no-actions-and-footer)
+- **SHOULD NOT** · Right-align `CardActions` or put the primary last in it, because the two parts differ on purpose: the bar is on the right with the primary last, the inline row is on the left with the primary first. (card#no-right-aligned-actions)
+- **SHOULD NOT** · Pad around a picture to fake `CardMedia`, or wrap it in `CardBody`, because the picture runs edge to edge, so it goes directly in the `Card`. (card#no-fake-media)
+- **SHOULD NOT** · Bevel a card. (card#no-bevel)
+- **SHOULD NOT** · Nest cards. (card#no-nested-cards)
+- **MUST NOT** · Make the whole card a link by wrapping it in an `a` element, because that puts clickable things inside a clickable thing. (card#no-wrapping-link)
 
-- Put actions in CardFooter when the card ends in an action bar. It's a right-aligned row with the gap between buttons already set and the primary last. A fullWidth button fills it.
-- Put actions in CardActions, inside CardBody, when the button belongs to the text above it and there should be no bar. Primary first, then the secondary.
-- Wherever a card has a primary button, put a secondary or ghost button beside it (Details, Cancel), unless the card really has only one action.
-- Give every card a title, even a short one. It names the card for screen readers.
-- Put CardMedia first in the card, and give a row of cards the same aspect, so the titles line up.
-- Give every card in a row the same parts, so they line up.
-- Use section for a group inside a page and article for an item that stands on its own.
-- Set interactive on a card whose whole surface is one link, and only on those: a product, a category tile.
-- Make the click target a real link stretched over the card from its title, so the name, the focus ring and middle-click all belong to the link.
+### Example: division-ds#card-border-inline
 
-## Don't
-
-- Don't make the whole card a link by wrapping it in an a element. That puts clickable things inside a clickable thing. Stretch the title's link over the card and set interactive.
-- Don't set interactive on a card that only holds a button or a link somewhere inside it. The lit border promises that a click anywhere does something.
-- Don't add your own hover border, lift or glow to a card. There's one prop and one treatment, so every clickable card responds the same way.
-- Don't clip an interactive card: it lifts 4px and its crosshair arms reach 5px outside it. Carousel leaves that room by itself.
-- Don't put CardActions and CardFooter in the same card. Two places to act, with opposite alignment and order, read as two different decisions.
-- Don't right-align CardActions or put the primary last in it. The two parts differ on purpose: the bar is on the right with the primary last, the inline row is on the left with the primary first.
-- Don't pad around a picture to fake CardMedia, or wrap it in CardBody. The picture runs edge to edge, so it goes directly in the Card.
-- Don't bevel a card.
-- Don't nest cards.
-
-## Common mistakes
+MUST · Highlight or select a `Card` by setting its border inline with a token, as `style={{ border: '2px solid var(--color-accent-signal-fill)' }}`, because a border utility class does not win against the panel's own border.
 
 Wrong:
 
@@ -241,8 +299,6 @@ Right:
 ```tsx
 <Card style={{ border: '2px solid var(--color-accent-signal-fill)' }}>
 ```
-
-The panel sets its own border outside any CSS cascade layer, so a border utility class never wins. To highlight or select a card, set the border inline, using a token (one of the system's named design values).
 
 ## Anatomy
 

@@ -3,7 +3,7 @@
   "name": "meter-row",
   "type": "registry:item",
   "title": "Meter row",
-  "description": "Meter row. Best for: A ranked list of values against one max, such as the busiest warehouses or spend per project.",
+  "description": "Meter row. Best for: A ranked list of values against one max, such as the busiest warehouses or the spend per project.",
   "dependencies": [
     "react@^19.2.8"
   ],

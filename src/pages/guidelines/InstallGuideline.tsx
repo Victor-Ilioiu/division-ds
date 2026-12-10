@@ -41,7 +41,7 @@ const MCP_CONFIG = `{
 // Not a DescriptionList: its terms render in capitals, and a tool name is case-sensitive.
 const MCP_TOOLS = [
   { term: 'list_components', description: 'Every component, with when to use it.' },
-  { term: 'get_component', description: 'One component’s page: the import, props, keyboard, do and don’t, examples.' },
+  { term: 'get_component', description: 'One component’s page: the import, props, keyboard, its rules with their levels, examples.' },
   { term: 'search', description: 'Components and tokens by what they are for: “page background”, “confirm delete”.' },
   { term: 'get_tokens', description: 'Token values, in both themes, and when to use each.' },
   { term: 'validate_code', description: 'The checks from step 3, on code the assistant has just written.' },

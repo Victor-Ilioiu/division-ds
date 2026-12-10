@@ -3,7 +3,7 @@
   "name": "sidebar",
   "type": "registry:item",
   "title": "Sidebar",
-  "description": "Sidebar. Best for: App navigation down the side: grouped pages with icons and counts.",
+  "description": "Sidebar. Best for: App navigation down the side, with grouped pages, icons and counts.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8"

@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Navbar',
   title: 'Navbar',
+  aliases: ['Top bar', 'App bar', 'Navigation bar'],
   tier: 'organisms',
   slug: 'navbar',
   summary:
@@ -73,24 +74,82 @@ export const meta: ComponentMeta = {
     },
     { name: 'ref', type: 'Ref<HTMLElement>', description: 'The header element.' },
   ],
-  keyboard: [
+  traits: [
     {
-      keys: ['Tab'],
-      does: 'Moves through the brand, each link and the actions, then the menu button when it shows.',
+      id: 'collapseBelow',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'The bar\'s own width below which the links fold into the menu sheet. It measures the bar, not the window.',
+      values: [
+        {
+          id: '2xl',
+          description: 'Folds the links when the bar is narrower than 42rem.',
+          useWhen: 'A short set of links, so the brand, the links and the actions fit on one row down to 42rem.',
+        },
+        {
+          id: '4xl',
+          description: 'Folds the links when the bar is narrower than 56rem.',
+          useWhen: 'Four or more links next to a labelled search, which would crowd the row below 56rem.',
+        },
+      ],
     },
-    { keys: ['Enter'], does: 'Follows a link, or opens the menu.' },
-    { keys: ['Esc'], does: 'Closes the menu and sends focus back to its button.' },
   ],
-  useWhen: 'The top of a site: the brand, up to about six main links and a few actions.',
-  notFor: 'App navigation across many grouped pages: use Sidebar.',
-  dos: [
-    'Mark exactly one item as current.',
-    'Keep actions to icon buttons with names, or one short button.',
-    'If a page has more than one navbar, give each its own label.',
+  keyboard: [
+    { key: 'Tab', does: 'Moves through the brand, then each link and menu button in the bar, then the actions. When the bar is narrower than collapseBelow, the links are hidden and the menu button after the actions takes their place. With the menu sheet open, Tab stays inside it, looping through its links, the menuFooter content and Close.' },
+    { key: 'Shift+Tab', does: 'Moves focus back through the bar the same way. In the open menu sheet it loops from the first link back to Close, never out to the page.' },
+    { key: 'Enter', does: "On a link, follows it. On a menu's button in the bar, opens its dropdown with focus on the first entry; on an entry, follows that link, and the dropdown closes with focus back on its button. On the menu button, opens the menu sheet with focus on its first link. A link followed from the sheet closes it, and focus returns to the menu button." },
+    { key: 'Space', does: "On a menu's button or the menu button, opens it as Enter does. On a dropdown entry, follows its link. On a plain link, Space scrolls the page instead, as on any link." },
+    { key: 'ArrowDown', does: 'On a menu button in the bar, opens its dropdown with focus on the first entry. In an open dropdown, moves focus to the next entry, stopping at the last.' },
+    { key: 'ArrowUp', does: 'In an open dropdown, moves focus to the previous entry, stopping at the first.' },
+    { key: 'Home', does: 'In an open dropdown, moves focus to its first entry.' },
+    { key: 'End', does: 'In an open dropdown, moves focus to its last entry.' },
+    { key: 'Escape', does: 'In an open dropdown, closes it and returns focus to its button. In the open menu sheet, closes the sheet and returns focus to the menu button.' },
   ],
-  donts: [
-    "Don't put more than about six links in the bar. Group the rest under a page.",
-    "Don't hide an action inside the menu that the bar shows at wide widths only.",
-    "Don't mark a link as current with colour alone. The selected surface, the underline and aria-current all move with it.",
+  whenToUse: [
+    { level: 'should', statement: 'The top of a site, with the brand, up to about six main links and a few actions.' },
+    {
+      level: 'should-not',
+      statement: 'App navigation across many grouped pages.',
+      alternatives: [
+        { to: 'Sidebar', note: 'there are many pages in groups, with icons and counts.' },
+      ],
+    },
+  ],
+  alternatives: [
+    { to: 'Footer', note: 'the links are secondary, such as legal pages, at the bottom of the site.' },
+    { to: 'Tabs', note: 'the sections are views of one page, not pages of their own.' },
+  ],
+  rules: [
+    {
+      id: 'one-current-item',
+      level: 'must',
+      statement: 'Mark exactly one item as current.',
+    },
+    {
+      id: 'label-each-navbar',
+      level: 'must',
+      statement: 'Give each navbar its own label when a page has more than one.',
+    },
+    {
+      id: 'few-actions',
+      level: 'should',
+      statement: 'Keep actions to icon buttons with names, or one short button.',
+    },
+    {
+      id: 'no-more-than-six-links',
+      level: 'should-not',
+      statement: 'Put more than about six links in the bar; group the rest under a page.',
+    },
+    {
+      id: 'no-action-only-in-menu',
+      level: 'should-not',
+      statement: 'Hide an action inside the menu that the bar shows at wide widths only.',
+    },
+    {
+      id: 'no-colour-only-current',
+      level: 'must-not',
+      statement:
+        'Mark a link as current with colour alone, because the selected surface, the underline and `aria-current` all move with it.',
+    },
   ],
 }

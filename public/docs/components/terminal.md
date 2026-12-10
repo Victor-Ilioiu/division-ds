@@ -2,10 +2,22 @@
 
 > A live terminal session in the page, built on xterm.js. It renders the output you write to it and reports what the person types. It knows nothing about the connection: your app owns that.
 
-- **Best for:** A live, interactive process that needs real terminal behaviour: colour, cursor movement, full-screen programs.
-- **Not for:** Static code or a finished log: use CodeBlock. A conversation shown as messages: use ChatThread.
+- **Other names:** Console, Shell
 - Organism. Source: `src/components/organisms/terminal/Terminal.tsx`
 - Rendered docs page: `/components/terminal`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A live, interactive process that needs real terminal behaviour, such as colour, cursor movement and full-screen programs.
+- **SHOULD NOT** · Static code or a finished log. Use [CodeBlock](code-block.md) instead when the text is code or output that no longer changes.
+- **SHOULD NOT** · A conversation shown as messages. Use [ChatThread](chat-thread.md) instead when the session is a conversation shown as messages.
+
+### Similar components
+
+- Use [LogFeed](log-feed.md) instead when only the last few events matter, read as a feed.
 
 ## Import
 
@@ -40,6 +52,47 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `clear (TerminalHandle)` | `() => void` |  | Clears the screen and the scrollback, keeping the line the cursor is on. |
 | `focus (TerminalHandle)` | `() => void` |  | Moves keyboard focus into the terminal. |
 | `fit (TerminalHandle)` | `() => void` |  | Fits the grid to the frame now. Resizing already does this. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `shiftEnter`
+
+What Shift+Enter sends to the process. Nothing is sent while readOnly or while composing with an input method.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `default` (default) | The same carriage return as Enter, as xterm sends it, so a chat program inside submits. | A plain shell, or any program that does not treat Shift+Enter differently. |
+| `newline` | ESC then a carriage return, which Claude Code and similar programs read as a new line. | The terminal runs a chat program where people write several lines before sending. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `status`: Where the connection to the process stands, shown as a status badge in the header and announced with statusMessage. Buffered output stays visible in every status.
+  - `connecting`: The first connection is being made: an info badge reading Connecting.
+  - `live`: Connected, with input reaching the process: an ok badge reading Live.
+  - `reconnecting`: The connection dropped and is being made again: an info badge. statusMessage can say which attempt.
+  - `exited`: The process ended. With exitCode, the badge shows the code: neutral for 0, hostile for anything else.
+  - `error`: The connection failed: a hostile badge, and statusMessage in the hostile colour with the reason.
+- `readOnly` (boolean): Input is blocked and onData never fires: a Read only badge shows and the Ctrl+Shift+L hint goes. Selecting and copying keep working, and Tab and Escape leave the terminal.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | From the page, moves focus into the terminal in page order. Inside a live terminal, Tab goes to the program (for completion, say) and focus stays put. With readOnly set, Tab moves focus on to the next stop, as anywhere on the page. |
+| `Ctrl+Shift+L` | Moves focus out of the terminal to the next tab stop in the dialog it sits in, or else in the page, wrapping to the first stop after the last. This is the way out while Tab and Escape belong to the program. Ctrl on a Mac as well, not Cmd. |
+| `Escape` | Goes to the program, and focus stays in the terminal. With readOnly set it is left to the page instead: inside a dialog, for instance, Escape closes the dialog and focus returns to what opened it. |
+| `Enter` | Sends a carriage return to the program through onData; focus stays in the terminal. With readOnly set, nothing is sent. |
+| `Shift+Enter` | Sends the same carriage return as Enter, unless shiftEnter is newline, when it sends ESC then a carriage return: a new line in chat programs such as Claude Code. Focus stays in the terminal; with readOnly set, nothing is sent. |
+| `Ctrl+C` | With text selected, copies it to the clipboard and clears the selection, so a second Ctrl+C interrupts. With nothing selected, it goes to the program as an interrupt. Focus stays in the terminal. Ctrl on a Mac as well. |
+| `Ctrl+Shift+C` | Copies the selection to the clipboard and keeps it selected. With nothing selected it does nothing, and the browser's developer tools do not open. Focus stays in the terminal. |
+| `Ctrl+V` | Pastes the clipboard: the browser pastes and the text reaches the program through onData. A program that wants a literal Ctrl+V never gets it, and with readOnly set nothing is pasted. Focus stays in the terminal. |
+| `Ctrl+Shift+V` | Pastes the clipboard into the program, the same as Ctrl+V; with readOnly set nothing is pasted. Focus stays in the terminal. |
 
 ## Types and helpers
 
@@ -322,33 +375,25 @@ function SampleTerminal(props: Omit<TerminalProps, 'ref'>) {
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | From the page, moves into the terminal. Inside it, goes to the program, unless readOnly is set, when it moves on. |
-| `Ctrl` `Shift` `L` | Moves focus out of the terminal to the next tab stop. Tab and Escape belong to the program, so this is the way out. |
-| `Ctrl` `C` | With text selected, copies it and clears the selection. With nothing selected, goes to the program as an interrupt. |
-| `Ctrl` `Shift` `C` | Copies the selection and keeps it. |
-| `Shift` `Enter` | Sends Enter to the program, unless shiftEnter is newline, when it sends ESC then Enter: a new line in chat programs such as Claude Code. |
-| `Ctrl` `V` | Pastes. Ctrl+Shift+V does the same. A program that wants a literal Ctrl+V does not get it. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
+- **MUST** · Set `readOnly` when nobody can usefully type (a finished process, a session someone else owns), because `status` does not block input by itself. (terminal#read-only-when-no-input)
+- **SHOULD** · Give each terminal a `label` that says which session it is, so a page of them can be told apart. (terminal#session-label)
+- **SHOULD** · Say why in `statusMessage` when `status` is `error`. (terminal#error-status-message)
+- **SHOULD** · Set `shiftEnter="newline"` when the session runs a chat program, such as Claude Code, where Shift+Enter should start a new line. (terminal#shift-enter-newline)
+- **SHOULD** · Use the callback of `write` to pause the source when output arrives faster than the page can draw it. (terminal#write-callback-backpressure)
+- **SHOULD NOT** · Import a screen's components from the tier barrels (`components/atoms`, `/molecules`, `/organisms`), because they are for the system's own composition and the organisms barrel pulls the chart library into whatever imports it. (division-ds#no-tier-barrels)
+- **SHOULD NOT** · Load it on a screen that does not show it. (terminal#no-load-where-hidden)
+- **SHOULD NOT** · Put a terminal inside another bordered panel, because it brings its own frame. (terminal#no-bordered-wrapper)
+- **MUST NOT** · Keep output in React state to pass down, because output is written through the ref so a fast stream never re-renders React, and the connection lives in your app, not in the component. (terminal#no-output-in-state)
+  - Checked by: the type checker, on `src/components/organisms/terminal/Terminal.tsx` (TypeScript rejects passing output down: `Terminal` has no `output` prop and takes no children; output kept in state and written through the ref on every render is not caught).
+- **MUST NOT** · Lazy-load only the `Terminal` with the socket in the screen's own effect, because that effect runs while the ref is still empty and the first output is lost; lazy-load the screen that holds both. (terminal#no-lazy-terminal-alone)
 
-- Give each terminal a label that says which session it is, so a page of them can be told apart.
-- Set readOnly when nobody can usefully type: a finished process, a session someone else owns.
-- Say why in statusMessage when status is error.
-- Set shiftEnter="newline" when the session runs a chat program, such as Claude Code, where Shift+Enter should start a new line.
-- Use write’s callback to pause the source when output arrives faster than the page can draw it.
+### Example: terminal#no-output-in-state
 
-## Don't
-
-- Don’t import it from the organisms barrel, and don’t load it on a screen that does not show it.
-- Don’t put a terminal inside another bordered panel; it brings its own frame.
-- Don’t keep output in React state to pass down. Write it through the ref.
-- Don’t expect the status to block input by itself: set readOnly when a process has exited.
-
-## Common mistakes
+MUST NOT · Keep output in React state to pass down, because output is written through the ref so a fast stream never re-renders React, and the connection lives in your app, not in the component.
 
 Wrong:
 
@@ -383,7 +428,9 @@ useEffect(() => {
 />
 ```
 
-Output goes through the ref, so a fast stream never re-renders React. The connection lives in your app, not in the component.
+### Example: terminal#no-lazy-terminal-alone
+
+MUST NOT · Lazy-load only the `Terminal` with the socket in the screen's own effect, because that effect runs while the ref is still empty and the first output is lost; lazy-load the screen that holds both.
 
 Wrong:
 
@@ -396,8 +443,6 @@ Right:
 ```tsx
 const Screen = lazy(() => import('./AgentScreen'))  // AgentScreen imports Terminal directly and owns the socket
 ```
-
-If only the Terminal is lazy, your effect runs while the ref is still empty and the first output is lost. Lazy-load the screen that holds both.
 
 ## Anatomy
 

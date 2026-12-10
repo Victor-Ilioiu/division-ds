@@ -3,32 +3,34 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'KanbanBoard',
   title: 'Kanban board',
+  aliases: ['Kanban', 'Board'],
   tier: 'organisms',
   slug: 'kanban-board',
   summary:
     "Cards in columns that people move between stages: by dragging with a pointer, by dragging with the keyboard, or from each card's Move menu. Columns can carry a colour and a card limit and, when you turn it on, people add, edit, delete and reorder them, and switch to a table of the same cards. It's controlled, meaning the board reports each change and the parent updates its columns and items.",
-  useWhen: 'Work items that move through a few named stages, where the point is seeing every stage at once.',
-  notFor: 'Records compared across many fields: use DataTable. A single ordered sequence: use Stepper.',
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'Work items that move through a few named stages, where seeing every stage at once is the point.',
+    },
+    {
+      level: 'should-not',
+      statement: 'Records compared across many fields.',
+      alternatives: [
+        { to: 'DataTable', note: 'people compare records across many fields.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'A single ordered sequence.',
+      alternatives: [
+        { to: 'Stepper', note: 'there is one flow and the person is somewhere in it.' },
+      ],
+    },
+  ],
   requires: [
     'A parent that holds items in state and applies each onMove (applyKanbanMove does the update).',
     'For column changes, a parent that holds columns in state too and saves each change (applyKanbanColumnMove, applyKanbanColumnAdd and applyKanbanColumnDelete do the updates).',
-  ],
-  pitfalls: [
-    {
-      wrong: 'onMove={() => {}}  // items never change',
-      right: 'onMove={(id, column, index) => setItems(items => applyKanbanMove(items, id, column, index, accessors))}',
-      why: "The board is controlled. If the parent doesn't apply a move, the card snaps back where it was.",
-    },
-    {
-      wrong: 'renderCard={job => <a href={job.url} className="block p-3">...</a>}',
-      right: 'renderCard={job => <><a href={job.url}>{job.title}</a><p>{job.team}</p></>}',
-      why: 'The board draws the frame and the Move control. A link wrapped around the whole body would swallow the drag and put controls inside each other.',
-    },
-    {
-      wrong: 'onColumnDelete={id => setColumns(cs => cs.filter(c => c.id !== id))}',
-      right: 'onColumnDelete={(id, moveTo) => { setColumns(cs => cs.filter(c => c.id !== id)); setItems(items => applyKanbanColumnDelete(items, id, moveTo, accessors)) }}',
-      why: "The confirm asks where the column's cards go. If the parent drops only the column, its cards are left pointing at a column that no longer exists, and they vanish from the board.",
-    },
   ],
   anatomy: [
     { part: 'Region', description: 'A section named by label that holds the board.' },
@@ -199,32 +201,167 @@ export const meta: ComponentMeta = {
       description: "The items half of onColumnDelete: the column's cards moved to the end of moveCardsTo, or removed when it's null. Remove the column from columns yourself.",
     },
   ],
-  keyboard: [
-    { keys: ['Tab'], does: "Moves through each card's own link or button, then its Move control." },
-    { keys: ['Enter'], does: 'On a Move control, opens the menu of the other columns. On a menu item, moves the card to the end of that column. While a card is lifted, drops it.' },
-    { keys: ['Space'], does: 'On a Move control, lifts the card. While it is lifted, Space drops it.' },
-    { keys: ['↑', '↓', '←', '→'], does: 'While a card is lifted, move it between places in a column and between columns.' },
-    { keys: ['Escape'], does: 'While a card is lifted, puts it back where it was (Tab does the same). In the menu, closes it.' },
+  traits: [
     {
-      keys: ['Enter', 'Space'],
-      does: "On a column's More button, opens its menu: Edit, Move left, Move right and Delete. Columns move from this menu, so they need no keyboard drag, and focus stays on the moved column's More button.",
+      id: 'color',
+      traitType: 'variant',
+      kind: 'enum',
+      appliesTo: ['KanbanColumn', 'KanbanColumnDraft'],
+      vocabulary: 'category-color',
+      description: 'A category colour for a column: its title takes the colour’s text and the column a faint tint of its fill. It groups, never grades: a red column is not an error.',
+      values: ['gray', 'brown', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'red'],
+    },
+    {
+      id: 'view',
+      traitType: 'state',
+      kind: 'enum',
+      description:
+        'The view showing, when your code controls it. Pair it with onViewChange. The table view and its Board / Table switch exist only when tableColumns is given; without it the board always shows.',
+      values: [
+        { id: 'board', description: 'Columns of cards, which people drag between columns or move with the card menu.' },
+        {
+          id: 'table',
+          description: 'The same items as rows in board order, with tableColumns and a column that holds each card\'s column as a Select.',
+        },
+      ],
+    },
+    {
+      id: 'defaultView',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'The view the board starts in when it keeps track of the view itself. Needs tableColumns for the table view.',
+      values: [
+        {
+          id: 'board',
+          description: 'Opens on the columns of cards.',
+          useWhen: 'Work moves through stages and people mostly drag cards between them.',
+        },
+        {
+          id: 'table',
+          description: 'Opens on the rows, with the Board / Table switch to go back.',
+          useWhen: 'People mostly compare or edit fields across many items, and moving between columns is occasional.',
+        },
+      ],
+    },
+    {
+      id: 'columnHeadingLevel',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'heading-level',
+      description:
+        'Which heading element the column titles render. The look stays the same at every level; pick one that sits under the page\'s own heading outline.',
+      values: ['3', '2', '4'],
+    },
+    {
+      id: 'loading',
+      traitType: 'state',
+      kind: 'boolean',
+      description:
+        'The first load: while items is empty, each column shows three placeholder cards after a 200ms delay. Once cards are on the board it does nothing, so a refresh keeps them. Set it back to false when a load fails.',
     },
   ],
-  dos: [
-    'Name each card with getItemLabel in words a screen reader listener can tell apart: the candidate, not "Card 3".',
-    "Put a count or a total in each column's meta, so people can see a column's size without counting.",
-    'Keep it to the stages of one process, three to six columns.',
-    'Apply onMove with applyKanbanMove, or with anything that leaves the card at toIndex in its new column.',
-    'Save every column change as it happens (order, name, colour, limit). The board has no Save button of its own.',
-    'Set a card limit on the columns where work piles up, such as In progress or Review.',
-    'Pass loading for the first load only. On a refresh, pass the new items and let the board slide the cards that moved.',
-    'Give the board a new key when a different dataset loads in the same place (another project, another filter): a board remembers it has arrived for as long as it is mounted, so only a new instance shows the placeholder and the fade-in again.',
+  keyboard: [
+    { key: 'Tab', does: "Moves through the Board and Table switch when tableColumns is given, then column by column: the header's Add column and column options buttons, each card's own link or button followed by its Move control, then the column's Add card button. While a card is lifted, Tab cancels the move instead: the card goes back and focus stays on its Move control. During a first load the empty track is the one stop, so it can still be scrolled. In the Table view, Tab moves through the table and each card's column field instead." },
+    { key: 'Enter', does: "On a Move control, opens its menu of the other columns with focus on the first item; while the card is lifted, drops it where it is shown, the drop is announced and focus stays on its Move control. On a column's options button, opens its menu: Edit, Move left, Move right and Delete, each only when turned on. On a menu item, runs it and closes the menu: Move to puts the card at the end of that column, with focus on its Move control there; Move left and Move right move the column and keep focus on its options button; Edit opens a dialog that returns focus to that button; Delete asks first, then moves focus to the next column's options button, or the previous one's. On Add card and Add column, runs them." },
+    { key: 'Space', does: "On a Move control, lifts the card for a keyboard drag, announces where it is, and keeps focus on the control; while it is lifted, Space drops it, as Enter does. On a column's options button or a menu item, does what Enter does. On the Board and Table switch, selects the focused view." },
+    { key: 'ArrowUp', does: 'While a card is lifted, moves it up one place in its column; the new place is announced and focus stays on its Move control. In an open menu, moves focus to the previous item. On the Board and Table switch, selects the other view.' },
+    { key: 'ArrowDown', does: 'While a card is lifted, moves it down one place in its column; the new place is announced and focus stays on its Move control. With nothing lifted, on a Move control or a column options button, opens its menu with focus on the first item. In an open menu, moves focus to the next item. On the Board and Table switch, selects the other view.' },
+    { key: 'ArrowLeft', does: 'While a card is lifted, moves it into the column to its left, at the nearest place; the new place is announced and focus stays on its Move control. On the Board and Table switch, selects the other view.' },
+    { key: 'ArrowRight', does: 'While a card is lifted, moves it into the column to its right, at the nearest place; the new place is announced and focus stays on its Move control. On the Board and Table switch, selects the other view.' },
+    { key: 'Escape', does: "While a card is lifted, cancels the move: the card goes back where it was, the cancel is announced, and focus stays on its Move control. In a card's or a column's menu, closes the menu and returns focus to the Move control or options button that opened it. In a column dialog, closes it without saving and returns focus to the column's options button." },
   ],
-  donts: [
-    "Don't make the card body a link from edge to edge. Put one link on the card's name.",
-    "Don't write instructions that only mention dragging. The Move menu is the way to move a card without dragging.",
-    "Don't reorder items inside renderCard or around the board. The order in items is the order shown.",
-    "Don't use text.muted on a card in a coloured column. In dark theme it drops under 4.5:1 there, so use text.secondary.",
-    "Don't let a column colour carry the meaning. It groups, the way a category colour does, and the title still has to say what the stage is.",
+  rules: [
+    {
+      id: 'apply-every-move',
+      level: 'must',
+      statement:
+        'Apply `onMove` with `applyKanbanMove`, or with anything that leaves the card at `toIndex` in its new column, because the board is controlled and a move the parent does not apply snaps back where it was.',
+      example: {
+        wrong: 'onMove={() => {}}  // items never change',
+        right: 'onMove={(id, column, index) => setItems(items => applyKanbanMove(items, id, column, index, accessors))}',
+      },
+    },
+    {
+      id: 'move-cards-on-column-delete',
+      level: 'must',
+      statement:
+        "Move a deleted column's cards with `applyKanbanColumnDelete` in `onColumnDelete`, because cards left pointing at a column that no longer exists vanish from the board.",
+      example: {
+        wrong: 'onColumnDelete={id => setColumns(cs => cs.filter(c => c.id !== id))}',
+        right: 'onColumnDelete={(id, moveTo) => { setColumns(cs => cs.filter(c => c.id !== id)); setItems(items => applyKanbanColumnDelete(items, id, moveTo, accessors)) }}',
+      },
+    },
+    {
+      id: 'tell-cards-apart',
+      level: 'must',
+      statement:
+        'Name each card with `getItemLabel` in words a screen reader listener can tell apart: the candidate, not "Card 3".',
+    },
+    {
+      id: 'save-column-changes',
+      level: 'must',
+      statement:
+        'Save every column change as it happens (order, name, colour, limit), because the board has no Save button of its own.',
+    },
+    {
+      id: 'column-size-in-meta',
+      level: 'should',
+      statement: "Put a count or a total in each column's meta, so people can see a column's size without counting.",
+    },
+    {
+      id: 'three-to-six-columns',
+      level: 'should',
+      statement: 'Keep it to the stages of one process, three to six columns.',
+    },
+    {
+      id: 'limit-where-work-piles',
+      level: 'should',
+      statement: 'Set a card limit on the columns where work piles up, such as In progress or Review.',
+    },
+    {
+      id: 'loading-first-load-only',
+      level: 'should',
+      statement:
+        'Pass `loading` for the first load only; on a refresh, pass the new items and let the board slide the cards that moved.',
+    },
+    {
+      id: 'new-key-for-new-dataset',
+      level: 'should',
+      statement:
+        'Give the board a new `key` when a different dataset loads in the same place (another project, another filter), because a board remembers it has arrived for as long as it is mounted, so only a new instance shows the placeholder and the fade-in again.',
+    },
+    {
+      id: 'no-drag-only-instructions',
+      level: 'should-not',
+      statement:
+        'Write instructions that only mention dragging, because the Move menu is the way to move a card without dragging.',
+    },
+    {
+      id: 'no-reordering-items',
+      level: 'should-not',
+      statement: 'Reorder items inside `renderCard` or around the board, because the order in `items` is the order shown.',
+    },
+    {
+      id: 'no-edge-to-edge-link',
+      level: 'must-not',
+      statement:
+        "Make the card body a link from edge to edge, because it would swallow the drag and put controls inside each other; put one link on the card's name.",
+      example: {
+        wrong: 'renderCard={job => <a href={job.url} className="block p-3">...</a>}',
+        right: 'renderCard={job => <><a href={job.url}>{job.title}</a><p>{job.team}</p></>}',
+      },
+    },
+    {
+      id: 'no-muted-text-in-coloured-column',
+      level: 'must-not',
+      statement:
+        'Use `text.muted` on a card in a coloured column, because in dark theme it drops under 4.5:1 there; use `text.secondary`.',
+    },
+    {
+      id: 'no-meaning-in-column-colour',
+      level: 'must-not',
+      statement:
+        'Let a column colour carry the meaning, because it groups, the way a category colour does, and the title still has to say what the stage is.',
+    },
   ],
 }

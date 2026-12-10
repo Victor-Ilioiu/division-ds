@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'NewsletterForm',
   title: 'Newsletter form',
+  aliases: ['Subscribe form', 'Email signup'],
   tier: 'organisms',
   slug: 'newsletter-form',
   summary:
@@ -101,25 +102,76 @@ export const meta: ComponentMeta = {
       description: 'Passed to the root element, which stays on the page when the success message replaces the form.',
     },
   ],
-  keyboard: [
-    { keys: ['Tab'], does: 'Moves to the field, then the button. Screen readers read the consent line with the button.' },
+  traits: [
     {
-      keys: ['Enter'],
-      does: "In the field or on the button, it submits, and it does nothing while a submit is pending. On the error summary entry, it moves focus to the field.",
+      id: 'headingLevel',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'heading-level',
+      description:
+        'Which heading element the error summary heading and the success heading render. Make it one below the heading of the section the form sits in. The look stays the same.',
+      values: ['3', '2', '4'],
     },
   ],
-  useWhen: 'Collecting one email address for a newsletter, with a consent line.',
-  notFor: 'Creating an account: use AuthForm.',
-  dos: [
-    'Say in the consent line how often you write and how to stop.',
-    'Start the section it sits in with a heading that says what the emails are about.',
-    'Reject onSubmit when the request fails. The form shows the alert and keeps the address.',
-    'Set headingLevel to one below the section heading above it.',
+  keyboard: [
+    { key: 'Tab', does: 'Moves to the error summary entry, once a failed submit shows it, then the email field, then the submit button, which a screen reader reads with the consent line as its description. Once subscribed, the form is replaced by a message with no stops.' },
+    { key: 'Enter', does: 'In the field or on the submit button, submits the address. A failed check moves focus to the error summary; success replaces the form and moves focus to the success heading, unless focus had already left the form, when it stays where it is and the success is announced instead. While a submit is pending, nothing happens. On the error summary entry, focus moves to the field.' },
+    { key: 'Space', does: 'On the submit button, submits as Enter does, when the key is released. On the error summary entry, which is a link, Space scrolls the page instead. In the field it types a space.' },
   ],
-  donts: [
-    "Don't pre-tick anything, or sign people up as a side effect of another form.",
-    "Don't put network code in it. onSubmit belongs to you; the form handles busy, failure and success.",
-    "Don't place it on a raised panel and remove its fill. Field errors sit on surface.base.",
-    "Don't ask for a name. Having just one field is the point.",
+  whenToUse: [
+    { level: 'should', statement: 'Collecting one email address for a newsletter, with a consent line.' },
+    {
+      level: 'should-not',
+      statement: 'Creating an account.',
+      alternatives: [
+        { to: 'AuthForm', note: 'the person signs up for an account, with a password or a code.' },
+      ],
+    },
+  ],
+  rules: [
+    {
+      id: 'reject-on-failure',
+      level: 'must',
+      statement: 'Reject `onSubmit` when the request fails, so the form shows the alert and keeps the address.',
+    },
+    {
+      id: 'heading-level-below-section',
+      level: 'must',
+      statement: 'Set `headingLevel` to one below the section heading above it.',
+      checks: [
+        {
+          kind: 'manual',
+          href: 'skills/division-ds/commands/review.md',
+          note: 'the review checklist\'s "Headings" line',
+        },
+      ],
+    },
+    { sameAs: 'form-paints-surface', level: 'must' },
+    {
+      id: 'consent-says-how-often',
+      level: 'should',
+      statement: 'Say in the consent line how often you write and how to stop.',
+    },
+    {
+      id: 'section-heading-says-topic',
+      level: 'should',
+      statement: 'Start the section it sits in with a heading that says what the emails are about.',
+    },
+    {
+      id: 'no-network-code',
+      level: 'should-not',
+      statement:
+        'Put network code in it, because `onSubmit` belongs to you and the form handles busy, failure and success.',
+    },
+    {
+      id: 'no-name-field',
+      level: 'should-not',
+      statement: 'Ask for a name, because having just one field is the point.',
+    },
+    {
+      id: 'no-pre-ticked-consent',
+      level: 'must-not',
+      statement: 'Pre-tick anything, or sign people up as a side effect of another form.',
+    },
   ],
 }

@@ -2,10 +2,17 @@
 
 > Extra text that shows on hover or focus. It never holds information people can only get there. It doesn't appear on touch screens, it goes away, and someone may never trigger it.
 
-- **Best for:** Extra detail on hover or focus for an element that can take focus, such as an IconButton.
-- **Not for:** The only label, or the only explanation of an error. Use the label prop or visible text.
 - Atom. Source: `src/components/atoms/tooltip/Tooltip.tsx`
 - Rendered docs page: `/components/tooltip`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Extra detail on hover or focus for an element that can take focus, such as an IconButton.
+- **SHOULD NOT** · The only label of a control, which belongs in its `label` prop or visible text.
+- **SHOULD NOT** · The only explanation of an error, which belongs in visible text next to it.
 
 ## Import
 
@@ -27,6 +34,32 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `children` | `ReactElement` |  | A single element that can take focus. |
 | `side` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'top'` | Which side of the trigger the content opens on. |
 | `className` | `string` |  | Merged with the content’s classes. Later Tailwind utilities (the small styling classes this system uses) win. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `side`
+
+Which side of the trigger the tooltip opens on, 2px away. It moves to the opposite side when there is no room.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `top` (default) | Above the trigger, and flips below it when there is no room up there. | A hint on a control, where the content under it must stay visible. |
+| `right` | To the right of the trigger, and flips to the left when there is no room there. | The trigger sits in a left-hand sidebar or rail, where a hint above or below would cover its neighbours. |
+| `bottom` | Below the trigger, and flips above it when there is no room down there. | The trigger sits at the top of the page, where a hint above would be cut off. |
+| `left` | To the left of the trigger, and flips to the right when there is no room there. | The trigger sits at the right-hand edge of the page, like the last control in a toolbar. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to the trigger, the element you wrap, and the tooltip shows at once, with no hover delay. Moving focus on hides it again. The tooltip itself never takes focus. |
+| `Escape` | Hides the tooltip without moving the pointer, as WCAG success criterion 1.4.13 requires; focus stays on the trigger. Inside a Dialog, the first Escape hides only the tooltip and the dialog stays open. |
+| `Enter` | Hides the tooltip and runs the trigger’s own action (a button clicks, a link is followed). Focus stays on the trigger unless that action moves it. |
+| `Space` | On a button trigger, hides the tooltip and clicks the button when the key is released. Focus stays on the trigger. |
 
 ## Examples
 
@@ -80,26 +113,20 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 </p>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves focus to the trigger and shows the tooltip. Tabbing on to the next element hides it again. |
-| `Esc` | Dismisses it without moving the pointer. That's required by SC 1.4.13, a success criterion (one numbered rule) in WCAG, the Web Content Accessibility Guidelines. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Use it for the extra detail, never the essential one.
-- Put it on an element that can take focus. A tooltip on a <div> doesn't reach anyone using a keyboard.
-- Keep it to one sentence.
-- Pair it with an IconButton whose label already names the action. Then the tooltip adds detail instead of repeating the name.
-
-## Don't
-
-- Don't put a tooltip on a disabled control. It can't take focus, so nobody can reach the tooltip.
-- Don't put interactive content inside one. A tooltip is text only and never takes focus.
-- Don't use it as the only label for an icon button. label does that job.
-- Don't make it the only place an error is explained.
+- **MUST** · Use it for the extra detail, never the essential one. (tooltip#extra-detail-only)
+- **MUST** · Put it on an element that can take focus, because a tooltip on a `<div>` doesn't reach anyone using a keyboard. (tooltip#focusable-trigger)
+- **SHOULD** · Keep it to one sentence. (tooltip#one-sentence)
+- **SHOULD** · Pair it with an `IconButton` whose `label` already names the action, so the tooltip adds detail instead of repeating the name. (tooltip#pair-with-icon-button)
+- **MUST NOT** · Put a tooltip on a disabled control, because it can't take focus, so nobody can reach the tooltip. (tooltip#no-tooltip-on-disabled)
+- **MUST NOT** · Put interactive content inside one, because a tooltip is text only and never takes focus. (tooltip#no-interactive-content)
+  - Checked by: the type checker, on `src/components/atoms/tooltip/Tooltip.tsx` (TypeScript rejects anything but a string in `content`, so a link or a button cannot go inside).
+- **MUST NOT** · Use a `Tooltip` in place of that label, because a tooltip adds detail and does not name the button. (division-ds#tooltip-not-label)
+  - Checked by: the type checker, on `src/components/atoms/icon-button/IconButton.tsx` (TypeScript rejects an IconButton without `label`, so a Tooltip cannot stand in for it).
+- **MUST NOT** · Make it the only place an error is explained. (tooltip#no-error-only-in-tooltip)
 
 ## Anatomy
 

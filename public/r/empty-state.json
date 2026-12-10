@@ -3,7 +3,7 @@
   "name": "empty-state",
   "type": "registry:item",
   "title": "Empty state",
-  "description": "Empty state. Best for: A list, table or region with nothing in it, along with the action that fills it.",
+  "description": "Empty state. Best for: A list, a table or a region with nothing in it, with the action that fills it.",
   "dependencies": [
     "react@^19.2.8"
   ],

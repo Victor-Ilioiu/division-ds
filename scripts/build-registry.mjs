@@ -19,6 +19,7 @@ import { join, posix } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { resolveTokens } from './lib/resolve-tokens.mjs'
 import { contrastRatio } from './lib/contrast.mjs'
+import { bestFor } from './lib/when-to-use.mjs'
 
 const REGISTRY_URL = (process.env.REGISTRY_URL ?? 'https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r').replace(/\/+$/, '')
 const OUT = 'public/r'
@@ -174,7 +175,7 @@ for (const { component, dir, files, packages, components } of componentWalks) {
     name: itemName(component),
     type: 'registry:item',
     title: component.title,
-    description: component.useWhen ? `${component.title}. Best for: ${component.useWhen}` : component.title,
+    description: bestFor(component) ? `${component.title}. Best for: ${bestFor(component)}` : component.title,
     dependencies: dependencies(packages),
     ...(devDependencies(packages).length ? { devDependencies: devDependencies(packages) } : {}),
     registryDependencies: [`${REGISTRY_URL}/division-ds-base.json`, ...deps.sort()],

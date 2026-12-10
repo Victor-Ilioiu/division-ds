@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Tag',
   title: 'Tag',
+  aliases: ['Filter chip', 'Removable chip'],
   tier: 'atoms',
   slug: 'tag',
   summary:
@@ -37,25 +38,70 @@ export const meta: ComponentMeta = {
     { name: 'ref', type: 'Ref<HTMLSpanElement>', description: 'Forwarded to the span element.' },
     { name: '...rest', type: "Omit<HTMLAttributes<HTMLSpanElement>, 'children'>", description: 'Every native span attribute except children, spread onto the root span.' },
   ],
+  traits: [],
   keyboard: [
+    { key: 'Tab', does: 'Moves focus to the dismiss button, the tag’s only stop, when onDismiss is given. Without it the tag is plain text and not a stop.' },
+    { key: 'Enter', does: 'Presses the dismiss button as the key goes down: the tag fades out, then onDismiss runs. The Tag does not move focus itself, so onDismiss has to put it on the next tag, or on the container when the row is empty; otherwise focus falls to the page body.' },
+    { key: 'Space', does: 'Presses the dismiss button when the key is released, with the same result as Enter: the tag fades out, onDismiss runs, and onDismiss has to move focus to the next tag or the container.' },
+  ],
+  whenToUse: [
+    { level: 'should', statement: 'A removable chip, such as an active filter or a selected value.' },
     {
-      keys: ['Tab'],
-      does: "Moves focus to the dismiss button, if there is one. The chip itself can't take focus.",
+      level: 'should-not',
+      statement: 'A status.',
+      alternatives: [
+        { to: 'Badge', note: 'the chip shows a state and cannot be removed.' },
+      ],
     },
-    { keys: ['Enter'], does: 'Dismisses the tag.' },
-    { keys: ['Space'], does: 'Dismisses the tag.' },
   ],
-  useWhen: 'A removable chip, such as an active filter or a selected value.',
-  notFor: 'A status. Use Badge.',
-  dos: [
-    'Keep the text short enough to read as a chip.',
-    "Move focus somewhere sensible after a dismissal: to the next tag, or to the container if the row is now empty.",
-    "Override dismissLabel when 'Remove' is the wrong verb, for example 'Clear filter'.",
+  alternatives: [
+    { to: 'StatusChip', note: 'the chip is one short state word in a dense row and cannot be removed.' },
   ],
-  donts: [
-    "Don't make the whole chip clickable as well as its dismiss button. Two targets in one chip leaves people guessing.",
-    "Don't shrink the dismiss button below 24×24.",
-    "Don't use a Tag for status. That's a Badge.",
-    "Don't move the bevel from the backing layer onto the chip. A Tag can hold a dismiss button that takes focus, and clip-path (the CSS, or Cascading Style Sheets, property that cuts the corner) on the chip would clip that button's focus ring, the outline that shows keyboard focus, off the corner it sits in.",
+  rules: [
+    {
+      id: 'focus-after-dismiss',
+      level: 'must',
+      statement:
+        'Move focus somewhere sensible after a dismissal, to the next tag or to the container if the row is now empty.',
+      checks: [
+        {
+          kind: 'manual',
+          href: 'skills/division-ds/commands/review.md',
+          note: 'the review checklist\'s "Focus" line (a button that removes its own item moves focus to the next one)',
+        },
+      ],
+    },
+    {
+      id: 'short-text',
+      level: 'should',
+      statement: 'Keep the text short enough to read as a chip.',
+    },
+    {
+      id: 'dismiss-label-verb',
+      level: 'should',
+      statement: 'Override `dismissLabel` when ‘Remove’ is the wrong verb, for example ‘Clear filter’.',
+    },
+    {
+      id: 'no-clickable-chip',
+      level: 'should-not',
+      statement:
+        'Make the whole chip clickable as well as its dismiss button, because two targets in one chip leave people guessing.',
+    },
+    {
+      id: 'no-tag-for-status',
+      level: 'should-not',
+      statement: 'Use a `Tag` for a status, which is a `Badge`.',
+    },
+    {
+      id: 'no-small-dismiss',
+      level: 'must-not',
+      statement: 'Shrink the dismiss button below 24×24 pixels.',
+    },
+    {
+      id: 'no-bevel-on-chip',
+      level: 'must-not',
+      statement:
+        "Move the bevel from the backing layer onto the chip, because `clip-path` on the chip would clip the dismiss button's focus ring off the corner it sits in.",
+    },
   ],
 }

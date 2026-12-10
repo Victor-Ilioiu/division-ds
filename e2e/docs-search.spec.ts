@@ -51,6 +51,9 @@ test('a Slider moves to where the track is clicked, without dragging (SC 2.5.7)'
   const slider = page.getByRole('slider', { name: 'Kit weight' })
   const before = Number(await slider.getAttribute('aria-valuenow'))
   const track = slider.locator('xpath=ancestor::*[@data-orientation][1]')
+  // A raw mouse click does not scroll, and the first example sits below the fold since the page
+  // opens with "When to use", so bring the track on screen before measuring it.
+  await track.scrollIntoViewIfNeeded()
   const box = (await track.boundingBox())!
   await page.mouse.click(box.x + box.width * 0.9, box.y + box.height / 2)
   await expect.poll(async () => Number(await slider.getAttribute('aria-valuenow'))).toBeGreaterThan(before)

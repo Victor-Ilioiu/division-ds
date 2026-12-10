@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Divider',
   title: 'Divider',
+  aliases: ['Separator', 'Horizontal rule'],
   tier: 'atoms',
   slug: 'divider',
   summary:
@@ -24,18 +25,83 @@ export const meta: ComponentMeta = {
         "Every native div prop except role and children. role is removed from the types rather than quietly overwritten when the page runs, because label already decides whether the divider is decorative or structural. children is removed because it behaved two different ways: with no label it rendered inside a decorative separator, and with one it disappeared.",
     },
   ],
-  keyboard: [],
-  useWhen: 'A thin line between groups of content, labelled when it starts a new section.',
-  notFor: 'Making space (use the spacing scale), or going between items that already have their own borders.',
-  dos: [
-    "Leave it decorative when it's only there for visual rhythm.",
-    'Label it when it really starts a new section, so screen readers announce the structure.',
-    'Add anim-draw-on when a section animates in. The line drawing itself is motion token M2.',
+  traits: [
+    {
+      id: 'orientation',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'orientation',
+      description: 'Which way the 1px hairline runs. A label sits in the middle of the line either way.',
+      values: [
+        {
+          id: 'horizontal',
+          description: 'A 1px line across the full width of its container.',
+          useWhen: 'Separating stacked sections of a page, a form or a menu.',
+        },
+        {
+          id: 'vertical',
+          description: 'A 1px line that stretches to the height of its row.',
+          useWhen: 'Separating items that sit side by side, like groups of buttons in a toolbar.',
+        },
+      ],
+    },
   ],
-  donts: [
-    "Don't stack dividers to make space. That's what the spacing scale is for.",
-    "Don't label every divider. If everything is a landmark, nothing is.",
-    "Don't use a vertical divider between items that already have their own borders.",
-    "Don't pass role. It's removed from the types so nothing can override it, and label already decides none vs separator.",
+  keyboard: { none: 'Not focusable: a line between sections, read in place or skipped, never a stop for Tab.' },
+  whenToUse: [
+    { level: 'should', statement: 'A thin line between groups of content in one panel or menu.' },
+    { level: 'should', statement: 'The start of a new section inside a list, with a label.' },
+    { level: 'should-not', statement: 'Making space between items, which is what the spacing scale is for.' },
+    { level: 'should-not', statement: 'Separating items that already have their own borders, such as cards.' },
+  ],
+  rules: [
+    {
+      id: 'decorative-for-rhythm',
+      level: 'should',
+      statement: "Leave it decorative when it's only there for visual rhythm.",
+    },
+    {
+      id: 'label-new-sections',
+      level: 'should',
+      statement: 'Label it when it really starts a new section, so screen readers announce the structure.',
+    },
+    {
+      id: 'draw-on-with-section',
+      level: 'should',
+      statement: 'Add `anim-draw-on` when a section animates in; the line drawing itself is motion token M2.',
+    },
+    {
+      id: 'no-stacked-dividers',
+      level: 'should-not',
+      statement: "Stack dividers to make space, because that's what the spacing scale is for.",
+    },
+    {
+      id: 'no-label-every-divider',
+      level: 'should-not',
+      statement: 'Label every divider, because if everything is a landmark, nothing is.',
+    },
+    {
+      id: 'no-divider-between-bordered',
+      level: 'should-not',
+      statement: 'Use a vertical divider between items that already have their own borders.',
+    },
+    {
+      id: 'no-role-prop',
+      level: 'must-not',
+      statement:
+        'Pass `role`, because it is removed from the types so nothing can override it, and `label` already decides `none` or `separator`.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/atoms/divider/Divider.tsx',
+          note: 'TypeScript rejects `role` on a Divider: its props type it `never`',
+        },
+        {
+          kind: 'programmatic',
+          href: 'scripts/lib/props-validator.mjs',
+          role: 'lint-rule',
+          note: '`unknown-prop` in `division-ds check` and `validate_code`: `role` is in the Omit of Divider\'s rest props, so it is reported as typed away on purpose',
+        },
+      ],
+    },
   ],
 }

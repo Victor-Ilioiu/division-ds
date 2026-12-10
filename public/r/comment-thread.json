@@ -3,7 +3,7 @@
   "name": "comment-thread",
   "type": "registry:item",
   "title": "Comment thread",
-  "description": "Comment thread. Best for: People, and an assistant working on the item, discussing one item: a ticket, a document, an order.",
+  "description": "Comment thread. Best for: People, and an assistant working on the item, discussing one item, such as a ticket, a document or an order.",
   "dependencies": [
     "react@^19.2.8"
   ],

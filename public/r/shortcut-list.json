@@ -3,7 +3,7 @@
   "name": "shortcut-list",
   "type": "registry:item",
   "title": "Shortcut list",
-  "description": "Shortcut list. Best for: Listing an app’s shortcuts, in a help overlay or on a settings page.",
+  "description": "Shortcut list. Best for: Listing an app's shortcuts, in a help overlay or on a settings page.",
   "dependencies": [
     "react@^19.2.8"
   ],

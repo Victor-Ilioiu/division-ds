@@ -2,11 +2,22 @@
 
 > One row of a list: something at the start (a picture or icon), a title and description, extra details on the right, and actions at the end. A row that goes somewhere is one real link or button stretched over the whole row. Its actions sit beside it, never inside it.
 
-- **Best for:** A row people scan in a List: media, a title, meta and one or two actions.
-- **Not for:** Data in a table that people compare across columns: use DataTable.
+- **Other names:** List row
 - **Also on this page:** `List`
 - Molecule. Source: `src/components/molecules/list-item/ListItem.tsx`
 - Rendered docs page: `/components/list-item`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A row people scan in a List, with media, a title, meta and one or two actions.
+- **SHOULD NOT** · Data people compare across columns. Use [DataTable](data-table.md) instead when people compare or sort values across columns.
+
+### Similar components
+
+- Use [LogFeed](log-feed.md) instead when the entries are a read-only stream of recent events, each with its time.
 
 ## Import
 
@@ -37,6 +48,37 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `dividers (List)` | `boolean` | `true` | A thin line between rows. |
 | `className` | `string` |  | Extra CSS classes, merged with the outer element's own classes on List or ListItem. |
 | `ref` | `Ref<HTMLElement>` |  | Passed through to the ul (List) or the row element (ListItem). |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `as`
+
+Which element it renders as its root. The look stays the same; the element is for the page structure.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `li` (default) | A list item, so assistive tech counts it as one of the rows in the List. | The row sits inside a List, which is the usual case. |
+| `div` | A plain container with no list meaning, so the row can stand outside a list. | A single row on its own, not inside a List. |
+
+### On or off
+
+Boolean props, off by default unless the props table says otherwise.
+
+| Prop | When true | Use when |
+|---|---|---|
+| `dividers` on `List` | A thin hairline between rows. On by default. | Keep it on for most lists. Turn it off when the rows already have their own borders or spacing that separates them. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to the row's title (a link with href, a button with onActivate), then to each of its actions, then on to the next row. A row with neither has no stop of its own; only its actions are stops. |
+| `Enter` | On a link row: follows the link. On a button row: runs onActivate as the key goes down, and focus stays on the title. Actions keep their own keys, and pressing one never activates the row. |
+| `Space` | On a button row: runs onActivate when the key is released, and focus stays on the title. On a link row, Space scrolls the page instead, as on any link. |
 
 ## Examples
 
@@ -191,29 +233,24 @@ function TeamExample() {
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves to the row’s link or button, then to each of its actions, then to the next row. |
-| `Enter` | Follows the row’s link, or presses its button. |
-| `Space` | Presses the row’s button (a link row ignores Space, like any link). |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
+- **MUST** · Put rows in a `List`. (list-item#rows-in-a-list)
+- **MUST** · Use `href` when the row opens a page, and `onActivate` when it does something right there. (list-item#href-or-on-activate)
+- **SHOULD** · Give the `List` an `aria-label` (a name only screen readers hear) when no heading names it. (list-item#name-the-list)
+- **SHOULD** · Keep actions to one or two, and put the rest in a `DropdownMenu`. (list-item#one-or-two-actions)
+- **SHOULD** · Name an action that repeats on every row after its row ("Sign out of Chrome on Windows"), with `aria-label` or the `IconButton` label. (list-item#name-repeated-actions)
+- **SHOULD NOT** · Use it for data people compare across columns, because that is what `DataTable` is for. (list-item#no-columns)
+- **SHOULD NOT** · Put long paragraphs in `description`, because people scan a row, they don't read it. (list-item#no-long-description)
+- **MUST NOT** · Make a row clickable with `onClick` on the row, because a clickable `li` is not a control: it cannot take keyboard focus, and screen readers read it as plain text. (list-item#no-clickable-row)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Focus" line: a clickable row is not reached by Tab).
+- **MUST NOT** · Wrap a `ListItem` in a link or a button, because a button inside a link is invalid HTML and screen readers announce the two as one merged control. (list-item#no-wrapping-link)
 
-- Put rows in a List, and give the List an aria-label (a name only screen readers hear) when no heading names it.
-- Use href when the row opens a page, and onActivate when it does something right there.
-- Keep actions to one or two. Put the rest in a DropdownMenu.
-- When an action repeats on every row, name it after its row ("Sign out of Chrome on Windows"), with aria-label or the IconButton label.
+### Example: list-item#no-clickable-row
 
-## Don't
-
-- Don't make a row clickable with onClick on the row. Use href or onActivate.
-- Don't wrap a ListItem in a link or a button.
-- Don't use it for data people compare across columns. That's what DataTable is for.
-- Don't put long paragraphs in description. People scan a row, they don't read it.
-
-## Common mistakes
+MUST NOT · Make a row clickable with `onClick` on the row, because a clickable `li` is not a control: it cannot take keyboard focus, and screen readers read it as plain text.
 
 Wrong:
 
@@ -227,7 +264,9 @@ Right:
 <ListItem title="Ilse Varga" onActivate={open} actions={<Button>Remove</Button>} />
 ```
 
-A clickable li isn't a control. It can't take keyboard focus, and screen readers read it as plain text. onActivate (or href) turns the title into a real button (or link) that covers the row, and Remove keeps its own tab stop.
+### Example: list-item#no-wrapping-link
+
+MUST NOT · Wrap a `ListItem` in a link or a button, because a button inside a link is invalid HTML and screen readers announce the two as one merged control.
 
 Wrong:
 
@@ -240,8 +279,6 @@ Right:
 ```tsx
 <ListItem title="Order shipped" href="/orders/1" actions={<Button>Archive</Button>} />
 ```
-
-A button inside a link is invalid HTML, and screen readers announce the two as one merged control. href stretches the link over the row without wrapping the actions.
 
 ## Anatomy
 

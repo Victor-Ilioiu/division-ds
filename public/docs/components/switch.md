@@ -2,10 +2,17 @@
 
 > An on/off control that acts right away. The thumb's position shows the state, so the meaning still comes through with colour turned off. It takes effect the moment it's flipped.
 
-- **Best for:** An on/off setting that takes effect the moment it's flipped.
-- **Not for:** A choice in a form that needs a Save. Use Checkbox.
+- **Other names:** Toggle, Toggle switch
 - Atom. Source: `src/components/atoms/switch/Switch.tsx`
 - Rendered docs page: `/components/switch`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · An on-or-off setting that takes effect the moment it is flipped, such as turning notifications on.
+- **SHOULD NOT** · A choice in a form that waits for Save. Use [Checkbox](checkbox.md) instead when the choice applies only when the form is saved.
 
 ## Import
 
@@ -34,6 +41,24 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Merged with the control's classes. Later Tailwind utilities (the small styling classes this system uses) win. |
 | `ref` | `Ref<HTMLButtonElement>` |  | Forwarded to the root button from Radix, the open-source library this switch is built on. |
 | `...rest` | `ButtonHTMLAttributes<HTMLButtonElement>` |  | Every other Radix Switch.Root prop, which means every native button attribute, spread onto the root button. For example aria-describedby, or aria-label when no label element points at it. aria-* attributes are ARIA (Accessible Rich Internet Applications) settings that give screen readers extra information. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `checked` (boolean): On: the thumb sits at the right end, in the signal indicator colour, inside a signal border. Off, it sits at the left in primary text colour. Position says which; colour only supports it.
+- `disabled` (boolean): Turned off: out of the tab order, it stops toggling and fades to half opacity. Say why in text nearby.
+- `required` (boolean): The form can not be sent without a value: sets aria-required, so a screen reader says so.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to the switch in page order, and the focus ring appears around the track. A disabled switch is skipped. |
+| `Space` | Flips the switch when the key is released, off to on or on to off, and calls onCheckedChange with the new state. Focus stays on the switch. |
+| `Enter` | Flips the switch as the key goes down, with the same result as Space; focus stays on the switch. Radix allows this on a switch, though not on a checkbox. |
 
 ## Examples
 
@@ -102,30 +127,26 @@ function LiveExample() {
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves focus to it. |
-| `Space` | Toggles it. |
-| `Enter` | Toggles it. Radix allows this on a switch, though not on a checkbox. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
+- **MUST** · Give `Switch`, `Checkbox` and `Radio` an `id` and a `<label htmlFor>`, because they are not `FormField` children. (division-ds#label-toggles)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Forms" line).
+- **SHOULD** · Use it only when flipping it takes effect right away, and a `Checkbox` in a form that needs a Save. (switch#immediate-effect-only)
+- **SHOULD** · Label it with the thing being switched, not with ‘on’ or ‘off’. (switch#label-the-setting)
+- **SHOULD** · Show the result of the switch near it when the effect is not visible. (switch#show-the-result)
+- **SHOULD NOT** · Put ‘on’ or ‘off’ text inside the track, because the position already says it and the text will not fit at 24px. (switch#no-text-in-track)
+- **SHOULD NOT** · Make the thumb take longer than `--duration-base` to arrive, because a slow switch feels broken (the settle after it arrives only changes its shape, and ends within `--duration-slow`). (switch#no-slow-thumb)
+- **SHOULD NOT** · Use the squash on anything that is not a small physical object under the user's finger, because on a panel or a page it looks like a wobble. (switch#no-squash-elsewhere)
+- **SHOULD NOT** · Add a rebound to the thumb, because it gives once against the edge and stops, and a switch that keeps moving after the state has landed looks unsure. (switch#no-thumb-rebound)
+  - Checked by: test `e2e/switch.spec.ts` (on the Switch page, "flipped, the body gives once against the far edge and does not bounce" fails when the thumb grows past its own width after the squash; a rebound added on a screen is not caught).
+- **SHOULD NOT** · Fill the track with the accent when it's on, because thumb and track changing colour together, mid-flight, is what made the flip look like a twitch. (switch#no-accent-track-fill)
+  - Checked by: test `e2e/switch.spec.ts` (on the Switch page, in both themes: "the track does not change fill" fails when the on track takes another fill; a fill added by a screen's `className` is not caught).
 
-- Use it only when flipping it takes effect right away.
-- Label it with the thing being switched, not with ‘on’ or ‘off’.
-- Show the result of the switch near it if the effect isn't visible.
+### Example: division-ds#label-toggles
 
-## Don't
-
-- Don't put a switch in a form that needs a Save. Use a Checkbox.
-- Don't put ‘on’/‘off’ text inside the track. The position already says it, and the text won't fit at 24px.
-- Don't make the thumb take longer than --duration-base (a timing token) to arrive. A slow switch feels broken. The settle after it arrives only changes its shape, and it ends within --duration-slow, because the state is already readable.
-- Don't use the squash on anything that isn't a small physical object under the user's finger. On a panel or a page it looks like a wobble.
-- Don't add a rebound to the thumb. It gives once against the edge and stops. A switch that keeps moving after the state has landed looks unsure.
-- Don't fill the track with the accent when it's on. Thumb and track changing colour together, mid-flight, is what made the flip look like a twitch.
-
-## Common mistakes
+MUST · Give `Switch`, `Checkbox` and `Radio` an `id` and a `<label htmlFor>`, because they are not `FormField` children.
 
 Wrong:
 
@@ -143,8 +164,6 @@ Right:
   <label htmlFor="notify">Email notifications</label>
 </div>
 ```
-
-FormField passes its child an invalid prop, and Switch doesn't take one. A switch acts at once, so it has no error state to show.
 
 ## Anatomy
 

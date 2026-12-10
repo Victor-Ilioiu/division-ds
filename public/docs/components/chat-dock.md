@@ -2,10 +2,17 @@
 
 > A small chat window that floats in the bottom-right corner over any page, so a person can talk to the assistant without leaving their work. Ctrl+J (Cmd+J on a Mac) opens and closes it from anywhere, a text field included. It is not modal: there is no scrim (the dimmed layer a Dialog puts over the page), and the page behind it keeps working.
 
-- **Best for:** A chat with the assistant, one keystroke away on every page of an app.
-- **Not for:** A page whose main job is the conversation: put a ChatThread and a PromptInput in the page itself.
+- **Other names:** Chat widget
 - Organism. Source: `src/components/organisms/chat-dock/ChatDock.tsx`
 - Rendered docs page: `/components/chat-dock`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A chat with the assistant, one keystroke away on every page of an app.
+- **SHOULD NOT** · A page whose main job is the conversation. Use [ChatThread](chat-thread.md) instead when the conversation is the page itself, with a PromptInput below it.
 
 ## Import
 
@@ -34,6 +41,25 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `shortcut` | `boolean` | `true` | Ctrl+J (Cmd+J on a Mac) opens and closes the dock from anywhere, a text field included. The key is left alone inside a modal dialog, and in a field whose own keydown handler called preventDefault (a terminal). Turn it off when a second dock or another feature on the page owns the key. |
 | `className` | `string` |  | Merged with the dock classes. When Tailwind utility classes clash, the later one wins: this is where a different size or offset goes. |
 | `ref` | `Ref<HTMLElement>` |  | The section element. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `open` (boolean): Whether the dock is shown. Closed, it renders nothing. Required, and paired with onOpenChange, which Close, Escape and Ctrl+J call.
+- `minimized` (boolean): Folded down to its header bar. The body and footer stay mounted and hidden, so a draft and the scroll position survive. Pair it with onMinimizedChange, which shows the Minimize and Restore button.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves through the dock in order: the actions you pass, Minimize (when onMinimizedChange is given), Close, the controls in the thread, then the footer. The dock is the last thing on the page, so Tab from the page reaches it last, and from its last control Tab goes on out: the dock traps nothing. While minimized, only the header controls are stops. |
+| `Ctrl+J` | Opens the dock and puts focus in its text box, or on its title when the footer has none. Pressed again while it is open, closes it: focus goes back to where it was before the dock opened if focus was in the dock, and otherwise stays where it is. On a minimized dock, restores it and puts focus in the text box. Works from anywhere, a text field included, except inside a modal dialog or in a field whose own handler already used the key; shortcut set to false turns it off. Cmd+J on a Mac. |
+| `Escape` | With focus inside the dock, closes it and returns focus to the element that had it before the dock opened. An Escape something inside already used is left to it: in a busy PromptInput it stops the reply instead, and in a menu or list opened from the dock it closes only that. |
+| `Enter` | On Minimize, folds the dock down to its header and keeps focus on the same button, now named Restore; on Restore, opens the body again and puts focus in the text box. On Close, closes the dock and returns focus to the element that had it before the dock opened. In the thread and the footer, Enter belongs to the controls you put there. |
+| `Space` | On Minimize, Restore or Close, does what Enter does, when the key is released, and focus moves the same way. |
 
 ## Examples
 
@@ -134,28 +160,19 @@ function AssistantDock() {
 <AssistantDock />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Ctrl` `J` | Opens the dock and puts focus in its text box; closes it again, from anywhere, a text field included. On a minimized dock, restores it. Inside a modal dialog, or in a field that handles the key itself, it does nothing. Cmd+J on a Mac. |
-| `Esc` | Inside the dock, closes it and sends focus back to where it was before it opened. While a reply is busy, Esc in the PromptInput stops the reply instead. |
-| `Tab` | Moves through the dock and on into the page: the dock traps nothing. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Mount one dock near the root of the app, so the conversation and Ctrl+J survive moving between pages.
-- Put a ChatThread in it with className="min-h-0 flex-1", and a PromptInput in the footer.
-- Show the shortcut beside whatever opens it, with Kbd.
-- Keep a draft in the parent, so closing and opening the dock again does not lose it.
-
-## Don't
-
-- Don't use it for a task the page has to wait for. That is a Dialog.
-- Don't mount two docks with the shortcut on: both would toggle on one Ctrl+J.
-- Don't put long forms in it. Open a page or a SidePanel for that, and link to it from the conversation.
-- Don't pass minimized without onMinimizedChange: the dock shows only its header bar, with no Restore button, and nothing can restore it.
-- Don't put anything a person must read in the bottom of the dock while toasts are likely: the toast viewport sits in the same bottom-right corner and draws over the dock.
+- **SHOULD** · Mount one dock near the root of the app, so the conversation and Ctrl+J survive moving between pages. (chat-dock#mount-near-root)
+- **SHOULD** · Put a `ChatThread` in it with `className="min-h-0 flex-1"`, and a `PromptInput` in the footer. (chat-dock#thread-and-prompt)
+- **SHOULD** · Show the shortcut beside whatever opens it, with `Kbd`. (chat-dock#show-shortcut)
+- **SHOULD** · Keep a draft in the parent, so closing and opening the dock again does not lose it. (chat-dock#draft-in-parent)
+- **SHOULD NOT** · Use it for a task the page has to wait for, because that is a `Dialog`. (chat-dock#no-blocking-tasks)
+- **SHOULD NOT** · Put long forms in it; open a page or a `SidePanel` for that, and link to it from the conversation. (chat-dock#no-long-forms)
+- **SHOULD NOT** · Put anything a person has to read in the bottom of the dock while toasts are likely, because the toast viewport sits in the same bottom-right corner and draws over the dock. (chat-dock#no-reading-under-toasts)
+- **MUST NOT** · Mount two docks with the shortcut on, because both would toggle on one Ctrl+J. (chat-dock#no-two-docks)
+- **MUST NOT** · Pass `minimized` without `onMinimizedChange`, because the dock shows only its header bar, with no Restore button, and nothing can restore it. (chat-dock#no-minimized-without-handler)
 
 ## Anatomy
 

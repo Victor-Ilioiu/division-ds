@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Sidebar',
   title: 'Sidebar',
+  aliases: ['Side navigation', 'Side nav'],
   tier: 'organisms',
   slug: 'sidebar',
   summary:
@@ -110,32 +111,101 @@ export const meta: ComponentMeta = {
     { name: 'id', type: 'string', description: "The nav's id, which the resize handle's aria-controls names. One is generated when you give none." },
     { name: 'ref', type: 'Ref<HTMLElement>', description: 'The nav element.' },
   ],
-  keyboard: [
+  traits: [
     {
-      keys: ['Tab'],
-      does: 'Moves through each group title that can fold, then each visible item, its action and its fold toggle ("<label> items", which reads as expanded or collapsed). Folded children are skipped.',
+      id: 'tone',
+      traitType: 'variant',
+      kind: 'enum',
+      appliesTo: ['SidebarItemBadge'],
+      vocabulary: 'status-tone',
+      description: 'The status of an item’s badge, as Badge’s tone: warning for something waiting on the reader.',
+      values: ['neutral', 'signal', 'ok', 'warning', 'hostile', 'info'],
     },
-    { keys: ['Enter'], does: "Follows an item, or folds and unfolds a group or an item's children." },
-    { keys: ['Space'], does: "Folds and unfolds a group or an item's children." },
-    { keys: ['←', '→'], does: 'On the resize handle: narrower and wider by 16px, by 64px with Shift.' },
-    { keys: ['Home', 'End'], does: 'On the resize handle: the narrowest and the widest.' },
   ],
-  useWhen: 'App navigation down the side: grouped pages with icons and counts.',
-  notFor: 'A site header with a few links: use Navbar.',
-  dos: [
-    'Use a description to tell apart items whose labels repeat across groups or projects: the project a pinned task belongs to.',
-    'Only show counts for things that need attention: open orders, not total products.',
-    'Keep the group that holds the current page open.',
-    'On a narrow screen, put the whole sidebar in a Sheet behind a button.',
-    'Give a badge a label that says what its number counts: { text: \'2\', tone: \'warning\', label: \'2 in review\' }.',
-    'Remember the width people drag it to.',
+  keyboard: [
+    { key: 'Tab', does: 'Moves through whatever you pass in header, then each group in turn: its title when the group can fold, and its action; then each item\'s link, its action and its fold toggle (named "<label> items"); then the group footer. Items in a folded group or under a folded item are skipped. Then the footer, and last the resize handle when onWidthChange is given.' },
+    { key: 'Enter', does: "On an item, follows its link. On a group's title or an item's fold toggle, folds or unfolds it; focus stays on the button, and unfolded items come next in the Tab order." },
+    { key: 'Space', does: "On a group's title or a fold toggle, folds or unfolds it as Enter does, when the key is released; focus stays on the button. On an item's link, Space scrolls the page instead, as on any link." },
+    { key: 'ArrowLeft', does: 'On the resize handle, narrows the sidebar by 16 pixels, or 64 with Shift, down to minWidth (200 by default). Focus stays on the handle, whose value gives the new width. In a right-to-left page it widens the sidebar instead.' },
+    { key: 'ArrowRight', does: 'On the resize handle, widens the sidebar by 16 pixels, or 64 with Shift, up to maxWidth (400 by default). Focus stays on the handle, whose value gives the new width. In a right-to-left page it narrows the sidebar instead.' },
+    { key: 'Home', does: 'On the resize handle, sets the sidebar to its narrowest, minWidth (200 pixels by default). Focus stays on the handle.' },
+    { key: 'End', does: 'On the resize handle, sets the sidebar to its widest, maxWidth (400 pixels by default). Focus stays on the handle.' },
   ],
-  donts: [
-    "Don't write a sentence in a description. A few words: a project, a place, an owner.",
-    "Don't nest groups inside groups, or items more than one level deep.",
-    "Don't give the action a second job. It does one thing to its item, such as New task.",
-    "Don't show a count of zero, or a badge of zero. Leave it off.",
-    "Don't use a badge for a plain total. It marks something waiting on the reader; a total is a count.",
-    "Don't rely on icons alone. Every item keeps its label.",
+  whenToUse: [
+    { level: 'should', statement: 'App navigation down the side, with grouped pages, icons and counts.' },
+    {
+      level: 'should-not',
+      statement: 'A site header with a few links.',
+      alternatives: [
+        { to: 'Navbar', note: 'there are a few main links across the top of a site.' },
+      ],
+    },
+  ],
+  alternatives: [
+    { to: 'NavRail', note: 'the app has four to eight sections that each swap their own list of pages.' },
+  ],
+  rules: [
+    {
+      id: 'description-tells-apart',
+      level: 'should',
+      statement:
+        'Use a `description` to tell apart items whose labels repeat across groups or projects: the project a pinned task belongs to.',
+    },
+    {
+      id: 'counts-need-attention',
+      level: 'should',
+      statement: 'Show counts only for things that need attention: open orders, not total products.',
+    },
+    { id: 'current-group-open', level: 'should', statement: 'Keep the group that holds the current page open.' },
+    {
+      id: 'sheet-on-narrow-screens',
+      level: 'should',
+      statement: 'Put the whole sidebar in a `Sheet` behind a button on a narrow screen.',
+    },
+    {
+      id: 'badge-label',
+      level: 'should',
+      statement:
+        "Give a badge a `label` that says what its number counts: `{ text: '2', tone: 'warning', label: '2 in review' }`.",
+    },
+    { id: 'remember-width', level: 'should', statement: 'Remember the width people drag it to.' },
+    {
+      id: 'no-sentence-description',
+      level: 'should-not',
+      statement: 'Write a sentence in a `description`, because it takes a few words: a project, a place, an owner.',
+    },
+    {
+      id: 'no-deep-nesting',
+      level: 'should-not',
+      statement: 'Nest groups inside groups, or items more than one level deep.',
+    },
+    {
+      id: 'no-second-job-for-action',
+      level: 'should-not',
+      statement: 'Give the action a second job, because it does one thing to its item, such as New task.',
+    },
+    {
+      id: 'no-zero-counts',
+      level: 'should-not',
+      statement: 'Show a count of zero, or a badge of zero; leave it off.',
+    },
+    {
+      id: 'no-badge-for-totals',
+      level: 'should-not',
+      statement:
+        'Use a badge for a plain total, because a badge marks something waiting on the reader, and a total is a count.',
+    },
+    {
+      id: 'no-icon-only-items',
+      level: 'must-not',
+      statement: 'Rely on icons alone, because every item keeps its label.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/organisms/sidebar/Sidebar.tsx',
+          note: 'TypeScript rejects an item with no `label`: it is required on `SidebarItem`; an empty string still compiles',
+        },
+      ],
+    },
   ],
 }

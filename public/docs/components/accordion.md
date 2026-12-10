@@ -2,10 +2,18 @@
 
 > Sections that open and close in place, each under its own heading. You can allow one open at a time or several, and draw them as plain rows split by thin lines or as a panel per section.
 
-- **Best for:** Sections people scan by heading and open one or two of: frequently asked questions (FAQ), grouped settings, long specifications.
-- **Not for:** Steps in a sequence: use Stepper. Equal views of the same thing: use Tabs.
+- **Other names:** Collapsible, Disclosure, Expander
 - Molecule. Source: `src/components/molecules/accordion/Accordion.tsx`
 - Rendered docs page: `/components/accordion`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Sections people scan by heading and open one or two of, such as frequently asked questions, grouped settings or long specifications.
+- **SHOULD NOT** · Steps in a sequence. Use [Stepper](stepper.md) instead when the sections are steps taken in order.
+- **SHOULD NOT** · Equal views of the same thing. Use [Tabs](tabs.md) instead when one section shows at a time and each matters as much as the others.
 
 ## Import
 
@@ -31,6 +39,51 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `forceMount (Content)` | `true` |  | Keeps a closed panel in the page's code (the DOM, the browser's live model of the page), so the browser's find-in-page search can reach its content. It then skips the closing animation. |
 | `className` | `string` |  | Merged with each part’s classes. On AccordionContent it goes on the inner padded box, not the animated clipping box around it. |
 | `ref` | `Ref<HTMLElement>` |  | Passed through to the DOM element. Every part has one; the trigger’s is the button. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `variant`
+
+How the sections are drawn. Set once on the root; the items, triggers and panels follow it.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `plain` (default) | Hairlines between the sections and nothing else, with no surface of its own. | A long run of questions on a page that already has its own surface, like an FAQ. |
+| `boxed` | Every section on its own raised panel with a cut corner, with a gap between the panels. | A few sections that each stand alone, such as settings groups. |
+
+### `level` on `AccordionTrigger`
+
+Which heading element wraps the trigger button. The look stays the same; pick the level one below the heading the accordion sits under.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `3` (default) | Renders an h3 element, so the outline a screen reader lists puts it at level 3. | It sits inside a section that has an h2. |
+| `2` | Renders an h2 element, so the outline a screen reader lists puts it at level 2. | It sits directly under the page title. |
+| `4` | Renders an h4 element, so the outline a screen reader lists puts it at level 4. | It sits inside a subsection that has an h3. |
+| `5` | Renders an h5 element, so the outline a screen reader lists puts it at level 5. | It sits inside a part that has an h4. |
+| `6` | Renders an h6 element, so the outline a screen reader lists puts it at level 6. | It sits inside a part that has an h5. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `disabled` on `AccordionItem` (boolean): The section can not be opened or closed, and its trigger text turns to the disabled colour.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to each section's trigger in page order. From a trigger whose section is open, Tab goes into that section's content first, then on to the next trigger. Disabled triggers and the content of closed sections are skipped. |
+| `Enter` | Opens the focused section, or closes it if it is open, as the key goes down; focus stays on the trigger. In single mode, opening one section closes the one that was open, and without collapsible the open section cannot be closed this way. |
+| `Space` | Opens or closes the focused section the same way as Enter, but when the key is released. Focus stays on the trigger. |
+| `ArrowDown` | With focus on a trigger, moves focus to the next trigger, skipping disabled ones. From the last trigger it wraps to the first. No section opens or changes. |
+| `ArrowUp` | With focus on a trigger, moves focus to the previous trigger, skipping disabled ones. From the first trigger it wraps to the last. |
+| `Home` | With focus on a trigger, moves focus to the first trigger that is not disabled. |
+| `End` | With focus on a trigger, moves focus to the last trigger that is not disabled. |
 
 ## Types and helpers
 
@@ -146,44 +199,24 @@ function ControlledExample() {
 <ControlledExample />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves between triggers, and into an open section’s content. |
-| `Enter` `Space` | Opens or closes the focused section. |
-| `↓` `↑` | Goes to the next or previous trigger, wrapping round at the ends and skipping disabled ones. |
-| `Home` `End` | Goes to the first or last trigger. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
+- **MUST** · Set `level` on `AccordionTrigger` so the triggers nest one level below the heading they appear under, because every trigger sits inside a heading, `h3` by default. (accordion#trigger-heading-level)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Headings" line, which reads the triggers as part of the outline).
+- **SHOULD** · Set `collapsible` in single mode, because without it a single-mode accordion can never be fully closed again once a section is open, which surprises people. (accordion#collapsible-in-single)
+- **SHOULD** · Use it for content people scan by its headings and open one or two of: an FAQ, a group of settings, long specifications. (accordion#scan-by-heading)
+- **SHOULD** · Write each trigger as the question or the section name, so the closed list reads like a table of contents. (accordion#trigger-reads-as-contents)
+- **SHOULD** · Use `boxed` for a few sections that each hold controls, and `plain` for a long list of text answers. (accordion#boxed-or-plain)
+- **SHOULD NOT** · Hide the one thing everyone needs inside a closed section; show it. (accordion#no-hiding-essentials)
+- **SHOULD NOT** · Use it for steps in a sequence, because that is `Stepper`. (accordion#no-steps)
+- **SHOULD NOT** · Use it to switch between equal views of the same thing, because that is `Tabs`. (accordion#no-equal-views)
+- **SHOULD NOT** · Nest an accordion inside another accordion's content. (accordion#no-nested-accordion)
 
-- Use it for content people scan by its headings and open one or two of: an FAQ, a group of settings, long specifications.
-- Write each trigger as the question or the section name, so the closed list reads like a table of contents.
-- Set collapsible in single mode.
-- Use boxed for a few sections that each hold controls, and plain for a long list of text answers.
+### Example: accordion#trigger-heading-level
 
-## Don't
-
-- Don't hide the one thing everyone needs inside a closed section. Show it.
-- Don't use it for steps in a sequence. That's Stepper.
-- Don't use it to switch between equal views of the same thing. That's Tabs.
-- Don't nest an accordion inside another accordion's content.
-
-## Common mistakes
-
-Wrong:
-
-```tsx
-<Accordion type="single">
-```
-
-Right:
-
-```tsx
-<Accordion type="single" collapsible>
-```
-
-Without collapsible, a single-mode accordion can never be fully closed again once a section is open. That surprises people.
+MUST · Set `level` on `AccordionTrigger` so the triggers nest one level below the heading they appear under, because every trigger sits inside a heading, `h3` by default.
 
 Wrong:
 
@@ -197,7 +230,21 @@ Right:
 <AccordionTrigger level={4}>Shipping</AccordionTrigger>
 ```
 
-Every trigger (the clickable section header) sits inside a heading, h3 (a level-3 heading) by default. Set level so the triggers nest one level below the heading they appear under.
+### Example: accordion#collapsible-in-single
+
+SHOULD · Set `collapsible` in single mode, because without it a single-mode accordion can never be fully closed again once a section is open, which surprises people.
+
+Wrong:
+
+```tsx
+<Accordion type="single">
+```
+
+Right:
+
+```tsx
+<Accordion type="single" collapsible>
+```
 
 ## Anatomy
 

@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Pagination',
   title: 'Pagination',
+  aliases: ['Pager'],
   tier: 'molecules',
   slug: 'pagination',
   summary:
@@ -53,25 +54,119 @@ export const meta: ComponentMeta = {
     { name: 'className', type: 'string', description: 'Added to the nav element.' },
     { name: 'ref', type: 'Ref<HTMLElement>', description: 'Passed through to the nav DOM node (the element in the page).' },
   ],
+  traits: [
+    {
+      id: 'variant',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'What sits between Previous and Next. First and Last, labels, the jump field and the table footer work with all three.',
+      values: [
+        {
+          id: 'numbered',
+          description: 'A button for each page near the current one, plus the first and last, with a gap for each hidden run.',
+          useWhen: 'There is room across, and people may want to skip several pages at once.',
+        },
+        {
+          id: 'compact',
+          description: 'A "Page 3 of 20" readout, which screen readers announce politely when it changes.',
+          useWhen: 'Space is tight, such as a card or a phone layout.',
+        },
+        {
+          id: 'select',
+          description: 'A page Select between "Page" and "of 20", listing every page.',
+          useWhen: 'Up to a few dozen pages, where picking from a list is quicker than stepping. Not for hundreds.',
+        },
+      ],
+    },
+    {
+      id: 'showFirstLast',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Adds First page and Last page icon buttons at the ends, aria-disabled at the first and last page.',
+      useWhen: 'There are many pages and people often go back to the start or straight to the end.',
+    },
+    {
+      id: 'showLabels',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Shows Previous and Next as text buttons with their chevrons, instead of icons alone.',
+      useWhen: 'There is room across, and the words Previous and Next read more plainly than chevrons alone.',
+    },
+    {
+      id: 'showJump',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Adds a "Go to page" number field and a Go button. A number past either end goes to that end.',
+      useWhen: 'The list runs to hundreds of pages, and people know the page they want.',
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves across Previous, each page, and Next.' },
-    { keys: ['Enter', 'Space'], does: 'Goes to that page.' },
-    { keys: ['Enter'], does: 'In the Go to page field, jumps to the page you typed.' },
+    { key: 'Tab', does: 'Moves through the controls in page order: the Rows per page select, First, Previous, each page button (or the Page select), Next, Last, then the Go to page field and its Go button, each only when shown. The gaps (…) and the range text are skipped. At the first or last page, Previous, Next, First and Last stay stops but do nothing, so focus never falls out of the control. The two selects open with the Select keys.' },
+    { key: 'Enter', does: 'On First, Previous, a page button, Next or Last, shows that page as the key goes down; focus stays on the button you pressed, and on a page button it is now the current page. The current page, and Previous or Next at an end, do nothing. In the Go to page field, goes to the page typed (past either end, to that end) and empties the field; focus stays in the field. The Go button does the same, and keeps focus.' },
+    { key: 'Space', does: 'On First, Previous, a page button, Next or Last, shows that page when the key is released, with the same result as Enter; focus stays on the button. On the Go button it goes to the typed page. In the Go to page field, Space types nothing: the field keeps digits only.' },
   ],
-  useWhen: 'Moving through a long list or table one page at a time.',
-  notFor: "Steps in a form: use Stepper. Fewer than two pages: don't render anything.",
-  dos: [
-    "Say how many results there are somewhere near it: 'Showing 41 to 60 of 312'.",
-    'After a change, move focus to the top of the new page of results.',
-    'Keep siblings at 1 on narrow layouts.',
-    "Under a data table, pass totalItems and pageSize. The footer then says what's on view, so you don't need a separate line of text.",
-    "Use variant 'compact' where space is tight, such as a card or a phone layout.",
+  whenToUse: [
+    { level: 'should', statement: 'Moving through a long list or table one page at a time.' },
+    {
+      level: 'should-not',
+      statement: 'Steps in a form.',
+      alternatives: [
+        { to: 'Stepper', note: 'the pages are steps of a flow, not slices of one list.' },
+      ],
+    },
+    { level: 'should-not', statement: 'A list with fewer than two pages, where nothing is rendered at all.' },
   ],
-  donts: [
-    "Don't paginate fewer than two pages; render nothing.",
-    "Don't disable the current page; Tab would skip it.",
-    "Don't use pagination for steps in a form.",
-    "Don't use variant 'select' for hundreds of pages. A list that long needs showJump instead.",
-    "Don't round the buttons into circles or pills; the square and the cut corner are this system's shape.",
+  rules: [
+    {
+      id: 'focus-top-after-change',
+      level: 'must',
+      statement: 'Move focus to the top of the new page of results after a change.',
+    },
+    {
+      id: 'say-result-count',
+      level: 'should',
+      statement: "Say how many results there are somewhere near it: 'Showing 41 to 60 of 312'.",
+    },
+    {
+      id: 'one-sibling-when-narrow',
+      level: 'should',
+      statement: 'Keep `siblings` at 1 on narrow layouts.',
+    },
+    {
+      id: 'totals-under-data-table',
+      level: 'should',
+      statement:
+        "Pass `totalItems` and `pageSize` under a data table, so the footer says what's on view and you need no separate line of text.",
+    },
+    {
+      id: 'compact-when-tight',
+      level: 'should',
+      statement: 'Use `variant="compact"` where space is tight, such as a card or a phone layout.',
+    },
+    {
+      id: 'no-single-page',
+      level: 'should-not',
+      statement: 'Paginate fewer than two pages; render nothing instead.',
+    },
+    {
+      id: 'no-pagination-for-form-steps',
+      level: 'should-not',
+      statement: 'Use pagination for steps in a form, which is what `Stepper` is for.',
+    },
+    {
+      id: 'no-select-for-hundreds',
+      level: 'should-not',
+      statement: 'Use `variant="select"` for hundreds of pages, because a list that long needs `showJump` instead.',
+    },
+    {
+      id: 'no-round-buttons',
+      level: 'should-not',
+      statement: "Round the buttons into circles or pills, because the square and the cut corner are this system's shape.",
+    },
+    {
+      id: 'no-disabled-current-page',
+      level: 'must-not',
+      statement: 'Disable the current page, because Tab would skip it.',
+    },
   ],
 }

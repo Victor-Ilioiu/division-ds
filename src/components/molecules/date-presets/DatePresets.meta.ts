@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'DatePresets',
   title: 'Date presets',
+  aliases: ['Quick ranges', 'Date shortcuts'],
   tier: 'molecules',
   slug: 'date-presets',
   summary:
@@ -19,12 +20,37 @@ export const meta: ComponentMeta = {
     { name: 'ref', type: 'Ref<HTMLDivElement>', description: 'The list element.' },
     { name: 'defaultPresets()', type: '(today?: string) => DatePreset[]', description: "The seven usual periods counted back from today ('YYYY-MM-DD'; defaults to the reader's today). Every one includes today." },
   ],
+  traits: [],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves through the presets.' },
-    { keys: ['Enter', 'Space'], does: 'Chooses the focused preset.' },
+    { key: 'Tab', does: 'Moves focus to each preset in turn, top to bottom. Every preset is its own stop; there is no arrow-key movement between them.' },
+    { key: 'Enter', does: "Chooses the focused preset as the key goes down: onSelect gets its range, and the preset shows as pressed once the value matches it. Inside a DateRangePicker's aside, it also sets the picker's range, closes the calendar and returns focus to the calendar button; on its own, focus stays on the preset." },
+    { key: 'Space', does: 'Makes the same choice as Enter, when the key is released, with focus ending in the same place.' },
   ],
-  useWhen: 'Reports and logs, where people want the usual periods.',
-  notFor: 'Exact dates: DateRangePicker alone.',
-  dos: ['Keep the list short, seven or fewer.', 'Name periods the way your users say them: "This quarter" if they plan in quarters.'],
-  donts: ["Don't offer a preset nobody can pick, such as a future period when max is today."],
+  whenToUse: [
+    { level: 'should', statement: 'Reports and logs, where people want the usual periods, such as the last 7 days.' },
+    {
+      level: 'should-not',
+      statement: 'Exact dates only.',
+      alternatives: [
+        { to: 'DateRangePicker', note: 'every range is picked by hand and the usual periods do not help.' },
+      ],
+    },
+  ],
+  rules: [
+    {
+      id: 'short-list',
+      level: 'should',
+      statement: 'Keep the list short, seven or fewer.',
+    },
+    {
+      id: 'name-periods-like-users',
+      level: 'should',
+      statement: 'Name periods the way your users say them: "This quarter" if they plan in quarters.',
+    },
+    {
+      id: 'no-unpickable-preset',
+      level: 'should-not',
+      statement: 'Offer a preset nobody can pick, such as a future period when max is today.',
+    },
+  ],
 }

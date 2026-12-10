@@ -3,7 +3,7 @@
   "name": "log-feed",
   "type": "registry:item",
   "title": "Log feed",
-  "description": "Log feed. Best for: Showing the last few things that happened, such as recent sync events beside a dashboard panel.",
+  "description": "Log feed. Best for: The last few things that happened, such as recent sync events beside a dashboard panel.",
   "dependencies": [
     "react@^19.2.8"
   ],

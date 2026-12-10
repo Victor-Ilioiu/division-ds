@@ -2,10 +2,18 @@
 
 > Health over time, drawn as a row of thin bars with one bar per period. The oldest is on the left. Each bar says its status in words and shows them in a tooltip when you hover over it or reach it with the keyboard. The whole row is a single Tab stop, and the arrow keys move along it.
 
-- **Best for:** The health history of one service or device, such as uptime over 30 or 90 days.
-- **Not for:** A current status: use Badge. A measured value: use Sparkline.
+- **Other names:** Uptime bar, Status history
 - Molecule. Source: `src/components/molecules/status-tracker/StatusTracker.tsx`
 - Rendered docs page: `/components/status-tracker`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · The health history of one service or device, such as uptime over 30 or 90 days.
+- **SHOULD NOT** · A current status. Use [Badge](badge.md) instead when only the status right now matters.
+- **SHOULD NOT** · A measured value over time. Use [Sparkline](sparkline.md) instead when the values are measured, such as response time, rather than up or down.
 
 ## Import
 
@@ -33,6 +41,29 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `status (StatusTrackerItem)` | `'ok' \| 'warning' \| 'hostile' \| 'neutral'` |  | Required. ok means up. warning means degraded. hostile means down or failed. neutral means no data. |
 | `label (StatusTrackerItem)` | `string` |  | Required. The period and what happened, for example "12 Oct: 2 alerts, 14 min degraded". |
 | `statusTrackerText()` | `(item, words?) => string` |  | Builds the text a bar uses for its name and tooltip, for example "Degraded. 12 Oct: 2 alerts". |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `status` on `StatusTrackerItem`: How one period went, as the bar’s colour and as the word said and shown before its label (Operational, Degraded, Down, No data, unless statusLabels renames them).
+  - `ok`: Up or healthy for the whole period: an ok-coloured bar, Operational.
+  - `warning`: Degraded for some of the period, while still working: a warning-coloured bar, Degraded.
+  - `hostile`: Down or failed during the period: a hostile-coloured bar, Down.
+  - `neutral`: Nothing recorded for the period: a quiet bar that is still visible, No data.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves into the row as one stop, landing on the last bar that had focus (the newest, at the right, the first time) and showing its tooltip; the next Tab leaves the row. |
+| `ArrowLeft` | Moves focus one bar older, to the left, and shows its tooltip. On the oldest bar it stays put. |
+| `ArrowRight` | Moves focus one bar newer, to the right, and shows its tooltip. On the newest bar it stays put. |
+| `Home` | Moves focus to the oldest bar, at the left end, and shows its tooltip. |
+| `End` | Moves focus to the newest bar, at the right end, and shows its tooltip. |
+| `Escape` | Hides the tooltip. Focus stays on the bar. |
 
 ## Types and helpers
 
@@ -116,26 +147,16 @@ const NINETY: StatusTrackerItem[] = Array.from({ length: 90 }, (_, index) => ({
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves into the row, landing on the last bar that had focus (the newest one the first time), and moves out again. |
-| `ArrowLeft` `ArrowRight` | Moves one bar older or newer and shows its tooltip. |
-| `Home` `End` | Jumps to the oldest or the newest bar. |
-| `Escape` | Hides the tooltip. Focus stays on the bar. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Write each item label with its period and what happened, not just the status. The status word is added for you.
-- Put the headline figure in summary, so the row has a number people can read before they explore it.
-- Use neutral for periods with no data, so a gap looks like a gap and not like a healthy day.
-
-## Don't
-
-- Don't start an item label with the status word as well. It's already said first.
-- Don't use it for more than about 90 bars. At a 320px-wide screen the bars get thinner than 2px.
-- Don't make a bar do anything when clicked. It's a reading, not a control.
+- **SHOULD** · Write each item label with its period and what happened, not just the status, because the status word is added for you. (status-tracker#label-period-and-event)
+- **SHOULD** · Put the headline figure in `summary`, so the row has a number people can read before they explore it. (status-tracker#headline-in-summary)
+- **SHOULD** · Use `neutral` for periods with no data, so a gap looks like a gap and not like a healthy day. (status-tracker#neutral-for-no-data)
+- **SHOULD NOT** · Start an item label with the status word as well, because it's already said first. (status-tracker#no-status-word-in-label)
+- **SHOULD NOT** · Use it for more than about 90 bars, because at a 320px-wide screen the bars get thinner than 2px. (status-tracker#no-more-than-90-bars)
+- **SHOULD NOT** · Make a bar do anything when clicked, because it's a reading, not a control. (status-tracker#no-clickable-bars)
 
 ## Anatomy
 

@@ -3,7 +3,7 @@
   "name": "timeline",
   "type": "registry:item",
   "title": "Timeline",
-  "description": "Timeline. Best for: A record of what happened to one thing, newest or oldest first: a shipment, a depot, an account.",
+  "description": "Timeline. Best for: A record of what happened to one thing, newest or oldest first, such as a shipment, a depot or an account.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8"

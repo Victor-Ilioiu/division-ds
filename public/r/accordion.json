@@ -3,7 +3,7 @@
   "name": "accordion",
   "type": "registry:item",
   "title": "Accordion",
-  "description": "Accordion. Best for: Sections people scan by heading and open one or two of: frequently asked questions (FAQ), grouped settings, long specifications.",
+  "description": "Accordion. Best for: Sections people scan by heading and open one or two of, such as frequently asked questions, grouped settings or long specifications.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "radix-ui@^1.6.7",

@@ -3,7 +3,7 @@
   "name": "approval-request",
   "type": "registry:item",
   "title": "Approval request",
-  "description": "Approval request. Best for: An assistant is about to send, change or spend something outside the conversation.",
+  "description": "Approval request. Best for: An assistant is about to send, change or spend something outside the conversation and needs a yes first.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8"

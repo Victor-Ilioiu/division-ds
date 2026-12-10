@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'KnowledgeGraph',
   title: 'Knowledge graph',
+  aliases: ['Graph view', 'Network graph'],
   tier: 'organisms',
   slug: 'knowledge-graph',
   summary:
@@ -37,19 +38,66 @@ export const meta: ComponentMeta = {
     { name: 'className', type: 'string', description: "Merged with the root's classes." },
     { name: 'ref', type: 'Ref<HTMLDivElement>', description: 'Passed through to the root div.' },
   ],
+  traits: [
+    {
+      id: 'color',
+      traitType: 'variant',
+      kind: 'enum',
+      appliesTo: ['GraphGroup'],
+      vocabulary: 'category-color',
+      description: 'A category colour for one group of nodes, painted as the node fill. It says which group a node belongs to, never good or bad.',
+      values: ['gray', 'brown', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'red'],
+    },
+    {
+      id: 'hideOrphans',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Leaves out notes with no links, from the map and from the note list.',
+      useWhen: 'Unlinked notes would only scatter dots round the edge, and the map is for reading how notes connect.',
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves through the note list, which is visually hidden while the map is shown.' },
-    { keys: ['Enter'], does: 'Selects the focused note, the same as a click on the map.' },
+    { key: 'Tab', does: 'Moves through whatever you pass in aside, then Reset view on the map, then Open on the callout while a note is active and onOpen is given, then one button per note in the note list. The list is visually hidden while the map shows (it is the keyboard and screen reader route), so focus on it is not seen; without WebGL it is the visible view. The canvas and the hub are never stops.' },
+    { key: 'Enter', does: "On a note in the list, calls onSelect with that note; the map flies to it and marks it active once you pass it back as focusId. Focus stays on the note's button. On Reset view, clears the selection (onSelect gets null) and flies the map back to the overview; focus stays on the button. On Open, calls onOpen with the active note." },
+    { key: 'Space', does: 'On a note, Reset view or Open, does what Enter does on it, when the key is released.' },
   ],
-  useWhen: 'Showing how a few dozen to a few hundred linked notes cluster, so people can find one by its neighbours.',
-  notFor: 'Data with a value per item or a trend: use ChartPanel. A hierarchy: use a Sidebar or a nested List.',
-  dos: [
-    'Load the screen that holds it lazily, like a chart: three.js is a few hundred kB.',
-    'Pair it with a searchable list in aside, and pass the row under the pointer as previewId.',
-    'Use one category colour per group, about five at most.',
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'Showing how a few dozen to a few hundred linked notes cluster, so people can find one by its neighbours.',
+    },
+    {
+      level: 'should-not',
+      statement: 'Data with a value per item or a trend.',
+      alternatives: [
+        { to: 'ChartPanel', note: 'each item has a value, or the data changes over time.' },
+      ],
+    },
+    { level: 'should-not', statement: 'A hierarchy, which reads better as a Sidebar or a nested List.' },
   ],
-  donts: [
-    'Don’t animate it on its own: it moves when people drag or a note is focused, and under reduced motion it settles before the first frame.',
-    'Don’t make the map the only way to a note. The note list is the route for keyboards and screen readers.',
+  rules: [
+    {
+      id: 'lazy-load',
+      level: 'should',
+      statement: 'Load the screen that holds it lazily, like a chart, because three.js is a few hundred kB.',
+    },
+    {
+      id: 'searchable-list-aside',
+      level: 'should',
+      statement:
+        'Pair it with a searchable list in `aside`, and pass the row under the pointer as `previewId`.',
+    },
+    {
+      id: 'few-category-colours',
+      level: 'should',
+      statement: 'Use one category colour per group, about five at most.',
+    },
+    { sameAs: 'no-autoplay', level: 'must-not' },
+    {
+      id: 'no-map-only-route',
+      level: 'must-not',
+      statement:
+        'Make the map the only way to a note, because the note list is the route for keyboards and screen readers.',
+    },
   ],
 }

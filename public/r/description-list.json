@@ -3,7 +3,7 @@
   "name": "description-list",
   "type": "registry:item",
   "title": "Description list",
-  "description": "Description list. Best for: The fixed fields of one record: serial, firmware, owner, dates.",
+  "description": "Description list. Best for: The fixed fields of one record, such as serial, firmware, owner and dates.",
   "dependencies": [
     "react@^19.2.8"
   ],

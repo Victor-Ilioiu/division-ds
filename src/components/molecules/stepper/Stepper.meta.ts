@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Stepper',
   title: 'Stepper',
+  aliases: ['Steps', 'Step indicator'],
   tier: 'molecules',
   slug: 'stepper',
   summary:
@@ -43,23 +44,91 @@ export const meta: ComponentMeta = {
     },
     { name: 'ref', type: 'Ref<HTMLOListElement>', description: 'Passed through to the root ol.' },
   ],
-  keyboard: [
+  traits: [
     {
-      keys: [],
-      does: 'Not interactive. Put Back and Continue buttons in the flow itself.',
+      id: 'orientation',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'orientation',
+      description: 'Which way the steps run. The markers, colours and spoken status are the same either way.',
+      values: [
+        {
+          id: 'horizontal',
+          description:
+            'A row from the sm breakpoint up, with connectors spanning the width between markers. Below sm the steps stack.',
+          useWhen: 'The steps lead a multi-step flow, like a checkout, across the top of the page.',
+        },
+        {
+          id: 'vertical',
+          description:
+            'A column at every width: the markers form a rail with a 2px connector between them, and each step’s text sits to the right with room for a description.',
+          useWhen: 'A sequence read top to bottom beside other content, like a shipment’s progress on an order page.',
+        },
+      ],
     },
   ],
-  useWhen: 'Showing where someone is in a flow of two to five steps.',
-  notFor: 'Sections that are equally important: use Tabs. Also not for a single step.',
-  dos: [
-    'Keep it to five steps or fewer.',
-    "Name steps for what happens in them: 'Shipping', not 'Step 1'.",
-    "Label the list after the flow: 'Checkout progress'.",
-    'Use vertical beside other content, or when steps have descriptions, like a shipment on an order page.',
+  keyboard: { none: 'Not focusable: it only shows the steps, so the Back and Continue buttons in the flow take the focus.' },
+  whenToUse: [
+    { level: 'should', statement: 'Showing where someone is in a flow of two to five steps.' },
+    {
+      level: 'should-not',
+      statement: 'Sections that are equally important.',
+      alternatives: [
+        { to: 'Tabs', note: 'the sections are equal and visited in any order.' },
+      ],
+    },
+    { level: 'should-not', statement: 'A single step, which needs no stepper.' },
   ],
-  donts: [
-    "Don't make steps clickable so people can skip ahead.",
-    "Don't use a Stepper for equally important sections. That's what Tabs is for.",
-    "Don't show a Stepper for a single step.",
+  alternatives: [
+    { to: 'Accordion', note: 'people open sections by their heading, in any order, such as frequently asked questions.' },
+    { to: 'Breadcrumbs', note: 'the trail shows the levels of a hierarchy, not the steps of a flow.' },
+    { to: 'Pagination', note: 'the person moves through one long list a page at a time.' },
+    { to: 'KanbanBoard', note: 'many items move through named stages at once.' },
+    { to: 'Timeline', note: 'the steps already happened and are a record, not a flow someone is in.' },
+  ],
+  rules: [
+    {
+      id: 'five-steps-or-fewer',
+      level: 'should',
+      statement: 'Keep it to five steps or fewer.',
+    },
+    {
+      id: 'name-steps',
+      level: 'should',
+      statement: 'Name steps for what happens in them, ‘Shipping’ rather than ‘Step 1’.',
+    },
+    {
+      id: 'label-after-flow',
+      level: 'should',
+      statement: 'Label the list after the flow, such as ‘Checkout progress’.',
+    },
+    {
+      id: 'vertical-beside-content',
+      level: 'should',
+      statement:
+        'Use `orientation="vertical"` beside other content, or when steps have descriptions, like a shipment on an order page.',
+    },
+    {
+      id: 'no-clickable-steps',
+      level: 'should-not',
+      statement: 'Make steps clickable so people can skip ahead.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/molecules/stepper/Stepper.tsx',
+          note: 'TypeScript rejects it: a step takes only a string `label` and `description` (no `href`, no handler, no link inside), and `Stepper` takes no `onClick`',
+        },
+      ],
+    },
+    {
+      id: 'no-stepper-for-sections',
+      level: 'should-not',
+      statement: 'Use a `Stepper` for equally important sections, because that is what `Tabs` is for.',
+    },
+    {
+      id: 'no-single-step',
+      level: 'should-not',
+      statement: 'Show a `Stepper` for a single step.',
+    },
   ],
 }

@@ -3,7 +3,7 @@
   "name": "segmented-control",
   "type": "registry:item",
   "title": "Segmented control",
-  "description": "Segmented control. Best for: Switching the view of the same content in place: Board or Table, 24 h or 7 d.",
+  "description": "Segmented control. Best for: Switching the view of the same content in place, such as Board or Table, or 24 h or 7 d.",
   "dependencies": [
     "radix-ui@^1.6.7",
     "react@^19.2.8"

@@ -2,10 +2,21 @@
 
 > A loading state that fills a whole panel, drawn as an animated instrument dial in WebGL (the browser's graphics engine for drawing with the graphics card). The three dials follow the same rules. They draw themselves from the outside in, and their structure drifts. One mechanism clicks to its next detent using the system's snap easing (the motion where things arrive a little large and settle), and the signal accent colour only appears on the part that shows progress.
 
-- **Best for:** A wait that takes over a whole panel or page, like a route loading, a report building or a first sync.
-- **Not for:** A wait inside a button or a line of text: use Spinner. A wait with a known end: use Progress.
 - Atom. Source: `src/components/atoms/loading-animation/LoadingAnimation.tsx`
 - Rendered docs page: `/components/loading-animation`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A wait that takes over a whole panel or page, such as a route loading, a report building or a first sync.
+- **SHOULD NOT** · A wait inside a button or a line of text. Use [Spinner](spinner.md) instead when the wait sits inside a control or a line of text.
+- **SHOULD NOT** · A wait with a known end. Use [Progress](progress.md) instead when the work is measurable, so a bar can show how far it has got.
+
+### Similar components
+
+- Use [Skeleton](skeleton.md) instead when the layout of the coming content is known, so placeholders in its shape can stand in for it.
 
 ## Import
 
@@ -25,6 +36,34 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Merged with the component classes. If two clash, the later Tailwind utility wins (Tailwind is the CSS framework this system styles with). |
 | `ref` | `Ref<HTMLDivElement>` |  | Passed through to the root div. |
 | `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, 'role'>` |  | Every native div prop except role, for the same reason as Spinner: label is the only thing that sets role="status". |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `variant`
+
+Which of the three dials it draws. They share one set of rules, so they read as a family; pick one per product surface.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `aperture` (default) | Shaded blades stepping round a spinning core, like a lens stopping down. | The product surface has not chosen a dial yet, or has chosen this one. |
+| `gyro` | Nested rings turning against each other. | The product surface has chosen the gyro dial. Use it for every full-panel wait there. |
+| `reticle` | A progress ring filling up from a marker at 12 o’clock. | The product surface has chosen the reticle dial. Use it for every full-panel wait there. |
+
+### `size`
+
+The largest square the dial draws in. It shrinks with a smaller container but never grows past this.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `md` (default) | Up to a 160px square: the everyday size. | A panel or a card that is waiting on its content. |
+| `sm` | Up to a 96px square: the smallest dial. | A small panel or a narrow column where 160px would crowd the space. |
+| `lg` | Up to a 240px square: the largest dial. | A whole page or route that is loading, with nothing else on screen. |
+
+## Keyboard
+
+Takes no keyboard input. Not focusable: it only shows that a panel is loading, so focus stays wherever it was.
 
 ## Examples
 
@@ -46,22 +85,17 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 <LoadingAnimation variant="aperture" size="lg" label="Loading field kits" />
 ```
 
-## Keyboard
+## Rules
 
-Not focusable. No keyboard behaviour of its own.
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Use it for a wait that takes over a panel or a page, like a route loading, a report building or a first sync.
-- Pass label, and say what is loading: ‘Loading field kits’, not ‘Loading’.
-- Pick one dial for each product surface and stick with it. The three are a family. They aren't meant to rotate.
-
-## Don't
-
-- Don't put it in a button or a line of text. That's Spinner, which doesn't use up a WebGL context.
-- Don't show more than a handful at once. Each one uses a WebGL context (one slot of the browser's graphics engine), and browsers cap how many you get.
-- Don't rely on the motion. When someone has reduced motion turned on, it shows one still frame, so the label has to carry the meaning.
-- Don't use it for a wait with a known end. That's Progress.
+- **SHOULD** · Use it for a wait that takes over a panel or a page, like a route loading, a report building or a first sync. (loading-animation#panel-or-page-waits)
+- **SHOULD** · Pass `label`, and say what is loading: ‘Loading field kits’, not ‘Loading’. (loading-animation#label-says-what)
+- **SHOULD** · Pick one dial for each product surface and stick with it, because the three are a family and are not meant to rotate. (loading-animation#one-dial-per-surface)
+- **SHOULD NOT** · Put it in a button or a line of text, because that is `Spinner`, which does not use up a WebGL context. (loading-animation#no-inline-use)
+- **SHOULD NOT** · Use it for a wait with a known end, because that is `Progress`. (loading-animation#no-known-end)
+- **MUST NOT** · Show more than a handful at once, because each one uses a WebGL context (one slot of the browser's graphics engine), and browsers cap how many you get. (loading-animation#no-many-at-once)
+- **MUST NOT** · Rely on the motion, because when someone has reduced motion turned on it shows one still frame, so the label has to carry the meaning. (loading-animation#no-meaning-in-motion)
 
 ## Anatomy
 

@@ -2,10 +2,19 @@
 
 > Marks content as made by AI, and on request says why. Given an explanation, the mark is a button that opens a short note right under it, with an optional list of sources. It is a disclosure (a button that shows and hides a region), not a tooltip or a popover: a tooltip can't hold links and never shows on a touch screen, and the system has no popover.
 
-- **Best for:** Marking a block of text, a value or a field that an AI wrote, so the person knows to check it.
-- **Not for:** A status or a category: use Badge. A field the AI filled: give the field aiValue, which marks it itself.
+- **Other names:** AI badge, AI disclosure
 - Atom. Source: `src/components/atoms/ai-label/AiLabel.tsx`
 - Rendered docs page: `/components/ai-label`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A block of text, a value or a summary was written by an AI, and the person should check it before relying on it.
+- **SHOULD** · Generated content sits beside content people wrote, and the two must be told apart.
+- **SHOULD NOT** · A status or a category, such as Paid or Billing. Use [Badge](badge.md) instead when the label says what state or group a thing is in, not who wrote it.
+- **SHOULD NOT** · One form field the assistant filled. Use [Input](input.md) instead when the AI filled one Input or Textarea: give the field `aiValue`, which marks it itself.
 
 ## Import
 
@@ -26,6 +35,16 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Merged with the root's classes. When Tailwind utility classes clash, the later one wins. |
 | `ref` | `Ref<HTMLDivElement>` |  | Passed through to the root div. |
 | `...rest` | `HTMLAttributes<HTMLDivElement>` |  | Every native attribute, onto the root div. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | With an explanation, moves focus to the mark, which is a button; without one the mark is plain text and not a stop. Once the explanation is open, the next Tab goes into it: any links you put in the explanation, then the source links. While it is closed they are hidden and skipped. |
+| `Enter` | Opens the explanation right under the mark as the key goes down, or closes it when it is open. Focus stays on the mark, so the next Tab reaches the links inside. |
+| `Space` | Opens or closes the explanation when the key is released, with the same result as Enter. Focus stays on the mark. |
 
 ## Types and helpers
 
@@ -63,24 +82,16 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves focus to the mark when it has an explanation, then into any source links once open. |
-| `Enter` `Space` | Opens or closes the explanation. Focus stays on the button. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Put it right above or beside the AI content it marks, not in a page header far away.
-- Say in the explanation what the AI used and that the person should check it, the way GitLab's 'Verify before use' does.
-- Name the sources when there are any. Showing where it came from is how a reader decides whether to trust it.
-
-## Don't
-
-- Don't put it inside a <label>. A button inside a label is read into the field's name; put it beside the label.
-- Don't mark everything. A label on every line is a label on nothing.
-- Don't rely on the colour. The words say AI; ai.text only helps you find them.
+- **SHOULD** · Put it right above or beside the AI content it marks, not in a page header far away. (ai-label#place-beside-content)
+- **SHOULD** · Say in the explanation what the AI used and that the person should check it, the way GitLab's 'Verify before use' does. (ai-label#say-what-ai-used)
+- **SHOULD** · Name the sources when there are any, because showing where it came from is how a reader decides whether to trust it. (ai-label#name-sources)
+- **SHOULD NOT** · Mark everything, because a label on every line is a label on nothing. (ai-label#no-label-on-everything)
+- **MUST NOT** · Put it inside a `<label>`, because a button inside a label is read into the field's name; put it beside the label instead. (ai-label#no-inside-label)
+- **MUST NOT** · Rely on the colour, because the words say AI and `ai.text` only helps you find them. (ai-label#no-colour-alone)
 
 ## Anatomy
 

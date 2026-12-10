@@ -3,7 +3,7 @@
   "name": "chat-message",
   "type": "registry:item",
   "title": "Chat message",
-  "description": "Chat message. Best for: Each turn inside a ChatThread.",
+  "description": "Chat message. Best for: Each turn inside a ChatThread, from the person or from the assistant.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8"

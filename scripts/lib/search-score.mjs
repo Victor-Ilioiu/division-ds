@@ -45,3 +45,18 @@ export function scorer(query) {
     return all + terms.reduce((sum, vs) => sum + (inTitle(vs) ? 3 + titleWord(vs) : 0) + Math.min(bodyHits(vs), 3) + (inMain(vs) ? 0 : n.some(w => vs.some(v => w.startsWith(v))) ? 2 : p.some(w => vs.some(v => w.startsWith(v))) ? 1 : 0), 0)
   }
 }
+
+/** The bonus for a query that contains one of a thing's other names whole: "modal" or "a modal
+ *  to edit" for Dialog's alias Modal, "tree view" for TreeView. Kept out of `scorer`'s title on
+ *  purpose: matched there, an alias's words prefix-match unrelated queries ("up" in "File upload")
+ *  and outrank the real answer. Large enough to put the named thing first. */
+export function nameBonus(query, names) {
+  const terms = words(query)
+  const joined = terms.join('')
+  return names.some(name => {
+    const parts = words(name)
+    return parts.length > 0 && (parts.every(part => terms.includes(part)) || parts.join('') === joined)
+  })
+    ? 8
+    : 0
+}

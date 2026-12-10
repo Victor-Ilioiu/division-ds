@@ -2,10 +2,21 @@
 
 > Shipping, delivery and payment in three steps, with the order summary beside them. It's a demo: no payment is ever taken, and the card fields say so.
 
-- **Best for:** A demo checkout: shipping, delivery and payment in three steps beside the order summary.
-- **Not for:** Taking a real payment. It's a demo and never charges.
+- **Other names:** Checkout
 - Organism. Source: `src/components/organisms/checkout-form/CheckoutForm.tsx`
 - Rendered docs page: `/components/checkout-form`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A demo checkout, with shipping, delivery and payment in three steps beside the order summary.
+- **SHOULD NOT** · Taking a real payment, since it is a demo and never charges.
+
+### Similar components
+
+- Use [Cart](cart.md) instead when the person is still choosing what to buy and how many.
 
 ## Import
 
@@ -28,6 +39,34 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `locale` | `string` | `'en-IE'` | Passed to formatMoney. |
 | `className` | `string` |  | Merged with the root classes. Later Tailwind utilities win. |
 | `ref` | `Ref<HTMLDivElement>` |  | The root. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `headingLevel`
+
+Which heading element the Checkout title renders. The steps and the order summary sit one level below it, so 3 is the lowest: below that they would drop under the error summary's fixed h4. The look stays the same.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `2` (default) | Renders an h2 element, so the outline a screen reader lists puts it at level 2. | It sits directly under the page title. |
+| `3` | Renders an h3 element, so the outline a screen reader lists puts it at level 3. | It sits inside a section that has an h2. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves through the current step's form in order: the error summary entries after a failed Continue, the step's fields, then Back (from the second step on) and Continue, or Place order on the last step. The delivery options are one stop, on the chosen option or else the first. The step heading and the summary box take focus only when the form sends it there, and the order summary beside the form has no stops. |
+| `Enter` | In a text field or on Continue, checks the step's fields: if one fails, focus moves to the error summary; if they pass, the next step shows with focus on its heading, and on the last step the order is placed. On Back, the previous step shows with focus on its heading. On an error summary entry, focus moves to that field. On a country field, opens its list. On a delivery option or the billing checkbox, nothing happens, as on native radios and checkboxes. While an order is being placed, and once it is placed, Back and Place order do nothing. |
+| `Space` | On Continue, Place order or Back, does what Enter does, when the key is released. On the billing checkbox, ticks or clears it: cleared, the billing address fields appear right after it; ticked again, they are taken away. Focus stays on the checkbox. On a delivery option, chooses it. On a country field, opens its list. On an error summary entry, which is a link, Space scrolls the page instead. |
+| `ArrowDown` | In the delivery options, moves focus to the next option and chooses it, wrapping from the last to the first; the total updates. On a country field, opens its list. |
+| `ArrowUp` | In the delivery options, moves focus to the previous option and chooses it, wrapping from the first to the last; the total updates. On a country field, opens its list. |
+| `ArrowRight` | In the delivery options, moves focus to the next option and chooses it, as ArrowDown does. |
+| `ArrowLeft` | In the delivery options, moves focus to the previous option and chooses it, as ArrowUp does. |
+| `Escape` | In an open country list, closes it without changing the country and returns focus to the country field. |
 
 ## Types and helpers
 
@@ -94,26 +133,17 @@ const wait = (ms: number) => new Promise(resolve => window.setTimeout(resolve, m
 <CheckoutForm lines={LINES} countries={COUNTRIES} onPlaceOrder={() => wait(800).then(() => undefined)} headingLevel={3} />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves through the fields, then Back and Continue. |
-| `Enter` | In a field, goes on to the next step, or places the order on the last one. |
-| `↑` `↓` | In the delivery options, moves and picks. |
-| `Space` | On the billing checkbox, toggles it. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Pass the cart lines, so the order summary and the total come from the same numbers.
-- Keep the demo notice whenever the card fields are fake.
-- Store prices in the currency's smallest unit (cents for EUR).
-
-## Don't
-
-- Don't make the Stepper clickable. Back and Continue move between steps.
-- Don't ask for the billing address unless it's different from shipping.
-- Don't validate a card number in a demo. Nothing's charged.
+- **MUST** · Pass the cart lines, so the order summary and the total come from the same numbers. (checkout-form#pass-cart-lines)
+  - Checked by: the type checker, on `src/components/organisms/checkout-form/CheckoutForm.tsx` (TypeScript rejects a CheckoutForm without `lines`, and it takes no total of its own; that the lines are the cart's own is not checked).
+- **MUST** · Keep the demo notice whenever the card fields are fake. (checkout-form#keep-demo-notice)
+- **MUST** · Store prices in the currency's smallest unit (cents for EUR). (checkout-form#prices-in-minor-units)
+- **SHOULD NOT** · Make the `Stepper` clickable, because Back and Continue move between steps. (checkout-form#no-clickable-stepper)
+- **SHOULD NOT** · Ask for the billing address unless it's different from shipping. (checkout-form#no-billing-same-as-shipping)
+- **SHOULD NOT** · Validate a card number in a demo, because nothing's charged. (checkout-form#no-card-validation-in-demo)
 
 ## Anatomy
 

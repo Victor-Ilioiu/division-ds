@@ -2,10 +2,18 @@
 
 > The comments on one item, as in an issue tracker: each with an avatar, the author, a time, the text and its actions (Reply, Edit, Delete), replies one level deep under the comment they answer, and a box to add a comment at the end. An assistant's comments carry an AiLabel, so a thread shared by people and an agent always says who wrote what.
 
-- **Best for:** People, and an assistant working on the item, discussing one item: a ticket, a document, an order.
-- **Not for:** A conversation with an assistant, turn by turn: use ChatThread. A record of what happened to the item: use Timeline.
+- **Other names:** Comments
 - Organism. Source: `src/components/organisms/comment-thread/CommentThread.tsx`
 - Rendered docs page: `/components/comment-thread`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · People, and an assistant working on the item, discussing one item, such as a ticket, a document or an order.
+- **SHOULD NOT** · A conversation with an assistant, turn by turn. Use [ChatThread](chat-thread.md) instead when the conversation is with the assistant alone, turn by turn.
+- **SHOULD NOT** · A record of what happened to the item. Use [Timeline](timeline.md) instead when the entries record what happened rather than what people said.
 
 ## Import
 
@@ -36,6 +44,32 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `emptyLevel` | `2 \| 3 \| 4` | `3` | The empty state's heading level. |
 | `className` | `string` |  | Merged with the root classes. When Tailwind utility classes clash, the later one wins. |
 | `ref` | `Ref<HTMLDivElement>` |  | The root div. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `emptyLevel`
+
+Which heading element the empty state's title renders, when there are no comments yet. The look stays the same at every level; pick the one that fits the page outline.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `3` (default) | Renders an h3 element, so the outline a screen reader lists puts it at level 3. | It sits inside a section that has an h2. |
+| `2` | Renders an h2 element, so the outline a screen reader lists puts it at level 2. | It sits directly under the page title. |
+| `4` | Renders an h4 element, so the outline a screen reader lists puts it at level 4. | It sits inside a subsection that has an h3. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves through each comment in order: its Reply, Edit and Delete buttons (each only where turned on), then its replies the same way, then the new-comment box and its submit button. An open reply box sits under its comment, and an open edit box takes the comment's place. A submit button is skipped while its box is empty. |
+| `Enter` | On Reply or Edit, opens a box for it and puts focus in its text field; Edit fills it with the comment's text. On Delete, opens a dialog that asks first, with focus on Keep comment; on Delete comment there, focus returns to the comment's Delete button, or to the page toasts or the main region once that button is gone. On a submit button, sends the text. On Cancel, closes the box. When a reply or edit box closes, by Cancel or by sending, focus is not moved on purpose and drops to the page. In a text field, Enter starts a new line and never sends. |
+| `Space` | On any of these buttons, does what Enter does on it, when the key is released. In a text field it types a space. |
+| `Ctrl+Enter` | In any comment box, sends it, the same as its submit button; nothing is sent while the box is empty or a send is still pending. Cmd+Enter on a Mac. Once the send succeeds, the new-comment box empties and keeps focus, while a reply or edit box closes and focus drops to the page. |
+| `Escape` | In the delete dialog, closes it without deleting and returns focus to the comment's Delete button. In a comment box, Escape does nothing. |
 
 ## Types and helpers
 
@@ -150,23 +184,15 @@ function LiveThreadExample() {
 <CommentThread label="Comments on R-1044" comments={[]} />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves through each comment's Reply, Edit and Delete, then the comment box. |
-| `Ctrl` `Enter` | In a comment box, sends it (Cmd+Enter on a Mac). Enter alone starts a new line. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Mark every comment an assistant wrote with author.assistant, so its AiLabel says so.
-- Let people edit and delete only their own comments: set canEdit and canDelete per comment.
-- Say in composerHelp who reads the comments, when an agent picks them up.
-
-## Don't
-
-- Don't use it as a chat with an assistant. That is ChatThread.
-- Don't nest replies deeper than one level. The component joins a reply to a reply to the same parent for you.
+- **MUST** · Mark every comment an assistant wrote with `author.assistant`, so its `AiLabel` says so. (comment-thread#mark-assistant-comments)
+- **MUST** · Let people edit and delete only their own comments, by setting `canEdit` and `canDelete` per comment. (comment-thread#own-comments-only)
+- **SHOULD** · Say in `composerHelp` who reads the comments, when an agent picks them up. (comment-thread#say-who-reads)
+- **SHOULD NOT** · Use it as a chat with an assistant, because that is `ChatThread`. (comment-thread#no-assistant-chat)
+- **SHOULD NOT** · Nest replies deeper than one level, because the component joins a reply to a reply to the same parent for you. (comment-thread#no-deep-replies)
 
 ## Anatomy
 

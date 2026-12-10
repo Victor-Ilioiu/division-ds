@@ -2,10 +2,18 @@
 
 > Every action in one place. Press Ctrl+K anywhere, type a few letters, move with the arrow keys and press Enter. Focus (where keyboard input goes) returns to where it was, and then the command runs.
 
-- **Best for:** Every action in one place behind Ctrl+K, with a visible button that opens it too.
-- **Not for:** Searching page content: use Search. A few actions on one control: use DropdownMenu.
+- **Other names:** Command menu, Command bar, Spotlight
 - Organism. Source: `src/components/organisms/command-palette/CommandPalette.tsx`
 - Rendered docs page: `/components/command-palette`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Every action in one place behind Ctrl+K, with a visible button that opens it too.
+- **SHOULD NOT** · Searching page content. Use [Search](search.md) instead when the query searches the content of this page and shows the results here.
+- **SHOULD NOT** · A few actions on one control. Use [DropdownMenu](dropdown-menu.md) instead when the actions belong to one control and are few.
 
 ## Import
 
@@ -30,6 +38,28 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `emptyMessage` | `string` | `'No matching commands'` | Shown when nothing matches the search. |
 | `filter` | `(commands: readonly Command[], query: string) => Command[]` | `filterCommands` | Your own matching and ranking. Gets every command and the query, returns the ones to show in order; groups follow that order. The docs site search uses it to rank with the same scorer as the MCP server. |
 | `ref` | `Ref<HTMLInputElement>` |  | The search field, while the palette is open. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `open` (boolean): Whether it is showing, when the page controls it. Pair it with onOpenChange.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | With the palette open, focus is in the search field and Tab keeps it there: the field is the only stop, the commands are reached with the arrow keys, and the page behind is inert. The palette has no trigger of its own; Ctrl+K or your own button opens it. |
+| `Ctrl+K` | Opens the palette from anywhere on the page, with focus in an empty search field. Pressed again while it is open, closes it without running anything, and focus returns to where it was before the palette opened. A field whose own handler already used the key keeps it, and shortcut set to false turns it off. Cmd+K on a Mac. |
+| `A–Z` | Typed into the search field, narrows the list to commands whose label, group or keywords hold every word typed, and highlights the first match. The number of commands left is announced; focus stays in the field. |
+| `ArrowDown` | Highlights the next command, wrapping from the last to the first, and scrolls it into view. Focus stays in the search field, and a screen reader reads the highlighted command. |
+| `ArrowUp` | Highlights the previous command, wrapping from the first to the last, and scrolls it into view. Focus stays in the search field, and a screen reader reads the highlighted command. |
+| `Home` | Highlights the first command in the list, while there is one; focus stays in the search field, and the text cursor does not move. |
+| `End` | Highlights the last command in the list, while there is one; focus stays in the search field, and the text cursor does not move. |
+| `Enter` | Runs the highlighted command: the palette closes, focus goes back to where it was before the palette opened, and only then does the command run, so a command that moves focus keeps that move. With no matching commands, nothing happens. |
+| `Escape` | Closes the palette without running anything and returns focus to whatever opened it: your button, or the control that held focus when Ctrl+K was pressed. |
 
 ## Types and helpers
 
@@ -115,29 +145,16 @@ function StoreCommands() {
 <StoreCommands />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Ctrl` `K` | Opens or closes it from anywhere on the page (Cmd+K on macOS). |
-| `↓` | Next command, wrapping round to the first. |
-| `↑` | Previous command, wrapping round to the last. |
-| `Home` | First command. |
-| `End` | Last command. |
-| `Enter` | Runs the active command. |
-| `Esc` | Closes without running anything. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Name commands as verbs: 'Go to orders', 'New shipment'.
-- Add keywords for the words people actually type.
-- Give it a visible button that opens it too. People won't find a shortcut on its own.
-
-## Don't
-
-- Don't put destructive commands in it without a dialog that asks for confirmation.
-- Don't show a shortcut hint the app doesn't actually set up.
-- Don't put more than one palette on a page. Each one listens for the same Ctrl+K/Cmd+K across the whole page, so a second one fights the first for the shortcut.
+- **MUST** · Give it a visible button that opens it too, because people won't find a shortcut on its own. (command-palette#visible-open-button)
+- **MUST** · Confirm a destructive action in an `AlertDialog`, not a `Dialog`. (division-ds#destructive-alert-dialog)
+- **SHOULD** · Name commands as verbs: 'Go to orders', 'New shipment'. (command-palette#verb-commands)
+- **SHOULD** · Add keywords for the words people actually type. (command-palette#keywords-people-type)
+- **SHOULD NOT** · Show a shortcut hint the app doesn't actually set up. (command-palette#no-fake-shortcut-hint)
+- **MUST NOT** · Put more than one palette on a page, because each one listens for the same `Ctrl+K`/`Cmd+K` across the whole page, so a second one fights the first for the shortcut. (command-palette#no-second-palette)
 
 ## Anatomy
 

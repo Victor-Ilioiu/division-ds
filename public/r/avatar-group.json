@@ -3,7 +3,7 @@
   "name": "avatar-group",
   "type": "registry:item",
   "title": "Avatar group",
-  "description": "Avatar group. Best for: Several people in one place, with a count: a squad, the people on an order, who’s viewing.",
+  "description": "Avatar group. Best for: Several people in one place, with a count, such as a squad, the people on an order or who is viewing.",
   "dependencies": [
     "react@^19.2.8"
   ],

@@ -23,3 +23,18 @@ export function resolvePart(
   folderExports: FolderExports
 ): { kind: 'component' | 'type'; name: string } | undefined
 export function checkPropsTable(meta: ComponentMeta, folderExports: FolderExports, publicNames: string[]): string[]
+export type PropShape = { kind: 'boolean' | 'other'; own: boolean } | { kind: 'enum'; values: string[]; own: boolean }
+export function literalShape(checker: import('typescript').TypeChecker, type: import('typescript').Type): Omit<PropShape, 'own'>
+export function propShapesOfFolder(program: Program, root: string, sourceFiles: string[]): Record<string, Record<string, PropShape>>
+export const BEHAVIOUR_ONLY: Record<string, string>
+export function checkTraits(
+  meta: ComponentMeta,
+  shapes: Record<string, Record<string, PropShape>>,
+  publicNames: string[],
+  helpers: {
+    resolveTrait: typeof import('../../src/components/docs/traits').resolveTrait
+    restatesName: typeof import('../../src/components/docs/traits').restatesName
+    vocabularies: typeof import('../../src/components/docs/traits').VOCABULARIES
+    publicTypes?: string[]
+  }
+): string[]

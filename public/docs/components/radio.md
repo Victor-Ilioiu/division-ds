@@ -2,10 +2,22 @@
 
 > Pick one choice from a set. The whole group is a single tab stop, and the arrow keys move inside it. That’s how native radio buttons behave, and it’s most of the reason this is built on a Radix primitive (Radix is a library of accessible building blocks) instead of three styled inputs.
 
-- **Best for:** One choice from a short set, up to about seven, all shown at once.
-- **Not for:** A yes/no question: use Checkbox or Switch. A longer list: use Select.
+- **Other names:** Radio button
 - Atom. Source: `src/components/atoms/radio/Radio.tsx`
 - Rendered docs page: `/components/radio`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · One choice from a short set, up to about seven, all shown at once.
+- **SHOULD NOT** · A yes-or-no question. Use [Checkbox](checkbox.md) instead when the answer is yes or no and applies when the form is saved.
+- **SHOULD NOT** · A longer list of options. Use [Select](select.md) instead when there are more than about seven options, or the screen is short of room.
+
+### Similar components
+
+- Use [SegmentedControl](segmented-control.md) instead when the choice switches the view of the content in place rather than answering a form.
 
 ## Import
 
@@ -34,6 +46,34 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Merged with the control's classes. Later Tailwind utilities (Tailwind is the CSS framework the system uses) win. |
 | `ref` | `Ref<HTMLDivElement> (RadioGroup) / Ref<HTMLButtonElement> (Radio)` |  | Passed through to the Radix root element. |
 | `...rest` | `(Radio) Omit<RadioGroup.Item props, 'aria-invalid'>` |  | Every Radix RadioGroup.Item prop except aria-invalid, spread onto the item. aria-invalid is typed away instead of being quietly overridden at runtime, because invalid is the only source of both the attribute and the border. RadioGroup itself excludes nothing. It computes no value of its own that a rest prop could defeat. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `invalid` (boolean): The value has a problem: sets aria-invalid and shows the invalid border. FormField sets it from its error.
+- `disabled` (boolean): This one option is turned off: it can not be selected and fades to half opacity. The rest of the group still works.
+- `disabled` on `RadioGroup` (boolean): Every option in the group is turned off: none can be selected, and each fades to half opacity. Say why in text nearby.
+- `required` on `RadioGroup` (boolean): The form can not be sent without a value: sets aria-required, so a screen reader says so.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus into the group at the selected option, or at the first enabled option when none is selected. The whole group is one stop, so the next Tab leaves it. Disabled options are skipped. |
+| `Shift+Tab` | Moves focus out of the group to the control before it, in one step from whichever option has focus. Coming back with Shift+Tab lands on the option that last had focus. |
+| `ArrowDown` | Moves focus to the next option and selects it, wrapping from the last option to the first. Disabled options are skipped. With orientation horizontal it does nothing. |
+| `ArrowRight` | Moves focus to the next option and selects it, the same as ArrowDown; in a right-to-left layout it goes to the previous option instead. With orientation vertical it does nothing. |
+| `ArrowUp` | Moves focus to the previous option and selects it, wrapping from the first option to the last. Disabled options are skipped. With orientation horizontal it does nothing. |
+| `ArrowLeft` | Moves focus to the previous option and selects it, the same as ArrowUp; in a right-to-left layout it goes to the next option instead. With orientation vertical it does nothing. |
+| `Home` | Moves focus to the first enabled option without selecting it: only the arrow keys select as they move. Press Space to select it. |
+| `End` | Moves focus to the last enabled option without selecting it. Press Space to select it. |
+| `PageUp` | Moves focus to the first enabled option without selecting it, the same as Home. |
+| `PageDown` | Moves focus to the last enabled option without selecting it, the same as End. |
+| `Space` | Selects the option that has focus and calls onValueChange, when it is not selected already. Focus stays on it, and Space never clears a selection. |
+| `Enter` | Nothing happens and focus stays on the option: Radix cancels Enter in a radio group, so it neither selects nor submits a form. Use Space or the arrow keys. |
 
 ## Examples
 
@@ -114,28 +154,24 @@ const SPEEDS = ['standard', 'priority', 'overnight'] as const
 </RadioGroup>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Enters the group at the selected option, or at the first one if nothing’s selected. |
-| `↓` `→` | Selects the next option. |
-| `↑` `←` | Selects the previous option. |
-| `Space` | Selects the focused option. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
+- **MUST** · Put a `RadioGroup` in a form inside a `<fieldset>` whose `<legend>` names it, as on the Radio page. (division-ds#radio-fieldset)
+- **MUST** · Point the `RadioGroup` at its fieldset legend with `aria-labelledby`, and outside a form name it with `aria-label` instead. (radio#group-labelledby)
+- **MUST** · Link the group's error message to the fieldset with `aria-describedby`. (radio#error-describedby)
+- **MUST** · Give `ErrorSummary` the id of the first `Radio`, so its link lands in the group. (radio#error-summary-first-radio)
+- **SHOULD** · Offer a default when one option really is the norm. (radio#default-when-norm)
+- **SHOULD** · Keep the set short, and use a `Select` past about seven options. (radio#keep-set-short)
+- **SHOULD NOT** · Use radios for a yes/no, because that is a `Checkbox` or a `Switch`. (radio#no-radios-for-yes-no)
+- **MUST NOT** · Put a `Radio` outside a `RadioGroup`, because both the roving focus and the value come from the group. (radio#no-radio-outside-group)
+- **MUST NOT** · Make choosing an option perform the action; put a button after the group instead. (radio#no-action-on-choose)
+- **MUST NOT** · Wrap a `RadioGroup` in a `FormField`, because `FormField` clones one control and gives it an id and a label, and a group of radios has neither. (radio#no-formfield-around-group)
 
-- Name the group: in a form, a fieldset legend that the RadioGroup points at with aria-labelledby; elsewhere, aria-label.
-- Offer a default when one option really is the norm.
-- Keep the set short. Past about seven options, use a Select.
+### Example: radio#no-formfield-around-group
 
-## Don't
-
-- Don't use radios for a yes/no. That's a Checkbox or a Switch.
-- Don't put a radio outside a RadioGroup. Both the roving focus and the value come from the group.
-- Don't make choosing an option perform the action. Put a button after the group.
-
-## Common mistakes
+MUST NOT · Wrap a `RadioGroup` in a `FormField`, because `FormField` clones one control and gives it an id and a label, and a group of radios has neither.
 
 Wrong:
 
@@ -167,8 +203,6 @@ Right:
   ) : null}
 </fieldset>
 ```
-
-FormField clones one control and gives it an id and a label; a group of radios has neither. The fieldset and legend name the group, the label styles match FormField, and the error is linked through aria-describedby. Give ErrorSummary the id of the first Radio so its link lands in the group.
 
 ## Anatomy
 

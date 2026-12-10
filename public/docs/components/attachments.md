@@ -2,10 +2,17 @@
 
 > The files attached to one item: a grid of tiles, each with a preview for an image, the name as a link, the size and a Remove button, and a drop zone with a Choose files button. An image pasted while focus is in the component is added too. It never uploads anything itself: it hands you the files, and you pass back what is attached.
 
-- **Best for:** Files attached to one record: screenshots on a ticket, a contract on a deal, receipts on an expense.
-- **Not for:** A file that is one field of a form with a Save (a profile photo): use a labelled file input in a FormField.
+- **Other names:** File upload, Dropzone, File list
 - Molecule. Source: `src/components/molecules/attachments/Attachments.tsx`
 - Rendered docs page: `/components/attachments`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Files attached to one record, such as screenshots on a ticket, a contract on a deal or receipts on an expense.
+- **SHOULD NOT** · A file that is one field of a form with a Save, such as a profile photo, which is a labelled file input in a FormField.
 
 ## Import
 
@@ -33,6 +40,25 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `ref` | `Ref<HTMLDivElement>` |  | The root div. |
 | `formatBytes()` | `(bytes: number) => string` |  | 1536 becomes "1.5 KB". Binary units, one decimal under 10. |
 | `acceptsFile()` | `(file: { name, type }, accept?: string) => boolean` |  | Whether a file matches an accept string: extensions, exact types and type/* wildcards. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `status` on `Attachment`: Where one file is in its upload. Leave it out once the file is stored: the tile then shows its size and, with href, a link.
+  - `uploading`: The parent is still sending the file: a spinner in the preview, Uploading in place of the size, no link and no remove button.
+  - `error`: The upload failed: the error text (or Not uploaded) in the hostile colour, and the remove button so the person can take it away.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus through the files in order: each file's name link (when it has an href and is not uploading), then its Remove button (with onRemove, not while uploading). Then to Choose files, when onAdd is set. The tiles and the hidden file input are never stops. |
+| `Enter` | On a file name: opens the file, in a new tab with the default link. On Remove: runs onRemove for that file; the component does not move focus, so when the tile leaves the page, focus falls back to the page body unless you move it. On Choose files: opens the system file picker, and focus is still on Choose files when the picker closes. |
+| `Space` | On Remove or Choose files: the same result as Enter, run when the key is released, with focus ending in the same place. On a file name, Space scrolls the page instead, as on any link. |
+| `Ctrl+V` | With focus anywhere in the component except a text field, adds the files on the clipboard (usually a screenshot) after the accept and maxSize checks; any it refuses are listed and announced. Cmd+V on a Mac. Focus stays where it was. Only with onAdd. |
 
 ## Types and helpers
 
@@ -132,23 +158,15 @@ function LiveAttachmentsExample() {
 />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves through each file's link and Remove button, then Choose files. |
-| `Ctrl` `V` | With focus in the component but not in a text field, adds the pasted images. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Show an upload in progress as a file with status 'uploading', so it has its place in the grid at once.
-- Set maxSize to what your server takes, so a refusal happens before the upload.
-- Say in the page what happens to attached files, if someone other than the person reads them (an agent, a reviewer).
-
-## Don't
-
-- Don't use it for a single field in a form with a Save. That is a file input in a FormField.
-- Don't remove a file without a way back if it was the only copy. Keep it until the person saves, or offer Undo in a Toast.
+- **SHOULD** · Show an upload in progress as a file with status `'uploading'`, so it has its place in the grid at once. (attachments#show-upload-in-grid)
+- **SHOULD** · Set `maxSize` to what your server takes, so a refusal happens before the upload. (attachments#max-size-from-server)
+- **SHOULD** · Say in the page what happens to attached files, if someone other than the person reads them (an agent, a reviewer). (attachments#say-who-reads-files)
+- **SHOULD NOT** · Use it for a single field in a form with a Save, because that is a file input in a `FormField`. (attachments#no-single-form-field)
+- **MUST NOT** · Remove a file without a way back if it was the only copy; keep it until the person saves, or offer Undo in a `Toast`. (attachments#no-remove-only-copy)
 
 ## Anatomy
 

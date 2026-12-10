@@ -2,10 +2,17 @@
 
 > A narrow bar, 64px wide, down the far left of an app. It holds the few sections of the whole app, each an icon over a short label. Picking one usually swaps the Sidebar beside it for that section’s pages.
 
-- **Best for:** A narrow app-wide bar of 4–8 sections that each swap a sidebar.
-- **Not for:** Pages inside one section: use Sidebar.
+- **Other names:** Navigation rail, Icon rail
 - Organism. Source: `src/components/organisms/nav-rail/NavRail.tsx`
 - Rendered docs page: `/components/nav-rail`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A narrow app-wide bar of four to eight sections that each swap a sidebar.
+- **SHOULD NOT** · Pages inside one section. Use [Sidebar](sidebar.md) instead when the links are pages inside one section, with labels and counts.
 
 ## Import
 
@@ -30,6 +37,17 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `renderLink` | `(props: LinkRenderProps) => ReactNode` | `a plain anchor` | Pass your router's link component here. Map href to its own prop, and pass className, aria-current and onClick through. Return one element, or the item loses its tooltip. |
 | `className` | `string` |  | Added to the root classes. Where two Tailwind utility classes clash, the later one wins. |
 | `ref` | `Ref<HTMLElement>` |  | The nav element. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves through whatever you pass in header, then each item from top to bottom, then the footer items. The item with focus shows its label in a tooltip to its right. |
+| `Enter` | On a link item, follows it. On a button item, runs its onSelect, and focus stays on the item. |
+| `Space` | On a button item, runs its onSelect when the key is released, as Enter does; focus stays on the item. On a link item, Space scrolls the page instead, as on any link. |
+| `Escape` | Hides the focused item's tooltip; focus stays on the item. |
 
 ## Types and helpers
 
@@ -161,25 +179,17 @@ const BADGES: NavRailItem[] = [
 <NavRail label="Sections with badges" items={BADGES} />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves through each item, top to bottom, then the footer items. Focus shows the label in a tooltip. |
-| `Enter` | Follows a link item, or picks a button item. |
-| `Space` | Picks a button item. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Keep it to four to eight sections, each with a label of one short word, eight letters at most.
-- Mark the open section current, and keep the Sidebar beside it in step.
-- Put settings and help in footerItems, so the main sections stay at the top.
-
-## Don't
-
-- Don't put pages of one section here. They belong in the Sidebar.
-- Don't show a count of zero, or a dot and a count together. Leave the one you don't need off.
-- Don't rely on icons alone. Every item keeps its label.
+- **MUST** · Mark the open section current, and keep the `Sidebar` beside it in step. (nav-rail#mark-current-section)
+- **SHOULD** · Keep it to four to eight sections, each with a label of one short word, eight letters at most. (nav-rail#four-to-eight-sections)
+- **SHOULD** · Put settings and help in `footerItems`, so the main sections stay at the top. (nav-rail#settings-in-footer)
+- **SHOULD NOT** · Put pages of one section here, because they belong in the `Sidebar`. (nav-rail#no-section-pages)
+- **SHOULD NOT** · Show a count of zero, or a dot and a count together; leave the one you don't need off. (nav-rail#no-zero-or-double-badge)
+- **MUST NOT** · Rely on icons alone, because every item keeps its label. (nav-rail#no-icon-only-items)
+  - Checked by: the type checker, on `src/components/organisms/nav-rail/NavRail.tsx` (TypeScript rejects an item without `label`, which the rail always draws under the icon; an empty string still compiles).
 
 ## Anatomy
 

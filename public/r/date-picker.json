@@ -3,7 +3,7 @@
   "name": "date-picker",
   "type": "registry:item",
   "title": "Date picker",
-  "description": "Date picker. Best for: One date: a delivery day, a deadline, a birthday.",
+  "description": "Date picker. Best for: One date, such as a delivery day, a deadline or a birthday, inside a FormField.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "radix-ui@^1.6.7",

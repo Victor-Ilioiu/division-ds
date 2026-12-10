@@ -2,10 +2,18 @@
 
 > Shows where this page sits among the pages above it. The last level is the current page, shown as text. Every level above it is a link.
 
-- **Best for:** Showing where a page sits in a hierarchy more than one level deep.
-- **Not for:** Steps in a sequence: use Stepper.
+- **Other names:** Breadcrumb, Breadcrumb trail
 - Molecule. Source: `src/components/molecules/breadcrumbs/Breadcrumbs.tsx`
 - Rendered docs page: `/components/breadcrumbs`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Showing where a page sits in a hierarchy more than one level deep.
+- **SHOULD NOT** · Steps in a sequence. Use [Stepper](stepper.md) instead when the trail is the steps of a flow, not the levels of a hierarchy.
+- **SHOULD NOT** · A site with only one level of pages, where the trail would repeat the page title.
 
 ## Import
 
@@ -25,6 +33,15 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Merged onto the nav. |
 | `renderLink` | `(props: LinkRenderProps) => ReactNode` | `a plain anchor` | How each linked level is drawn. Pass your router's link component to move between pages inside the app. |
 | `ref` | `Ref<HTMLElement>` |  | Passed through to the nav DOM element. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus through the linked levels, first to last. The current page, a level without an href and the collapsed gap are not stops. |
+| `Enter` | On a level: follows its link, through renderLink when you pass one. Focus then goes wherever the new page puts it. |
 
 ## Types and helpers
 
@@ -84,23 +101,16 @@ const MID_LEVEL_TRAIL = [
 <Breadcrumbs items={MID_LEVEL_TRAIL} label="Breadcrumb, mid-level example" />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves through the linked levels in order. The current page isn't a stop. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Start from the top of the hierarchy, not from the home page, when the site has one obvious root.
-- Use the page's own heading text as its crumb.
-- Collapse long trails on narrow layouts with maxItems.
-
-## Don't
-
-- Don't use breadcrumbs for a sequence of steps. That's Stepper.
-- Don't make the current page a link.
-- Don't put a breadcrumb trail on a page that's only one level deep.
+- **SHOULD** · Start from the top of the hierarchy, not from the home page, when the site has one obvious root. (breadcrumbs#start-at-root)
+- **SHOULD** · Use the page's own heading text as its crumb. (breadcrumbs#crumb-is-heading)
+- **SHOULD** · Collapse long trails on narrow layouts with `maxItems`. (breadcrumbs#collapse-with-max-items)
+- **SHOULD NOT** · Use breadcrumbs for a sequence of steps, because that is a `Stepper`. (breadcrumbs#no-breadcrumbs-for-steps)
+- **SHOULD NOT** · Put a breadcrumb trail on a page that is only one level deep. (breadcrumbs#no-trail-one-level-deep)
+- **MUST NOT** · Make the current page a link. (breadcrumbs#no-link-current-page)
 
 ## Anatomy
 

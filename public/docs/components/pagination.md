@@ -2,10 +2,18 @@
 
 > Moves through a long list one page at a time. The current page takes the neutral selected look, a selected surface with a 2px signal underline. Where there are too many pages to fit, a gap stands in for the run that's hidden.
 
-- **Best for:** Moving through a long list or table one page at a time.
-- **Not for:** Steps in a form: use Stepper. Fewer than two pages: don't render anything.
+- **Other names:** Pager
 - Molecule. Source: `src/components/molecules/pagination/Pagination.tsx`
 - Rendered docs page: `/components/pagination`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Moving through a long list or table one page at a time.
+- **SHOULD NOT** · Steps in a form. Use [Stepper](stepper.md) instead when the pages are steps of a flow, not slices of one list.
+- **SHOULD NOT** · A list with fewer than two pages, where nothing is rendered at all.
 
 ## Import
 
@@ -34,6 +42,40 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `label` | `string` | `'Pagination'` | The name of the nav landmark (a region screen readers can jump to). |
 | `className` | `string` |  | Added to the nav element. |
 | `ref` | `Ref<HTMLElement>` |  | Passed through to the nav DOM node (the element in the page). |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `variant`
+
+What sits between Previous and Next. First and Last, labels, the jump field and the table footer work with all three.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `numbered` (default) | A button for each page near the current one, plus the first and last, with a gap for each hidden run. | There is room across, and people may want to skip several pages at once. |
+| `compact` | A "Page 3 of 20" readout, which screen readers announce politely when it changes. | Space is tight, such as a card or a phone layout. |
+| `select` | A page Select between "Page" and "of 20", listing every page. | Up to a few dozen pages, where picking from a list is quicker than stepping. Not for hundreds. |
+
+### On or off
+
+Boolean props, off by default unless the props table says otherwise.
+
+| Prop | When true | Use when |
+|---|---|---|
+| `showFirstLast` | Adds First page and Last page icon buttons at the ends, aria-disabled at the first and last page. | There are many pages and people often go back to the start or straight to the end. |
+| `showLabels` | Shows Previous and Next as text buttons with their chevrons, instead of icons alone. | There is room across, and the words Previous and Next read more plainly than chevrons alone. |
+| `showJump` | Adds a "Go to page" number field and a Go button. A number past either end goes to that end. | The list runs to hundreds of pages, and people know the page they want. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves through the controls in page order: the Rows per page select, First, Previous, each page button (or the Page select), Next, Last, then the Go to page field and its Go button, each only when shown. The gaps (…) and the range text are skipped. At the first or last page, Previous, Next, First and Last stay stops but do nothing, so focus never falls out of the control. The two selects open with the Select keys. |
+| `Enter` | On First, Previous, a page button, Next or Last, shows that page as the key goes down; focus stays on the button you pressed, and on a page button it is now the current page. The current page, and Previous or Next at an end, do nothing. In the Go to page field, goes to the page typed (past either end, to that end) and empties the field; focus stays in the field. The Go button does the same, and keeps focus. |
+| `Space` | On First, Previous, a page button, Next or Last, shows that page when the key is released, with the same result as Enter; focus stays on the button. On the Go button it goes to the typed page. In the Go to page field, Space types nothing: the field keeps digits only. |
 
 ## Types and helpers
 
@@ -175,29 +217,20 @@ function TableFooterExample() {
 <TableFooterExample />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves across Previous, each page, and Next. |
-| `Enter` `Space` | Goes to that page. |
-| `Enter` | In the Go to page field, jumps to the page you typed. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Say how many results there are somewhere near it: 'Showing 41 to 60 of 312'.
-- After a change, move focus to the top of the new page of results.
-- Keep siblings at 1 on narrow layouts.
-- Under a data table, pass totalItems and pageSize. The footer then says what's on view, so you don't need a separate line of text.
-- Use variant 'compact' where space is tight, such as a card or a phone layout.
-
-## Don't
-
-- Don't paginate fewer than two pages; render nothing.
-- Don't disable the current page; Tab would skip it.
-- Don't use pagination for steps in a form.
-- Don't use variant 'select' for hundreds of pages. A list that long needs showJump instead.
-- Don't round the buttons into circles or pills; the square and the cut corner are this system's shape.
+- **MUST** · Move focus to the top of the new page of results after a change. (pagination#focus-top-after-change)
+- **SHOULD** · Say how many results there are somewhere near it: 'Showing 41 to 60 of 312'. (pagination#say-result-count)
+- **SHOULD** · Keep `siblings` at 1 on narrow layouts. (pagination#one-sibling-when-narrow)
+- **SHOULD** · Pass `totalItems` and `pageSize` under a data table, so the footer says what's on view and you need no separate line of text. (pagination#totals-under-data-table)
+- **SHOULD** · Use `variant="compact"` where space is tight, such as a card or a phone layout. (pagination#compact-when-tight)
+- **SHOULD NOT** · Paginate fewer than two pages; render nothing instead. (pagination#no-single-page)
+- **SHOULD NOT** · Use pagination for steps in a form, which is what `Stepper` is for. (pagination#no-pagination-for-form-steps)
+- **SHOULD NOT** · Use `variant="select"` for hundreds of pages, because a list that long needs `showJump` instead. (pagination#no-select-for-hundreds)
+- **SHOULD NOT** · Round the buttons into circles or pills, because the square and the cut corner are this system's shape. (pagination#no-round-buttons)
+- **MUST NOT** · Disable the current page, because Tab would skip it. (pagination#no-disabled-current-page)
 
 ## Anatomy
 

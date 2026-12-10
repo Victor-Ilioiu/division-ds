@@ -1,6 +1,12 @@
 // Renders the agent-readable outputs from component metadata. Pure functions: text in, text out.
 // The runner (scripts/build-agent-docs.mjs) reads the repository and writes the files.
 
+import { comboLine, COMBOS_INTRO, comboTitle, ENFORCED_SENTENCE } from './combos.mjs'
+import { absentLine } from './component-index.mjs'
+import { keyboardLines, keyboardList } from './keyboard.mjs'
+import { LEVELS, parseSystemRules, resolveRules, ruleLine, ruleLines, RULES_INTRO, rulesSection, systemRuleList, TAG } from './rules.mjs'
+import { bestFor, notFor, whenToUseMarkdown } from './when-to-use.mjs'
+
 const TIER_NOUN = { atoms: 'Atom', molecules: 'Molecule', organisms: 'Organism' }
 
 /** Where the docs site is hosted. The skill names it so an assistant outside this repository can
@@ -43,8 +49,9 @@ export function searchIndex(entries, tokens) {
       slug: entry.slug,
       tier: entry.tier,
       summary: entry.summary,
-      useWhen: entry.useWhen,
+      bestFor: bestFor(entry),
       also: alsoExports(entry),
+      aliases: entry.aliases ?? [],
       props: entry.props.map(prop => ({ name: prop.name, description: prop.description ?? '' })),
     })),
     tokens: tokens.tokens.filter(token => token.layer !== 'primitive').map(token => ({ name: token.name, layer: token.layer, use: token.use ?? '' })),
@@ -55,14 +62,23 @@ export function searchIndex(entries, tokens) {
 /** Said under every Import block: the paths are the repository's, not an installed project's. */
 export const INSTALLED_PATHS = 'Paths are from the Division DS repository root. Installed with shadcn they start `src/division-ds/` instead of `src/` (`src/division-ds/components/...`); import them relative to your file. An install has no index barrels: import each component from its own file, never from `components/molecules`.'
 
-/** One component as a markdown page. `entry` is a manifest entry (see `manifestEntry`). */
-export function componentMarkdown(entry) {
+/** One component as a markdown page. `entry` is a manifest entry (see `manifestEntry`); `slugs`
+ *  maps every component's name to its slug, so a look-alike is a link to its page; `count` is how
+ *  many components there are, for the line that links the index (left out without it). */
+export function componentMarkdown(entry, { slugs = new Map(), count } = {}) {
   const out = [`# ${entry.name}`, '', `> ${entry.summary}`, '']
-  out.push(`- **Best for:** ${entry.useWhen}`, `- **Not for:** ${entry.notFor}`)
+  if (entry.aliases?.length) out.push(`- **Other names:** ${entry.aliases.join(', ')}`)
   const also = alsoExports(entry)
   if (also.length) out.push(`- **Also on this page:** ${also.map(code).join(', ')}`)
   out.push(`- ${TIER_NOUN[entry.tier]}. Source: \`${entry.source}\``)
-  out.push(`- Rendered docs page: \`/components/${entry.slug}\``, '')
+  out.push(`- Rendered docs page: \`/components/${entry.slug}\``)
+  // ARC MR-12: from any page, the way to the complete list, so absence is checkable.
+  if (count) out.push(`- One of ${count} components: see [the index](README.md), which also maps other names and lists what is not in this system.`)
+  out.push('')
+
+  // First, before Import and the rules: when to reach for this component, and what to use instead.
+  const link = name => (slugs.has(name) ? `[${name}](${slugs.get(name)}.md)` : name)
+  out.push(...whenToUseMarkdown(entry, link))
 
   out.push('## Import', '', fence(importLines(entry)), '', INSTALLED_PATHS, '')
 
@@ -75,6 +91,11 @@ export function componentMarkdown(entry) {
     out.push(`| ${code(row.name)} | ${code(row.type)} | ${row.default ? code(row.default) : ''} | ${cell(row.description)} |`)
   }
   out.push('')
+  out.push(...traitSections(entry))
+  out.push(...comboSections(entry))
+  // Keyboard before the examples and the API: it is part of the contract, and a reader that stops
+  // after the first few kilobytes of a long page still reaches it.
+  out.push('## Keyboard', '', ...keyboardLines(entry.keyboard), '')
 
   if (entry.api?.length) {
     out.push(
@@ -91,48 +112,110 @@ export function componentMarkdown(entry) {
     for (const example of entry.examples) out.push(`### ${example.caption}`, '', fence(example.source), '')
   }
 
-  out.push('## Keyboard', '')
-  if (entry.keyboard.length === 0) out.push('Not focusable. No keyboard behaviour of its own.', '')
-  else {
-    out.push('| Keys | Result |', '|---|---|')
-    for (const row of entry.keyboard) out.push(`| ${row.keys.map(code).join(' ')} | ${cell(row.does)} |`)
-    out.push('')
-  }
-
-  out.push('## Do', '', ...entry.dos.map(item => `- ${item}`), '')
-  out.push("## Don't", '', ...entry.donts.map(item => `- ${item}`), '')
-
-  if (entry.pitfalls?.length) {
-    out.push('## Common mistakes', '')
-    for (const pitfall of entry.pitfalls) {
-      out.push('Wrong:', '', fence(pitfall.wrong), '', 'Right:', '', fence(pitfall.right), '', pitfall.why, '')
-    }
+  out.push('## Rules', '', RULES_INTRO, '', ...entry.rules.flatMap(ruleLines), '')
+  // A rule's code under its own heading, after the list, so the list stays one line per rule. A
+  // should-not or must-not example shows the wrong code on purpose, then the fix.
+  for (const rule of entry.rules.filter(rule => rule.example)) {
+    out.push(`### Example: ${rule.address}`, '', `${TAG[rule.level]} · ${rule.statement}`, '')
+    if (rule.example.wrong) out.push('Wrong:', '', fence(rule.example.wrong), '')
+    if (rule.example.right) out.push('Right:', '', fence(rule.example.right), '')
   }
 
   out.push('## Anatomy', '', ...entry.anatomy.map(row => `- **${row.part}**: ${row.description}`), '')
   return out.join('\n')
 }
 
-/** What the manifest holds for one component: the metadata plus what was read from the code. */
-export function manifestEntry(meta, { imports, api = [], examples, source }) {
+/** A trait's heading name: the prop, and the parts that take it when that is not the component. */
+const traitName = (entry, trait) =>
+  code(trait.id) + (trait.appliesTo && trait.appliesTo.join() !== entry.name ? ` on ${trait.appliesTo.map(code).join(', ')}` : '')
+
+/** `## Variants` and `## States`, from the manifest's resolved traits. A variant is chosen by the
+ *  caller and gets a table per enum (Value, Meaning, Use when) plus one table for its on-or-off
+ *  props; a state is something the component is in, and is a list. The words "variants" and
+ *  "states" are the headings on purpose: an agent looking for the allowed values of a prop finds
+ *  them under the word the team uses, next to what each one means. */
+export function traitSections(entry) {
+  const traits = entry.traits ?? []
+  const variants = traits.filter(trait => trait.traitType === 'variant')
+  const states = traits.filter(trait => trait.traitType === 'state')
+  const out = []
+  const mark = (trait, value) => (trait.default === value.id ? `${code(value.id)} (default)` : code(value.id))
+  if (variants.length) {
+    out.push('## Variants', '', 'Chosen by the caller. Every allowed value is listed; the first is the default.', '')
+    for (const trait of variants.filter(trait => trait.kind === 'enum')) {
+      out.push(`### ${traitName(entry, trait)}`, '', cell(trait.description), '', '| Value | Meaning | Use when |', '|---|---|---|')
+      for (const value of trait.values) out.push(`| ${mark(trait, value)} | ${cell(value.description)} | ${cell(value.useWhen)} |`)
+      out.push('')
+    }
+    const toggles = variants.filter(trait => trait.kind === 'boolean')
+    if (toggles.length) {
+      out.push('### On or off', '', 'Boolean props, off by default unless the props table says otherwise.', '', '| Prop | When true | Use when |', '|---|---|---|')
+      for (const trait of toggles) out.push(`| ${traitName(entry, trait)} | ${cell(trait.description)} | ${cell(trait.useWhen)} |`)
+      out.push('')
+    }
+  }
+  if (states.length) {
+    out.push('## States', '', 'Conditions the component is in, set from what is happening rather than chosen for looks.', '')
+    for (const trait of states) {
+      const kind = trait.kind === 'boolean' ? ' (boolean)' : ''
+      out.push(`- ${traitName(entry, trait)}${kind}: ${cell(trait.description)}`)
+      for (const value of trait.values ?? []) out.push(`  - ${mark(trait, value)}: ${cell(value.description)}`)
+    }
+    out.push('')
+  }
+  return out
+}
+
+/** `## Combinations`: each pairing with its level, why it holds, what holds it, and the code
+ *  (the wrong one first, on purpose, then the fix). Nothing when the component has none. */
+export function comboSections(entry) {
+  const combos = entry.combos ?? []
+  if (combos.length === 0) return []
+  const out = ['## Combinations', '', COMBOS_INTRO, '']
+  for (const combo of combos) {
+    out.push(`### ${TAG[combo.level]} · ${comboTitle(combo)}`, '', `${combo.note} ${ENFORCED_SENTENCE[combo.enforcedBy]}`, '')
+    out.push('Wrong:', '', fence(combo.example.wrong), '', 'Right:', '', fence(combo.example.right), '')
+  }
+  return out
+}
+
+/** The combinations as one line each, for a tool answer that has no room for the code. */
+export const comboLines = entry => (entry.combos ?? []).map(comboLine)
+
+/** The allowed values of each trait, one line per trait, for a tool answer that has no room for
+ *  the tables: `- tone: neutral (default), signal, ok, ...`. */
+export function traitValueLines(entry) {
+  return (entry.traits ?? []).map(trait => {
+    if (trait.kind === 'boolean') return `- ${trait.id} (${trait.traitType}, boolean): ${trait.description}`
+    const values = trait.values.map(value => `${value.id}${trait.default === value.id ? ' (default)' : ''}: ${value.description}`)
+    return `- ${trait.id} (${trait.traitType}): ${values.join(' | ')}`
+  })
+}
+
+/** What the manifest holds for one component: the metadata plus what was read from the code.
+ *  `system` is the AGENTS.md rules by id, which a component's `sameAs` references resolve to:
+ *  each rule in the manifest carries its level, statement and address, so a reader needs nothing
+ *  else to apply it. */
+export function manifestEntry(meta, { imports, api = [], examples, source, system = new Map(), traits = [] }) {
   return {
     name: meta.name,
     title: meta.title,
     tier: meta.tier,
     slug: meta.slug,
     summary: meta.summary,
-    useWhen: meta.useWhen,
-    notFor: meta.notFor,
+    whenToUse: meta.whenToUse,
+    ...(meta.alternatives?.length ? { alternatives: meta.alternatives } : {}),
     source,
     docs: `/docs/components/${meta.slug}.md`,
     imports,
+    ...(meta.aliases?.length ? { aliases: meta.aliases } : {}),
     ...(meta.requires ? { requires: meta.requires } : {}),
     props: meta.props,
+    traits,
+    ...(meta.combos ? { combos: meta.combos } : {}),
     ...(api.length ? { api } : {}),
     keyboard: meta.keyboard,
-    dos: meta.dos,
-    donts: meta.donts,
-    ...(meta.pitfalls ? { pitfalls: meta.pitfalls } : {}),
+    rules: resolveRules(meta.slug, meta.rules, system),
     anatomy: meta.anatomy,
     examples,
   }
@@ -145,14 +228,17 @@ const byTier = entries =>
  *  length on choosing, which is what an agent reads the index for. */
 export const firstSentence = text => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text
 
-/** One component's line in llms.txt: what it is, then best for and not for. */
+/** One component's line in llms.txt: what it is, then best for (its first should situation) and
+ *  not for (its first should-not, with what to use instead). */
 export const indexLine = entry => {
   const also = alsoExports(entry)
-  return `- [${entry.name}](${entry.docs.replace(/^\//, '')}): ${firstSentence(entry.summary)} Best for: ${entry.useWhen} Not for: ${entry.notFor}${also.length ? ` Also: ${also.join(', ')}.` : ''}`
+  const aliases = entry.aliases?.length ? ` Other names: ${entry.aliases.join(', ')}.` : ''
+  return `- [${entry.name}](${entry.docs.replace(/^\//, '')}): ${firstSentence(entry.summary)} Best for: ${bestFor(entry)} Not for: ${notFor(entry)}${also.length ? ` Also: ${also.join(', ')}.` : ''}${aliases}`
 }
 
-/** llms.txt, in the llmstxt.org shape: a title, a summary, then sections of links. */
-export function llmsIndex(entries, { rules }) {
+/** llms.txt, in the llmstxt.org shape: a title, a summary, then sections of links. `absent` is
+ *  the "Not in this system" list (src/components/docs/not-in-system.ts). */
+export function llmsIndex(entries, { blocks, absent = [] }) {
   const out = [
     '# Division DS',
     '',
@@ -164,6 +250,8 @@ export function llmsIndex(entries, { rules }) {
     '## Start here',
     '',
     '- [Rules](llms-guidelines.txt): imports, colour, providers, forms. Short. Read it first.',
+    `- [Component index](docs/components/README.md): all ${entries.length} components by tier with their other names (Modal is Dialog here), and what is not in this system. The list below is the same, with best for and not for.`,
+    '- [Rules as data](manifest/rules.json): every system rule with its level and address, and the retired addresses.',
     '- [DESIGN.md](DESIGN.md): the system in one file, in the DESIGN.md format (the tokens as YAML front matter; colour, type, layout, elevation, shapes, motion, voice, every component in a line, the rules), for a tool that takes a single design file.',
     '- [Tokens](llms-tokens.txt): every semantic and component token with when to use it.',
     '- [Helpers](docs/helpers.md): the shared functions and types under src/lib (form errors, money, links, theme, streamed text).',
@@ -176,25 +264,47 @@ export function llmsIndex(entries, { rules }) {
     for (const entry of group) out.push(indexLine(entry))
     out.push('')
   }
-  out.push('## The rules in brief', '', ...ruleHeadlines(rules).map(line => `- ${line}`), '')
+  if (absent.length) {
+    out.push('## Not in this system', '', 'Names agents reach for that Division DS does not have. Do not build one; use what each line names instead (a rule address such as division-ds#type-recipes is in llms-guidelines.txt). Why each is missing, and when each alternative fits: the [component index](docs/components/README.md#not-in-this-system).', '', ...absent.map(absentLine), '')
+  }
+  out.push('## The rules in brief', '', 'The first rule of each topic, with its level. All of them: llms-guidelines.txt.', '', ...ruleHeadlines(blocks).map(line => `- ${line}`), '')
   return out.join('\n')
 }
 
-/** The first sentence of each rule paragraph (`**Imports.** Import a component from...`). */
-export function ruleHeadlines(rules) {
-  return rules
-    .split(/\n\s*\n/)
-    .map(block => block.replace(/\s*\n\s*/g, ' ').trim())
-    .filter(block => block.startsWith('**'))
-    .map(block => block.match(/^\*\*[^*]+\*\*\s+.*?\.(?=\s|$)/)?.[0] ?? block)
+/** The first rule of each AGENTS.md block, with the block's title:
+ *  `**Imports.** MUST · Import a component... (division-ds#import-own-file)`. */
+export function ruleHeadlines(blocks) {
+  return blocks.map(block => {
+    const [rule] = block.rules
+    return `**${block.title}.** ${TAG[rule.level]} · ${rule.statement} (${rule.address})`
+  })
 }
+
+/** The system rules as data: public/manifest/rules.json. The same rules as AGENTS.md, which is
+ *  where they are written, each with its `checks` (src/components/docs/system-rule-checks.ts) when
+ *  something checks it; `retired` lists every address that is no longer in use, by any rule. */
+export function rulesManifest(blocks, retired, systemChecks = {}) {
+  const rules = systemRuleList(blocks).map(({ id, address, level, statement, topic, title }) => ({
+    id,
+    address,
+    level,
+    statement,
+    topic,
+    title,
+    ...(systemChecks[id] ? { checks: systemChecks[id] } : {}),
+  }))
+  return JSON.stringify({ generatedBy: 'scripts/build-agent-docs.mjs', source: 'AGENTS.md', levels: LEVELS, rules, retired }, null, 2) + '\n'
+}
+
+/** The AGENTS.md rules section as blocks with their rules (see `parseSystemRules`). */
+export const systemRules = agentsMd => parseSystemRules(rulesBlock(agentsMd))
 
 /** Every component's contract in one compact file: no examples, no prose beyond the summary. */
 export function componentsBundle(entries) {
   const out = [
     '# Division DS: components, compact',
     '',
-    '> One block per component: what it is, how to import it, what it needs, and every prop as `name: type = default`. Full pages with examples: /docs/components/<slug>.md.',
+    '> One block per component: what it is, how to import it, what it needs, every prop as `name: type = default`, and every key it answers to (or why it takes none). Full pages with examples: /docs/components/<slug>.md.',
     '',
   ]
   for (const [tier, group] of byTier(entries)) {
@@ -205,6 +315,9 @@ export function componentsBundle(entries) {
       for (const row of entry.props) {
         out.push(`- ${code(`${row.name}: ${row.type}${row.default ? ` = ${row.default}` : ''}`)} ${cell(row.description)}`)
       }
+      const combos = comboLines(entry)
+      if (combos.length) out.push('', 'Combinations:', '', ...combos)
+      out.push('', 'Keyboard:', '', ...keyboardList(entry.keyboard))
       out.push('', `Page: ${entry.docs}`, '')
     }
   }
@@ -529,36 +642,6 @@ export const COMPONENT_RECIPES = [
   },
 ]
 
-/** DESIGN.md's Do's and Don'ts: the AGENTS.md rules as instructions, each naming the rule it
- *  restates (`rule`, the bold title). agent-docs.test.ts checks every title is still a rule, so
- *  a renamed or dropped rule fails the build rather than leaving a line here that no rule backs. */
-export const DESIGN_RULES = {
-  do: [
-    ['Colour', 'Write every colour as a semantic token inside a Tailwind arbitrary value: `text-[var(--color-text-primary)]`, `bg-[var(--color-surface-base)]`.'],
-    ['Fill, text, ink', 'Put `accent.<state>.ink` on `accent.<state>.fill`, and `accent.<state>.text` on a normal surface.'],
-    ['Status tones', 'Pick the tone by meaning (`ok`, `warning`, `hostile`, `info`, `signal`, `neutral`) and always pair it with a word.'],
-    ['Focus', 'Give anything focusable you style yourself `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]`.'],
-    ['Page title, empty, loading', 'Plan the page title (`PageHeader`), the empty state (`EmptyState`) and the loading state (`Skeleton`) before writing a screen.'],
-    ['Forms', 'Put `Input`, `Textarea`, `Select`, `MultiSelect` and `QuantityStepper` inside a `FormField`, and render `ErrorSummary` on a failed submit.'],
-    ['Buttons', 'Give two or more buttons side by side a parent with a gap (`flex flex-wrap gap-3`). Use `loading` on a busy button; say why near a disabled one. At most one primary (filled orange) button per page; selected and current items use the neutral selected surface, never orange.'],
-    ['Icon-only buttons', 'Use `IconButton` with its required `label` for a button that is only an icon.'],
-    ['Charts and bundle size', 'Load a screen with `ChartPanel` or `Sparkline` through `React.lazy`, so the chart library stays in its own chunk.'],
-    ['Motion', 'Animate with the classes in `src/styles/motion.css` and the motion tokens, and stop what you animate under `prefers-reduced-motion`.'],
-  ],
-  dont: [
-    ['Colour', 'Don\'t write a hex, `rgb()`, a Tailwind palette class (`bg-red-500`, `text-white`) or a token name that is not in `llms-tokens.txt`.'],
-    ['Fill, text, ink', 'Don\'t put `text.primary` on a fill.'],
-    ['Status tones', 'Don\'t let colour alone carry a status.'],
-    ['Text size', 'Don\'t set secondary text below 14px, with three exceptions: uppercase mono labels at 11 to 12px; NavRail item labels at 12px body, sentence case; and the `label`, `caption` and `micro` roles (13, 12 and 11px), for dense data and metadata (table cells, chips, counts, timestamps), never prose.'],
-    ['Providers', 'Don\'t mount a second `Toaster` or `TooltipProvider`: one of each sits at the root.'],
-    ['What the system does not have', 'Don\'t build a Popover or a Combobox. A single value is `Select`; several are `MultiSelect`.'],
-    ['Overlays', 'Don\'t confirm a destructive action in a `Dialog` (that is `AlertDialog`), and don\'t open a dialog from a dialog, a sheet from a sheet, or either from a `DropdownMenu` item.'],
-    ['Feedback', 'Don\'t put the only copy of anything in a `Toast`, and don\'t show a failed load as an `EmptyState`.'],
-    ['Motion', 'Don\'t add keyframes of your own, and don\'t make anything move on its own.'],
-    ['Assistant copy', 'Don\'t label an assistant action "AI", and don\'t write "please" or "!" in an assistant label.'],
-  ],
-}
-
 /** A YAML key or scalar. Strings are written JSON-quoted, which YAML reads as a double-quoted
  *  scalar, so a value with a `#`, a `{` or a comma needs no further escaping. */
 const yamlKey = key => (/^[a-z][a-z0-9-]*$/.test(key) ? key : JSON.stringify(key))
@@ -711,12 +794,14 @@ function designFrontMatter(tokens, { name, description }) {
   return lines
 }
 
-/** A rule paragraph from AGENTS.md whole, by its bold title (`Assistant copy`), on one line. */
-function ruleParagraph(rules, title) {
-  // `**Forms.** In a form...`, or a title that runs into its sentence: `**Icon-only buttons** are...`.
-  const block = rules.split(/\n\s*\n/).find(text => text.startsWith(`**${title}.**`) || text.startsWith(`**${title}**`))
-  if (!block) throw new Error(`DESIGN.md: AGENTS.md has no rule titled "${title}".`)
-  return block.replace(/\s*\n\s*/g, ' ').trim()
+/** An AGENTS.md block in a line, by its bold title (`Assistant copy`): the title, the block's
+ *  context, and its rules by address, which DESIGN.md's Do's and Don'ts list in full. A reference,
+ *  so the file states each rule once. Throws when AGENTS.md no longer has the block. */
+function ruleSummary(blocks, title) {
+  const block = blocks.find(item => item.title === title)
+  if (!block) throw new Error(`DESIGN.md: AGENTS.md has no rules titled "${title}".`)
+  const context = block.context ? `${block.context} ` : ''
+  return `**${block.title}.** ${context}Its rules, under Do's and Don'ts: ${block.rules.map(rule => code(rule.address)).join(', ')}.`
 }
 
 /** DESIGN.md: the whole system in one file, in the DESIGN.md format (see DESIGN_MD_SPEC). The
@@ -725,7 +810,7 @@ function ruleParagraph(rules, title) {
  *  one line with an external reference (`@docs/components/<slug>.md`, the spec's form for a file
  *  an agent reads on demand) rather than its page inlined. `fonts` is `[{ name, stack }]` from
  *  the `--font-*` theme variables in src/styles/tailwind.css. */
-export function designFile(entries, manifest, { fonts, rules }) {
+export function designFile(entries, manifest, { fonts, blocks }) {
   const tokens = designTokens(manifest, { fonts })
   const uses = layer => manifest.tokens.filter(token => token.layer === layer)
   const useTable = list => ['| Token | Use |', '|---|---|', ...list.map(token => `| ${code(token.name)} | ${cell(token.use)} |`), '']
@@ -743,10 +828,10 @@ export function designFile(entries, manifest, { fonts, rules }) {
   // `What a list ... shows when it has nothing in it: an icon, a title ...` -> the part after the colon.
   const emptyParts = firstSentence(emptyState?.summary ?? '').split(': ').slice(1).join(': ').replace(/\.$/, '')
   if (!emptyParts) throw new Error('DESIGN.md: the Voice section quotes the parts of an EmptyState from its summary, which no longer lists them after a colon.')
-  const ruleList = list => list.map(([rule, text]) => {
-    ruleParagraph(rules, rule) // throws when AGENTS.md no longer has the rule this line restates
-    return `- ${text}`
-  })
+  // Every AGENTS.md rule, by level: Do holds must, should and may; Don't holds should-not and
+  // must-not. Strongest first in each, in AGENTS.md's order within a level.
+  const systemList = systemRuleList(blocks)
+  const ruleList = levels => levels.flatMap(level => systemList.filter(rule => rule.level === level)).map(ruleLine)
   const out = [
     ...designFrontMatter(tokens, {
       name: 'Division DS',
@@ -831,10 +916,10 @@ export function designFile(entries, manifest, { fonts, rules }) {
     '- **Tone of voice.** Precise and restrained. Short declaratives that say what happened and what to do next, with no enthusiasm and no adjectives doing the work of evidence.',
     '- **Capitalization.** Copy is written in sentence case ("Reset filters", "Last 7 days"). Button labels, section titles, eyebrows, tab labels and status chips are uppercase through CSS, so the words themselves stay in sentence case.',
     '- **Button and action labels.** A button names its action with a verb ("Reset filters", "Summarize"). A `disabled` button has the reason in text nearby.',
-    `- ${ruleParagraph(rules, 'Assistant copy')}`,
-    `- ${ruleParagraph(rules, 'Status tones')}`,
+    `- ${ruleSummary(blocks, 'Assistant copy')}`,
+    `- ${ruleSummary(blocks, 'Status tones')}`,
     `- **Empty and loading states.** An empty list or result is an \`EmptyState\`: ${emptyParts}. A loading region is \`Skeleton\` shapes in a \`SkeletonGroup\`.`,
-    `- ${ruleParagraph(rules, 'Feedback')}`,
+    `- ${ruleSummary(blocks, 'Feedback')}`,
     '- **Numbers, dates and units.** Numbers, ids, timestamps and logs are set in `font-data` with tabular figures. A number that matters is a `Stat`, whose leading zeros dim to `numeral-pad`. A date value is `YYYY-MM-DD` (`DatePicker`). Money is formatted by `formatMoney` from `src/lib/money`; `formatMoneyCompact` abbreviates it for a tight space such as a chart axis, never for a total someone reads exactly.',
     '',
     '## Components',
@@ -863,15 +948,15 @@ export function designFile(entries, manifest, { fonts, rules }) {
   out.push(
     "## Do's and Don'ts",
     '',
-    'The rules in full, with the reasons: `@llms-guidelines.txt` ([llms-guidelines.txt](llms-guidelines.txt)).',
+    'Every rule from AGENTS.md, with its level (RFC 2119) and its address, which stays the same when the wording changes. The rules grouped by subject, with context: `@llms-guidelines.txt` ([llms-guidelines.txt](llms-guidelines.txt)); as data: [manifest/rules.json](manifest/rules.json). Each component page adds its own rules.',
     '',
     '### Do',
     '',
-    ...ruleList(DESIGN_RULES.do),
+    ...ruleList(['must', 'should', 'may']),
     '',
     "### Don't",
     '',
-    ...ruleList(DESIGN_RULES.dont),
+    ...ruleList(['should-not', 'must-not']),
     '',
     '## Responsive Behavior',
     '',
@@ -916,12 +1001,10 @@ export function helpersPage(helpers) {
   return out.join('\n')
 }
 
-/** The rules block of AGENTS.md as written, topic markers included. */
-function rulesBlock(agentsMd) {
-  const match = agentsMd.replace(/\r\n/g, '\n').match(/<!-- rules:start -->\n([\s\S]*?)\n<!-- rules:end -->/)
-  if (!match) throw new Error('AGENTS.md has no <!-- rules:start --> ... <!-- rules:end --> section.')
-  return match[1].trim()
-}
+/** The rules block of AGENTS.md, topic markers included, with each rule bullet on one line: in
+ *  AGENTS.md a bullet wraps onto lines indented by two spaces, and every output carries one rule
+ *  per line, so a search for an address finds the whole rule. */
+const rulesBlock = agentsMd => rulesSection(agentsMd).replace(/\n {2}(?=\S)/g, ' ')
 
 /** A `<!-- topic: forms -->` line inside the rules block. It says which skill topic file the rules
  *  under it belong to, until the next marker. It is for the generator only: no output shows it. */
@@ -998,7 +1081,7 @@ export function guidelinesFile(rules) {
 const GENERATED = 'Generated from AGENTS.md by `npm run agent-docs`. Edit the rules there, not here.'
 
 const CHECK_COMMANDS = [
-  '- In a project that uses the components: `npx division-ds check <files or dirs>` (the checker is on npm; Node 22 or newer). It flags a raw colour, an invented token, touching buttons, an unknown prop and a value outside a prop\'s union.',
+  '- In a project that uses the components: `npx division-ds check <files or dirs>` (the checker is on npm; Node 22 or newer). It flags a raw colour, an invented token, touching buttons, an unknown prop, a value outside a prop\'s union and props that do not go together.',
   '- In the Division DS repository itself: `npm run verify` (type-check, every gate, the unit tests).',
 ]
 
@@ -1024,7 +1107,7 @@ const SKILL_COMMANDS = {
       '   `SkeletonGroup`; failed load `Alert` in the `hostile` tone with a retry; a done action `Toast`;',
       '   a destructive confirm `AlertDialog`.',
       '4. **Read.** Open `public/docs/components/<slug>.md` for every component in the plan (Requires,',
-      '   props, examples, Common mistakes). Load the topic files the plan touches: a field means',
+      '   props, examples, Rules). Load the topic files the plan touches: a field means',
       '   `topics/forms.md`, an overlay `topics/overlays.md`, a status colour `topics/colour.md`.',
       '5. **Write.** Each component imported from its own file; every colour a token from',
       '   `public/llms-tokens.txt`.',
@@ -1054,8 +1137,8 @@ const SKILL_COMMANDS = {
       '1. Find it in `public/llms.txt`. Its "Best for" should describe your case and its "Not for"',
       '   should not; if "Not for" names your case, use the component it names instead.',
       '2. Open `public/docs/components/<slug>.md` and read, in order: **Requires** (a provider, a',
-      '   wrapper such as `FormField`, a landmark), **Props**, **Examples**, **Common mistakes** and',
-      '   **Don\'t**.',
+      '   wrapper such as `FormField`, a landmark), **Props**, **Examples** and **Rules**. A MUST or',
+      '   MUST NOT rule is a hard limit; a SHOULD or SHOULD NOT is advice you need a reason to skip.',
       '3. Take the import from the page\'s Import block and rewrite it as a relative path from your',
       '   file. Import a type with `import type`.',
       '4. Start from the closest example on the page and change only the content. Keep what it sets',
@@ -1074,7 +1157,9 @@ const SKILL_COMMANDS = {
   fix: {
     when: 'a gate, `division-ds check` or a test has failed and named a rule. What each message means and the fix',
     body: [
-      'Every finding prints `path:line [rule] what was found` and a line saying what to write instead.',
+      'Every finding prints `path:line [kind] what was found (rule division-ds#id)` and a line saying',
+      'what to write instead. The address is the rule it breaks: `public/manifest/rules.json` has it,',
+      'with what else checks it. A props finding without one breaks the component page\'s props table.',
       'Do what that line says. Never silence a gate: no new EXEMPT entry, no `token-discipline: allow`',
       'comment and no ALLOWED_IDIOMS entry to get past one.',
       '',
@@ -1087,12 +1172,15 @@ const SKILL_COMMANDS = {
       '| `touching-buttons`, "Button-spacing gate FAILED" | Wrap the buttons in one parent with a gap (`flex flex-wrap items-center gap-3`) and move any margin onto it. `DialogFooter` and `CardFooter` already are one. |',
       '| `[unknown-prop]` "has no prop" | The prop does not exist. Open the page the message names and use a prop from its table. |',
       '| `[unknown-prop]` "types X away on purpose" | The component sets that attribute itself. Use the prop it names (`label` for a name, `invalid` for an error state). |',
-      '| `[invalid-value]` | The value is not in the prop\'s union. The message lists the allowed values. |',
+      '| `[invalid-value]` | The value is not in the prop\'s union. The message lists the allowed values; the page\'s Variants table says what each one means. |',
+      '| `[combination]` | Two props that do not go together, or one without the prop it needs. The message says why and shows the fix; the page\'s Combinations section has the wrong code beside the right. |',
       '| `[ai-in-cta]` | A button says "AI". Name what it does instead: "Summarize", "Draft a reply". |',
       '| `[assistant-copy]` | An assistant component\'s label says "answer", "please" or "!". Write "response", drop "please", drop the exclamation point. |',
       '| "Vocabulary gate FAILED" (this repository only) | Reword the line. If it is an ordinary idiom, ask before adding it to ALLOWED_IDIOMS. |',
       '| "Agent docs are stale" (this repository only) | Run `npm run agent-docs`, then `npm run verify`. |',
       '| A props-table test fails in `meta.test.ts` (this repository only) | The `<Name>.meta.ts` table and the real props disagree. Change the table to match the code, both ways. |',
+      '| A traits test fails in `meta.test.ts` (this repository only) | A union value or a boolean has no trait, or a trait lists a value the code dropped. Add or remove it in `traits`, with what the value means and when to use it. |',
+      '| A combination fails in `combos.test.mjs` or `check:rules` (this repository only) | A `combos` entry names a trait or value the component does not have, its fix does not compile, or its `enforcedBy` is wrong: `types` only when the wrong code really fails to compile. |',
       '| A type error on a component prop | Read the prop\'s type on its page; for a link that is disabled or busy, render the state directly instead of fighting the type. |',
       '',
       'After the fix, run the same command again until it passes.',
@@ -1152,7 +1240,8 @@ export function skillFiles(split, componentCount) {
     '| You want | Read |',
     '|---|---|',
     '| Every component, one line each with best for and not for | `public/llms.txt` |',
-    '| One component: props, examples, keyboard, mistakes | `public/docs/components/<slug>.md` |',
+    '| Whether a component exists: other names, and what is not in this system | `public/docs/components/README.md` |',
+    '| One component: props, examples, keyboard, its rules | `public/docs/components/<slug>.md` |',
     '| Which token to use for what | `public/llms-tokens.txt` |',
     '| Shared helpers: form errors, money, links, theme, streamed text | `public/docs/helpers.md` |',
     '| The same as data | `public/manifest/components.json`, `public/manifest/tokens.json` |',

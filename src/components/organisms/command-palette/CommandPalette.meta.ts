@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'CommandPalette',
   title: 'Command palette',
+  aliases: ['Command menu', 'Command bar', 'Spotlight'],
   tier: 'organisms',
   slug: 'command-palette',
   summary:
@@ -47,25 +48,63 @@ export const meta: ComponentMeta = {
     },
     { name: 'ref', type: 'Ref<HTMLInputElement>', description: 'The search field, while the palette is open.' },
   ],
+  traits: [{ id: 'open', traitType: 'state', kind: 'boolean', vocabulary: 'open' }],
   keyboard: [
-    { keys: ['Ctrl', 'K'], does: 'Opens or closes it from anywhere on the page (Cmd+K on macOS).' },
-    { keys: ['↓'], does: 'Next command, wrapping round to the first.' },
-    { keys: ['↑'], does: 'Previous command, wrapping round to the last.' },
-    { keys: ['Home'], does: 'First command.' },
-    { keys: ['End'], does: 'Last command.' },
-    { keys: ['Enter'], does: 'Runs the active command.' },
-    { keys: ['Esc'], does: 'Closes without running anything.' },
+    { key: 'Tab', does: 'With the palette open, focus is in the search field and Tab keeps it there: the field is the only stop, the commands are reached with the arrow keys, and the page behind is inert. The palette has no trigger of its own; Ctrl+K or your own button opens it.' },
+    { key: 'Ctrl+K', does: 'Opens the palette from anywhere on the page, with focus in an empty search field. Pressed again while it is open, closes it without running anything, and focus returns to where it was before the palette opened. A field whose own handler already used the key keeps it, and shortcut set to false turns it off. Cmd+K on a Mac.' },
+    { key: 'A–Z', does: 'Typed into the search field, narrows the list to commands whose label, group or keywords hold every word typed, and highlights the first match. The number of commands left is announced; focus stays in the field.' },
+    { key: 'ArrowDown', does: 'Highlights the next command, wrapping from the last to the first, and scrolls it into view. Focus stays in the search field, and a screen reader reads the highlighted command.' },
+    { key: 'ArrowUp', does: 'Highlights the previous command, wrapping from the first to the last, and scrolls it into view. Focus stays in the search field, and a screen reader reads the highlighted command.' },
+    { key: 'Home', does: 'Highlights the first command in the list, while there is one; focus stays in the search field, and the text cursor does not move.' },
+    { key: 'End', does: 'Highlights the last command in the list, while there is one; focus stays in the search field, and the text cursor does not move.' },
+    { key: 'Enter', does: 'Runs the highlighted command: the palette closes, focus goes back to where it was before the palette opened, and only then does the command run, so a command that moves focus keeps that move. With no matching commands, nothing happens.' },
+    { key: 'Escape', does: 'Closes the palette without running anything and returns focus to whatever opened it: your button, or the control that held focus when Ctrl+K was pressed.' },
   ],
-  useWhen: 'Every action in one place behind Ctrl+K, with a visible button that opens it too.',
-  notFor: 'Searching page content: use Search. A few actions on one control: use DropdownMenu.',
-  dos: [
-    "Name commands as verbs: 'Go to orders', 'New shipment'.",
-    'Add keywords for the words people actually type.',
-    "Give it a visible button that opens it too. People won't find a shortcut on its own.",
+  whenToUse: [
+    { level: 'should', statement: 'Every action in one place behind Ctrl+K, with a visible button that opens it too.' },
+    {
+      level: 'should-not',
+      statement: 'Searching page content.',
+      alternatives: [
+        { to: 'Search', note: 'the query searches the content of this page and shows the results here.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'A few actions on one control.',
+      alternatives: [
+        { to: 'DropdownMenu', note: 'the actions belong to one control and are few.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't put destructive commands in it without a dialog that asks for confirmation.",
-    "Don't show a shortcut hint the app doesn't actually set up.",
-    "Don't put more than one palette on a page. Each one listens for the same Ctrl+K/Cmd+K across the whole page, so a second one fights the first for the shortcut.",
+  rules: [
+    {
+      id: 'visible-open-button',
+      level: 'must',
+      statement:
+        "Give it a visible button that opens it too, because people won't find a shortcut on its own.",
+    },
+    { sameAs: 'destructive-alert-dialog', level: 'must' },
+    {
+      id: 'verb-commands',
+      level: 'should',
+      statement: "Name commands as verbs: 'Go to orders', 'New shipment'.",
+    },
+    {
+      id: 'keywords-people-type',
+      level: 'should',
+      statement: 'Add keywords for the words people actually type.',
+    },
+    {
+      id: 'no-fake-shortcut-hint',
+      level: 'should-not',
+      statement: "Show a shortcut hint the app doesn't actually set up.",
+    },
+    {
+      id: 'no-second-palette',
+      level: 'must-not',
+      statement:
+        'Put more than one palette on a page, because each one listens for the same `Ctrl+K`/`Cmd+K` across the whole page, so a second one fights the first for the shortcut.',
+    },
   ],
 }

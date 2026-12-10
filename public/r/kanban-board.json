@@ -3,7 +3,7 @@
   "name": "kanban-board",
   "type": "registry:item",
   "title": "Kanban board",
-  "description": "Kanban board. Best for: Work items that move through a few named stages, where the point is seeing every stage at once.",
+  "description": "Kanban board. Best for: Work items that move through a few named stages, where seeing every stage at once is the point.",
   "dependencies": [
     "@dnd-kit/core@6.3.1",
     "@dnd-kit/sortable@10.0.0",

@@ -406,11 +406,14 @@ export function findViolations(text, file = '<input>') {
   return violations.sort((a, b) => a.line - b.line || a.column - b.column)
 }
 
+/** The AGENTS.md rule a finding breaks, printed with it so the reader can look the rule up. */
+export const RULE_ADDRESS = 'division-ds#button-gap'
+
 /** The one-line form the CLI prints per violation. */
 export function formatViolation({ file, line, column, tag, count, excerpt }) {
   return (
     `${file}:${line}:${column}  <${tag}> has ${count} button-like children with no working, ` +
-      `horizontal "gap-" on a flex/grid className\n` +
+      `horizontal "gap-" on a flex/grid className (rule ${RULE_ADDRESS})\n` +
     `      ${excerpt}`
   )
 }

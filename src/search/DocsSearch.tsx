@@ -7,18 +7,18 @@ import { Button } from '../components/atoms/button/Button'
 import { useToast } from '../components/molecules/toast/Toast'
 import { NAV } from '../components/shell/Sidebar'
 import { publicPath } from '../base-path'
-import { scorer } from '../../scripts/lib/search-score.mjs'
+import { nameBonus, scorer } from '../../scripts/lib/search-score.mjs'
 import { GUIDELINE_SEARCH } from './guidelines'
 import type { SiteEntry } from './sites'
 
 /** public/search-index.json, written by scripts/build-agent-docs.mjs. */
 export type SearchIndex = {
-  components: { name: string; slug: string; tier: string; summary: string; useWhen: string; also: string[]; props: { name: string; description: string }[] }[]
+  components: { name: string; slug: string; tier: string; summary: string; bestFor: string; also: string[]; aliases?: string[]; props: { name: string; description: string }[] }[]
   tokens: { name: string; layer: string; use: string }[]
 }
 
 /** One searchable thing: the command the palette draws, and the text the scorer ranks it on. */
-export type SearchEntry = { command: Command; title: string; body: string; props?: string; propNames?: string; rank: number }
+export type SearchEntry = { command: Command; title: string; body: string; props?: string; propNames?: string; rank: number; aliases?: readonly string[] }
 
 const PER_GROUP = 6
 
@@ -33,7 +33,8 @@ export function rankEntries(entries: readonly SearchEntry[], query: string, app:
     .sort((a, b) => b.score - a.score)
     .map(hit => hit.command)
   const scored = entries
-    .map(entry => ({ entry, score: score(entry.title, entry.body, entry.props, entry.propNames) }))
+    // Other names (Modal for Dialog) add the same bonus as in the MCP search, so "modal" opens Dialog.
+    .map(entry => ({ entry, score: score(entry.title, entry.body, entry.props, entry.propNames) + (entry.aliases ? nameBonus(query, entry.aliases) : 0) }))
     .filter(hit => hit.score > 0)
     // Higher score first; on a tie, pages before components before props before tokens.
     .sort((a, b) => b.score - a.score || a.entry.rank - b.entry.rank || a.entry.command.label.localeCompare(b.entry.command.label))
@@ -79,7 +80,8 @@ export function buildEntries(index: SearchIndex | null, { go, copyToken }: Actio
   const components: SearchEntry[] = index.components.map(c => ({
     command: { id: `component:${c.slug}`, label: c.name, description: c.summary, group: 'Components', onSelect: () => go(`/components/${c.slug}`) },
     title: `${c.name} ${c.also.join(' ')}`,
-    body: `${c.summary} ${c.useWhen}`,
+    aliases: c.aliases ?? [],
+    body: `${c.summary} ${c.bestFor}`,
     props: c.props.map(p => `${p.name} ${p.description}`).join(' '),
     propNames: c.props.map(p => p.name).join(' '),
     rank: 1,

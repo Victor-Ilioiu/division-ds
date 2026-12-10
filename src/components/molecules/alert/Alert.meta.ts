@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Alert',
   title: 'Alert',
+  aliases: ['Banner', 'Callout', 'Notice'],
   tier: 'molecules',
   slug: 'alert',
   summary:
@@ -50,22 +51,95 @@ export const meta: ComponentMeta = {
       description: "You can't set role yourself: live decides it.",
     },
   ],
+  traits: [
+    {
+      id: 'tone',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'status-tone',
+      description:
+        'The status the alert carries, three ways at once: an icon, a hidden word before the title ("Warning:") and the border colour. The body text stays neutral.',
+      values: ['info', 'ok', 'warning', 'hostile'],
+    },
+    {
+      id: 'compact',
+      traitType: 'variant',
+      kind: 'boolean',
+      description:
+        'Puts the icon, title and body on one line as a single sentence, with the action and the dismiss button at the end. Every tone cue stays.',
+      useWhen: 'The notice sits in a toolbar, a table header or a card, where the full alert is too tall.',
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: "Reaches the action, then the dismiss button. The alert itself isn't a stop." },
+    { key: 'Tab', does: 'Moves focus to the action you pass in, then to the dismiss button when onDismiss is set. The alert itself is never a stop, so an alert with neither has no stops at all.' },
+    { key: 'Enter', does: 'On the dismiss button: starts the dismiss as the key goes down. The alert fades and collapses, then onDismiss runs. The alert does not move focus itself: once it leaves the page, focus falls back to the page body unless you move it to the next sensible control.' },
+    { key: 'Space', does: 'On the dismiss button: the same dismiss as Enter, started when the key is released. Focus is not moved for you; move it to the next sensible control once the alert is gone.' },
   ],
-  useWhen: 'A message that sits in the page and stays there: a warning about this screen, or a failed load with a retry.',
-  notFor: 'Something that will go away on its own: use Toast.',
-  dos: [
-    'Start the title with what happened, and the body with what to do.',
-    'Use live only when the alert appears in response to something the person did.',
-    "Name the dismiss button for what it closes when there's more than one alert on a page.",
-    'Use compact where a full alert would push the content it describes out of view, and keep the body to a short phrase.',
-    "After dismiss, move keyboard focus to the next sensible control. The alert's own dismiss button disappears with it, and focus would otherwise drop back to the top of the page.",
+  whenToUse: [
+    { level: 'should', statement: 'A message that sits in the page and stays, such as a warning about this screen.' },
+    { level: 'should', statement: 'A failed load, in the `hostile` tone with a retry.' },
+    {
+      level: 'should-not',
+      statement: 'Something that goes away on its own.',
+      alternatives: [
+        { to: 'Toast', note: 'the message confirms something the person just did and can leave after a few seconds.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't use an alert for something that will go away on its own. That's a Toast.",
-    "Don't colour the body text in the tone.",
-    "Don't put paragraphs or lists inside a compact alert. It's one line of text.",
-    "Don't stack more than two alerts. The second one is usually detail for the first.",
+  alternatives: [
+    { to: 'AlertDialog', note: 'the person must decide before anything else can happen, such as confirming a delete.' },
+    { to: 'EmptyState', note: 'the load worked and there is simply nothing to show yet.' },
+  ],
+  rules: [
+    {
+      id: 'live-for-responses',
+      level: 'must',
+      statement: 'Set `live` only when the alert appears in response to something the person did.',
+    },
+    {
+      id: 'dismiss-names-what',
+      level: 'must',
+      statement:
+        'Name the dismiss button for what it closes (`dismissLabel`) when there is more than one alert on a page.',
+    },
+    {
+      id: 'focus-after-dismiss',
+      level: 'must',
+      statement:
+        "Move keyboard focus to the next sensible control after a dismiss, because the alert's own dismiss button disappears with it and focus would otherwise drop back to the top of the page.",
+      checks: [
+        {
+          kind: 'manual',
+          href: 'skills/division-ds/commands/review.md',
+          note: 'the review checklist\'s "Focus" line (a Dismiss button that removes its own item moves focus on; focus never drops to the page)',
+        },
+      ],
+    },
+    {
+      id: 'title-then-action',
+      level: 'should',
+      statement: 'Start the title with what happened, and the body with what to do.',
+    },
+    {
+      id: 'compact-short',
+      level: 'should',
+      statement:
+        'Use `compact` where a full alert would push the content it describes out of view, with the body kept to one short phrase and no paragraphs or lists.',
+    },
+    {
+      id: 'no-alert-for-transient',
+      level: 'should-not',
+      statement: 'Use an alert for something that will go away on its own, because that is a `Toast`.',
+    },
+    {
+      id: 'no-tone-body-text',
+      level: 'should-not',
+      statement: 'Colour the body text in the tone.',
+    },
+    {
+      id: 'no-more-than-two',
+      level: 'should-not',
+      statement: 'Stack more than two alerts, because the second one is usually detail for the first.',
+    },
   ],
 }

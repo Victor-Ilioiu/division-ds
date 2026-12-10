@@ -1,6 +1,6 @@
 # Division DS: components, compact
 
-> One block per component: what it is, how to import it, what it needs, and every prop as `name: type = default`. Full pages with examples: /docs/components/<slug>.md.
+> One block per component: what it is, how to import it, what it needs, every prop as `name: type = default`, and every key it answers to (or why it takes none). Full pages with examples: /docs/components/<slug>.md.
 
 ## Atoms
 
@@ -20,6 +20,12 @@ import { AiLabel } from 'src/components/atoms/ai-label/AiLabel'
 - `ref: Ref<HTMLDivElement>` Passed through to the root div.
 - `...rest: HTMLAttributes<HTMLDivElement>` Every native attribute, onto the root div.
 
+Keyboard:
+
+- Tab: With an explanation, moves focus to the mark, which is a button; without one the mark is plain text and not a stop. Once the explanation is open, the next Tab goes into it: any links you put in the explanation, then the source links. While it is closed they are hidden and skipped.
+- Enter: Opens the explanation right under the mark as the key goes down, or closes it when it is open. Focus stays on the mark, so the next Tab reaches the links inside.
+- Space: Opens or closes the explanation when the key is released, with the same result as Enter. Focus stays on the mark.
+
 Page: /docs/components/ai-label.md
 
 ### Avatar
@@ -37,6 +43,10 @@ import { Avatar, avatarVariants, initialsFrom } from 'src/components/atoms/avata
 - `className: string` Merged with the component's classes. When Tailwind utility classes clash, the later one wins.
 - `ref: Ref<HTMLSpanElement>` Passed through to the root element.
 - `...rest: Omit<HTMLAttributes<HTMLSpanElement>, 'aria-label' \| 'children'>` Every native span prop except aria-label and children. aria-label is removed from the types rather than quietly overwritten when the page runs. The announced name comes from the sr-only span, and an aria-label on the root would override it. children is removed because the component renders its own image/fallback/sr-only children, so anything passed as children would silently disappear.
+
+Keyboard:
+
+- Takes no keyboard input. Not focusable: it only shows who someone is, so a link or button that wraps it takes the focus.
 
 Page: /docs/components/avatar.md
 
@@ -58,6 +68,15 @@ import { Badge, badgeVariants, CATEGORY_COLORS } from 'src/components/atoms/badg
 - `className: string` Merged with the component classes. If two clash, the later Tailwind utility wins (Tailwind is the CSS framework this system styles with).
 - `ref: Ref<HTMLSpanElement>` Passed through to the span element.
 - `...rest: HTMLAttributes<HTMLSpanElement>` Any other span attribute. For example, aria-hidden on a count that a label next to it already reads out.
+
+Combinations:
+
+- **MUST NOT** · `color` with `tone` or `severity`. A badge carries one meaning at a time: a category `color` groups, a `tone` states a status and a `severity` places a level on a scale. (held by: types)
+- **MUST NOT** · `severity` with `tone`. A `severity` step replaces the status tone, so the scale’s colour and a tone’s colour never compete on one chip. (held by: types)
+
+Keyboard:
+
+- Takes no keyboard input. Not focusable: a status word, read in place with the row or value it sits beside.
 
 Page: /docs/components/badge.md
 
@@ -84,6 +103,20 @@ import { Button, buttonVariants, pressedButtonClasses } from 'src/components/ato
 - `type: 'button' \| 'submit' \| 'reset' = 'button'` A Button never submits a form by accident. Ask for submit on the one that should.
 - `...rest: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-busy' \| 'children'>` Every native button prop except aria-busy. aria-busy is removed from the types rather than quietly overwritten when the page runs. loading is the only thing that sets it, and a loading button saying aria-busy="false" would be a spinning, aria-disabled control telling assistive tech (screen readers and other tools people with disabilities use) that it's idle. children is its own declared prop above, not part of rest.
 
+Combinations:
+
+- **MUST NOT** · `asChild` with `loading` or `disabled`. A link cannot be busy or disabled, so the `asChild` path removes `loading`, `disabled` and `loadingLabel` from the types rather than letting them do nothing. (held by: types)
+- **MUST** · `tone` with `variant="link"`. Only the link variant reads `tone`, so on any other variant it changes nothing and the button stays orange or grey. (held by: check)
+- **SHOULD NOT** · `loading` with `disabled`. `disabled` takes the button out of the tab order, which is what `loading` exists to avoid: a busy button keeps focus and says it is busy. (held by: check)
+- **SHOULD NOT** · `size` with `variant="link"`. The link variant takes the size of the text around it, so a `size` on it does nothing and reads as if it did. (held by: check)
+
+Keyboard:
+
+- Tab: Moves focus to the button in page order, and the focus ring appears on its unclipped wrapper. A disabled button is skipped; a loading one stays a stop, so focus never drops to the page.
+- Shift+Tab: Moves focus back to the stop before the button.
+- Enter: Clicks the button as the key goes down: it runs onClick, or submits the form when type is submit. Focus stays on the button. With asChild around a link it follows the link instead. While loading, nothing runs and the form is not submitted.
+- Space: Clicks the button when the key is released, not when it goes down, with the same result as Enter; focus stays on the button. With asChild around a link, Space scrolls the page instead, as on any link, so a link-like Button never runs on Space. While loading, nothing runs.
+
 Page: /docs/components/button.md
 
 ### Checkbox
@@ -107,6 +140,12 @@ import { Checkbox } from 'src/components/atoms/checkbox/Checkbox'
 - `ref: Ref<HTMLButtonElement>` Passed through to the Radix root button.
 - `...rest: Omit<CheckboxProps, 'aria-invalid' \| 'defaultChecked'>` Every Radix Checkbox.Root prop except aria-invalid, spread onto the root. aria-invalid is removed from the type, so you can't pass it, instead of being quietly overwritten while the page runs. invalid is the only thing that sets both the attribute and the border. defaultChecked is declared again above, narrowed to boolean.
 
+Keyboard:
+
+- Tab: Moves focus to the box in page order, each checkbox its own stop, and the focus ring appears around it. A disabled checkbox is skipped.
+- Space: Flips the box when the key is released: unchecked becomes checked, checked becomes unchecked, and indeterminate becomes checked. Focus stays on the box. A controlled checkbox gets the new value in onCheckedChange and shows it once you pass it back.
+- Enter: Nothing happens and focus stays on the box: Radix cancels Enter on a checkbox, as a native one ignores it, so it neither flips the box nor submits a form. Use Space.
+
 Page: /docs/components/checkbox.md
 
 ### Divider
@@ -122,6 +161,10 @@ import { Divider } from 'src/components/atoms/divider/Divider'
 - `className: string` Merged with the component's classes. When Tailwind utility classes clash, the later one wins.
 - `ref: Ref<HTMLDivElement>` Passed through to the root element.
 - `...rest: Omit<HTMLAttributes<HTMLDivElement>, 'role' \| 'children'>` Every native div prop except role and children. role is removed from the types rather than quietly overwritten when the page runs, because label already decides whether the divider is decorative or structural. children is removed because it behaved two different ways: with no label it rendered inside a decorative separator, and with one it disappeared.
+
+Keyboard:
+
+- Takes no keyboard input. Not focusable: a line between sections, read in place or skipped, never a stop for Tab.
 
 Page: /docs/components/divider.md
 
@@ -145,6 +188,17 @@ import { IconButton } from 'src/components/atoms/icon-button/IconButton'
 - `className: string` Merged with the component's classes. When Tailwind utility classes clash, the later one wins.
 - `ref: Ref<HTMLButtonElement>` Passed through to the button element.
 - `...rest: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' \| 'children'>` Every native button prop except aria-label. aria-label is removed from the types rather than quietly overwritten when the page runs. label is the only source of the accessible name, and an aria-label in rest would beat it. children is its own declared prop above, not part of rest.
+
+Combinations:
+
+- **MUST NOT** · `asChild` with `disabled`. A link cannot be disabled, so the `asChild` path removes `disabled` from the types rather than letting it do nothing. (held by: types)
+
+Keyboard:
+
+- Tab: Moves focus to the button in page order, and the focus ring appears on its unclipped wrapper; screen readers announce the label, since the icon is hidden from them. A disabled button is skipped.
+- Shift+Tab: Moves focus back to the stop before the button.
+- Enter: Clicks the button as the key goes down and runs onClick; focus stays on the button, so a toggle (aria-pressed) or a menu trigger (aria-expanded) announces its new state there. With asChild around a link it follows the link instead.
+- Space: Clicks the button when the key is released, with the same result as Enter; focus stays on the button. With asChild around a link, Space scrolls the page instead, as on any link.
 
 Page: /docs/components/icon-button.md
 
@@ -172,6 +226,13 @@ Requires: A <FormField> around it. On its own the control has no label. FormFiel
 - `ref: Ref<HTMLInputElement>` Passed through to the input element.
 - `...rest: Omit<InputHTMLAttributes<HTMLInputElement>, 'aria-invalid' \| 'size'>` Every native input prop except aria-invalid, spread onto the element. aria-invalid is removed from the type, so you can't pass it, instead of being quietly overwritten while the page runs. invalid is the only thing that sets both the attribute and the border. If a caller could set one directly, what you see and what screen readers hear could drift apart. size is declared again above as the native number attribute, because inputSize controls the variant.
 
+Keyboard:
+
+- Tab: Moves focus into the field, then to its buttons in the order they sit: Revert to suggestion (once you change an AI-filled value), Clear (while there is a value), then Show password. The count and the AI mark are not stops. A disabled field is skipped with its Show password button; a read-only one is still a stop but shows no Clear or Revert button.
+- Enter: In the field, the Input adds nothing: in a form the browser may submit it, as from any text field. On a button it presses that button as the key goes down: Clear empties the field and puts focus back in it, Revert to suggestion puts the AI value back and puts focus back in the field, and Show password shows or hides the password with focus staying on the toggle.
+- Space: In the field, types a space. On a button it presses that button when the key is released, with the same result as Enter: Clear and Revert to suggestion put focus back in the field, and focus stays on the Show password toggle.
+- Escape: The Input adds nothing on Escape, even with clearable, and focus stays in the field. Clearing on Escape is search behaviour, and it lives in the Search molecule.
+
 Page: /docs/components/input.md
 
 ### Kbd
@@ -188,6 +249,10 @@ import { Kbd } from 'src/components/atoms/kbd/Kbd'
 - `className: string` Merged with the component's classes. When Tailwind utility classes clash, the later one wins.
 - `ref: Ref<HTMLElement>` Passed through to the kbd element.
 - `...rest: HTMLAttributes<HTMLElement>` Every native attribute, passed onto the kbd element, such as a title, or an aria-label for a symbol key (aria-label is the name screen readers read out).
+
+Keyboard:
+
+- Takes no keyboard input. Not focusable: it names a key for a shortcut that the surface around it handles.
 
 Page: /docs/components/kbd.md
 
@@ -206,6 +271,12 @@ import { Link, linkVariants } from 'src/components/atoms/link/Link'
 - `ref: Ref<HTMLAnchorElement>` Passed through to the anchor element.
 - `...rest: AnchorHTMLAttributes<HTMLAnchorElement>` Every native anchor prop.
 
+Keyboard:
+
+- Tab: Moves focus to the link in page order. The focus ring (the outline that shows which element the keyboard is on) is drawn on the link itself, and nothing clips it here. A link without an href is not a stop.
+- Enter: Follows the href: the page navigates and focus moves to the new page. With external, the page opens in a new tab and focus goes to that tab, while this page keeps focus on the link.
+- Space: Scrolls the page down, as on any link, and does not follow it. Focus stays on the link.
+
 Page: /docs/components/link.md
 
 ### LoadingAnimation
@@ -222,6 +293,10 @@ import { LoadingAnimation } from 'src/components/atoms/loading-animation/Loading
 - `className: string` Merged with the component classes. If two clash, the later Tailwind utility wins (Tailwind is the CSS framework this system styles with).
 - `ref: Ref<HTMLDivElement>` Passed through to the root div.
 - `...rest: Omit<HTMLAttributes<HTMLDivElement>, 'role'>` Every native div prop except role, for the same reason as Spinner: label is the only thing that sets role="status".
+
+Keyboard:
+
+- Takes no keyboard input. Not focusable: it only shows that a panel is loading, so focus stays wherever it was.
 
 Page: /docs/components/loading-animation.md
 
@@ -243,6 +318,12 @@ import { Panel } from 'src/components/atoms/panel/Panel'
 - `ref: Ref<HTMLDivElement>` Passed through to the div, or to the child with asChild.
 - `...rest: HTMLAttributes<HTMLDivElement>` Every native attribute, passed onto the element.
 
+Keyboard:
+
+- Tab: A plain Panel is never a stop: Tab moves through the controls you put inside it. With asChild on a link or button, the panel is that element and takes focus as one stop; interactive adds the focus ring around it.
+- Enter: With asChild on a link, follows the link. With asChild on a button, presses it as the key goes down, and focus stays on the panel. A plain Panel adds nothing: the control inside it that has focus handles Enter.
+- Space: With asChild on a button, presses it when the key is released, and focus stays on the panel. On a link, Space scrolls the page and does not follow it. A plain Panel adds nothing.
+
 Page: /docs/components/panel.md
 
 ### Progress
@@ -263,6 +344,10 @@ import { Progress } from 'src/components/atoms/progress/Progress'
 - `className: string` Merged with the outer wrapper’s classes. Later Tailwind utilities (Tailwind is the CSS framework the system is styled with) win.
 - `ref: Ref<HTMLDivElement>` Passed through to the Radix Progress root, which is the bar itself. Radix is the library of accessible building blocks this component sits on.
 - `...rest: Omit<HTMLAttributes<HTMLDivElement>, 'children'>` Every native div prop except children, spread onto the outer wrapper, so a molecule can attach a data-testid there. children is typed away because this component draws its own label row and track, and a children prop would be thrown away without any warning.
+
+Keyboard:
+
+- Takes no keyboard input. Not focusable: a read-only bar whose value screen readers reach by reading, not by Tab.
 
 Page: /docs/components/progress.md
 
@@ -290,6 +375,21 @@ import { Radio, RadioGroup } from 'src/components/atoms/radio/Radio'
 - `ref: Ref<HTMLDivElement> (RadioGroup) / Ref<HTMLButtonElement> (Radio)` Passed through to the Radix root element.
 - `...rest: (Radio) Omit<RadioGroup.Item props, 'aria-invalid'>` Every Radix RadioGroup.Item prop except aria-invalid, spread onto the item. aria-invalid is typed away instead of being quietly overridden at runtime, because invalid is the only source of both the attribute and the border. RadioGroup itself excludes nothing. It computes no value of its own that a rest prop could defeat.
 
+Keyboard:
+
+- Tab: Moves focus into the group at the selected option, or at the first enabled option when none is selected. The whole group is one stop, so the next Tab leaves it. Disabled options are skipped.
+- Shift+Tab: Moves focus out of the group to the control before it, in one step from whichever option has focus. Coming back with Shift+Tab lands on the option that last had focus.
+- ArrowDown: Moves focus to the next option and selects it, wrapping from the last option to the first. Disabled options are skipped. With orientation horizontal it does nothing.
+- ArrowRight: Moves focus to the next option and selects it, the same as ArrowDown; in a right-to-left layout it goes to the previous option instead. With orientation vertical it does nothing.
+- ArrowUp: Moves focus to the previous option and selects it, wrapping from the first option to the last. Disabled options are skipped. With orientation horizontal it does nothing.
+- ArrowLeft: Moves focus to the previous option and selects it, the same as ArrowUp; in a right-to-left layout it goes to the next option instead. With orientation vertical it does nothing.
+- Home: Moves focus to the first enabled option without selecting it: only the arrow keys select as they move. Press Space to select it.
+- End: Moves focus to the last enabled option without selecting it. Press Space to select it.
+- PageUp: Moves focus to the first enabled option without selecting it, the same as Home.
+- PageDown: Moves focus to the last enabled option without selecting it, the same as End.
+- Space: Selects the option that has focus and calls onValueChange, when it is not selected already. Focus stays on it, and Space never clears a selection.
+- Enter: Nothing happens and focus stays on the option: Radix cancels Enter in a radio group, so it neither selects nor submits a form. Use Space or the arrow keys.
+
 Page: /docs/components/radio.md
 
 ### ScoreRing
@@ -307,6 +407,10 @@ import { ScoreRing, scoreBand } from 'src/components/atoms/score-ring/ScoreRing'
 - `ref: Ref<HTMLDivElement>` Points to the meter.
 - `...rest: Omit<HTMLAttributes<HTMLDivElement>, 'children'>` Every native div prop except children, spread onto the meter. The ring draws its own content.
 - `scoreBand(): (value: number) => 'hostile' \| 'warning' \| 'ok'` The banding the ring uses. It’s exported so a table or a sentence beside the ring agrees with it.
+
+Keyboard:
+
+- Takes no keyboard input. Not focusable: a read-only meter whose score and band screen readers reach by reading, not by Tab.
 
 Page: /docs/components/score-ring.md
 
@@ -327,6 +431,10 @@ import { SegmentedMeter } from 'src/components/atoms/segmented-meter/SegmentedMe
 - `className: string` Merged with the component's classes.
 - `ref: Ref<HTMLDivElement>` Passed through to the meter div.
 - `...rest: HTMLAttributes<HTMLDivElement>` Every native attribute, passed onto the meter div.
+
+Keyboard:
+
+- Takes no keyboard input. Not focusable: a read-only count, read in place with the label beside it.
 
 Page: /docs/components/segmented-meter.md
 
@@ -360,6 +468,18 @@ Requires: A <FormField> around it. On its own the control has no label. FormFiel
 - `triggerProps: Omit<ComponentPropsWithoutRef<'button'>, 'aria-label' \| 'aria-invalid' \| 'className'>` Extra props for the visible trigger button, e.g. data-testid. These are separate from the top-level rest, which goes to Radix’s Root (value, onValueChange, disabled, required, name, dir, form…) and never reaches an element on the page. aria-label and aria-invalid are typed away instead of being quietly overridden at runtime, because label and invalid already decide those.
 - `...rest: Omit<Select.Root props, 'children'>, minus every aria-* key and data-testid` Radix’s Root control props only. Every aria-* attribute and data-testid are typed away at the top level, because Root renders no element on the page, and anything that lands there vanishes with no error anywhere. Send them through triggerProps instead. children is typed away because this component renders its own Trigger and Portal.
 
+Keyboard:
+
+- Tab: Moves focus to the trigger; a disabled Select is skipped. While the list is open Tab does nothing, so focus stays in the list until you pick an option or press Escape.
+- Enter: On the trigger, opens the list and moves focus into it, onto the selected option, or the first enabled one when nothing is selected. In the list, selects the highlighted option, closes the list and puts focus back on the trigger.
+- Space: On the trigger, opens the list, the same as Enter. In the list, selects the highlighted option, closes the list and puts focus back on the trigger. Within a second of a typed letter, Space is part of the typeahead search instead.
+- ArrowDown: On the trigger, opens the list, the same as Enter. In the list, moves the highlight and focus to the next enabled option, skipping disabled ones, and stops at the last option without wrapping.
+- ArrowUp: On the trigger, opens the list, the same as Enter. In the list, moves the highlight and focus to the previous enabled option, and stops at the first option without wrapping.
+- Home: In the open list, moves the highlight and focus to the first enabled option.
+- End: In the open list, moves the highlight and focus to the last enabled option.
+- A–Z: Typeahead. On the closed trigger, selects the next enabled option whose label starts with what you type, without opening the list; in the list, moves the highlight and focus there. Letters typed within a second add up to one search, and the same letter again steps through the options that start with it. Digits work the same way.
+- Escape: Closes the list without changing the value and puts focus back on the trigger.
+
 Page: /docs/components/select.md
 
 ### Skeleton
@@ -380,6 +500,10 @@ import { Skeleton, SkeletonGroup } from 'src/components/atoms/skeleton/Skeleton'
 - `className (SkeletonGroup): string` Lay the placeholders out here, the way the real content will be laid out.
 - `ref (SkeletonGroup): Ref<HTMLDivElement>` Passed through to the container.
 - `...rest (SkeletonGroup): HTMLAttributes<HTMLDivElement>` Every native div prop.
+
+Keyboard:
+
+- Takes no keyboard input. Not focusable: a placeholder with nothing to operate, which SkeletonGroup announces as loading.
 
 Page: /docs/components/skeleton.md
 
@@ -405,6 +529,18 @@ import { Slider } from 'src/components/atoms/slider/Slider'
 - `ref: Ref<HTMLSpanElement>` Passed through to the Radix Slider root. Radix is the library of accessible building blocks this sits on.
 - `...rest: Omit<Slider.Root props, 'aria-label' \| 'aria-labelledby' \| 'children'>` Every Radix Slider.Root prop except those three, spread onto the root. aria-label and aria-labelledby are left out because the accessible name lives on each thumb, where label puts it. One on the root would do nothing at all, not override anything. children is typed away because this component draws its own Track/Range/Thumbs, and a children prop would be thrown away without any warning.
 
+Keyboard:
+
+- Tab: Moves focus to the thumb. A range has two thumbs and two stops, the minimum one first, then the maximum. A disabled slider is skipped.
+- ArrowRight: Raises the focused thumb by one step (step, 1 by default); with Shift held, by ten steps. Focus stays on the thumb. In a right-to-left layout, or with inverted, it lowers the value instead. In a range, a thumb moved past the other takes its place, and focus follows the value to that thumb.
+- ArrowUp: Raises the focused thumb by one step, the same as ArrowRight in a left-to-right layout; with Shift held, by ten steps. Focus stays on the thumb.
+- ArrowLeft: Lowers the focused thumb by one step; with Shift held, by ten steps. Focus stays on the thumb. In a right-to-left layout, or with inverted, it raises the value instead.
+- ArrowDown: Lowers the focused thumb by one step, the same as ArrowLeft in a left-to-right layout; with Shift held, by ten steps. Focus stays on the thumb.
+- PageUp: Raises the focused thumb by ten steps, clamped at max. Focus stays on the thumb.
+- PageDown: Lowers the focused thumb by ten steps, clamped at min. Focus stays on the thumb.
+- Home: Sets the lowest thumb to min (0 by default). On a single slider that is the only thumb; in a range, focus moves to the lowest thumb when its value changes.
+- End: Sets the highest thumb to max (100 by default). On a single slider that is the only thumb; in a range, focus moves to the highest thumb when its value changes.
+
 Page: /docs/components/slider.md
 
 ### Sparkline
@@ -427,6 +563,10 @@ import { Sparkline } from 'src/components/atoms/sparkline/Sparkline'
 - `className: string` Goes on the frame.
 - `ref: Ref<HTMLSpanElement>` Forwarded to the frame.
 
+Keyboard:
+
+- Takes no keyboard input. Not focusable: one image named by a sentence, read in place with the value beside it.
+
 Page: /docs/components/sparkline.md
 
 ### Spinner
@@ -444,6 +584,10 @@ import { Spinner, spinnerVariants } from 'src/components/atoms/spinner/Spinner'
 - `ref: Ref<HTMLSpanElement>` Forwarded to the span element.
 - `...rest: Omit<HTMLAttributes<HTMLSpanElement>, 'role'>` Every native span prop except role, spread onto the span. role is removed from the type instead of being quietly overridden at runtime. Here's why: label is the only source of role="status", and a role in rest would silence the live region a caller asked for when they passed label.
 
+Keyboard:
+
+- Takes no keyboard input. Not focusable: it only shows a wait, so focus stays on the control that started it.
+
 Page: /docs/components/spinner.md
 
 ### StatusChip
@@ -459,6 +603,10 @@ import { StatusChip } from 'src/components/atoms/status-chip/StatusChip'
 - `className: string` Merged with the component's classes.
 - `ref: Ref<HTMLSpanElement>` Passed through to the Badge.
 - `...rest: HTMLAttributes<HTMLSpanElement>` Every native attribute, except the Badge props it fixes (size, emphasis, dot, icon, color, severity).
+
+Keyboard:
+
+- Takes no keyboard input. Not focusable: a status word, read in place with the row or value it sits beside.
 
 Page: /docs/components/status-chip.md
 
@@ -484,6 +632,12 @@ Requires: Its own label. A Switch isn't a FormField child (FormField takes Input
 - `ref: Ref<HTMLButtonElement>` Forwarded to the root button from Radix, the open-source library this switch is built on.
 - `...rest: ButtonHTMLAttributes<HTMLButtonElement>` Every other Radix Switch.Root prop, which means every native button attribute, spread onto the root button. For example aria-describedby, or aria-label when no label element points at it. aria-* attributes are ARIA (Accessible Rich Internet Applications) settings that give screen readers extra information.
 
+Keyboard:
+
+- Tab: Moves focus to the switch in page order, and the focus ring appears around the track. A disabled switch is skipped.
+- Space: Flips the switch when the key is released, off to on or on to off, and calls onCheckedChange with the new state. Focus stays on the switch.
+- Enter: Flips the switch as the key goes down, with the same result as Space; focus stays on the switch. Radix allows this on a switch, though not on a checkbox.
+
 Page: /docs/components/switch.md
 
 ### Tag
@@ -500,6 +654,12 @@ import { Tag } from 'src/components/atoms/tag/Tag'
 - `className: string` Merged with the component's classes. Later Tailwind utilities (the small styling classes this system uses) win.
 - `ref: Ref<HTMLSpanElement>` Forwarded to the span element.
 - `...rest: Omit<HTMLAttributes<HTMLSpanElement>, 'children'>` Every native span attribute except children, spread onto the root span.
+
+Keyboard:
+
+- Tab: Moves focus to the dismiss button, the tag’s only stop, when onDismiss is given. Without it the tag is plain text and not a stop.
+- Enter: Presses the dismiss button as the key goes down: the tag fades out, then onDismiss runs. The Tag does not move focus itself, so onDismiss has to put it on the next tag, or on the container when the row is empty; otherwise focus falls to the page body.
+- Space: Presses the dismiss button when the key is released, with the same result as Enter: the tag fades out, onDismiss runs, and onDismiss has to move focus to the next tag or the container.
 
 Page: /docs/components/tag.md
 
@@ -520,6 +680,12 @@ Requires: A <FormField> around it. On its own the control has no label. FormFiel
 - `ref: Ref<HTMLTextAreaElement>` Forwarded to the textarea element.
 - `...rest: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'aria-invalid'>` Every native textarea prop except aria-invalid, spread onto the element. aria-invalid is removed from the type instead of being quietly overridden at runtime. invalid is the only source of both the attribute and the border, so letting a caller set one directly would let what people see and what screen readers hear drift apart.
 
+Keyboard:
+
+- Tab: Moves focus into the text area, and the next Tab leaves it: Tab never types a tab character here. With aiValue, once you change the AI text, the Revert to suggestion button is the next stop. A disabled text area is skipped.
+- Enter: In the text area, starts a new line and never submits the form. On the Revert to suggestion button, puts the AI text back as the key goes down and returns focus to the text area.
+- Space: In the text area, types a space. On the Revert to suggestion button, puts the AI text back when the key is released and returns focus to the text area.
+
 Page: /docs/components/textarea.md
 
 ### Tooltip
@@ -536,6 +702,13 @@ Requires: One <TooltipProvider> near the root of the app. AppShell and the demo 
 - `children: ReactElement` A single element that can take focus.
 - `side: 'top' \| 'right' \| 'bottom' \| 'left' = 'top'` Which side of the trigger the content opens on.
 - `className: string` Merged with the content’s classes. Later Tailwind utilities (the small styling classes this system uses) win.
+
+Keyboard:
+
+- Tab: Moves focus to the trigger, the element you wrap, and the tooltip shows at once, with no hover delay. Moving focus on hides it again. The tooltip itself never takes focus.
+- Escape: Hides the tooltip without moving the pointer, as WCAG success criterion 1.4.13 requires; focus stays on the trigger. Inside a Dialog, the first Escape hides only the tooltip and the dialog stays open.
+- Enter: Hides the tooltip and runs the trigger’s own action (a button clicks, a link is followed). Focus stays on the trigger unless that action moves it.
+- Space: On a button trigger, hides the tooltip and clicks the button when the key is released. Focus stays on the trigger.
 
 Page: /docs/components/tooltip.md
 
@@ -562,6 +735,16 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from 'sr
 - `className: string` Merged with each part’s classes. On AccordionContent it goes on the inner padded box, not the animated clipping box around it.
 - `ref: Ref<HTMLElement>` Passed through to the DOM element. Every part has one; the trigger’s is the button.
 
+Keyboard:
+
+- Tab: Moves focus to each section's trigger in page order. From a trigger whose section is open, Tab goes into that section's content first, then on to the next trigger. Disabled triggers and the content of closed sections are skipped.
+- Enter: Opens the focused section, or closes it if it is open, as the key goes down; focus stays on the trigger. In single mode, opening one section closes the one that was open, and without collapsible the open section cannot be closed this way.
+- Space: Opens or closes the focused section the same way as Enter, but when the key is released. Focus stays on the trigger.
+- ArrowDown: With focus on a trigger, moves focus to the next trigger, skipping disabled ones. From the last trigger it wraps to the first. No section opens or changes.
+- ArrowUp: With focus on a trigger, moves focus to the previous trigger, skipping disabled ones. From the first trigger it wraps to the last.
+- Home: With focus on a trigger, moves focus to the first trigger that is not disabled.
+- End: With focus on a trigger, moves focus to the last trigger that is not disabled.
+
 Page: /docs/components/accordion.md
 
 ### Alert
@@ -584,6 +767,12 @@ import { Alert } from 'src/components/molecules/alert/Alert'
 - `ref: Ref<HTMLDivElement>` Passed through to the root DOM element.
 - `...rest: Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'role'>` You can't set role yourself: live decides it.
 
+Keyboard:
+
+- Tab: Moves focus to the action you pass in, then to the dismiss button when onDismiss is set. The alert itself is never a stop, so an alert with neither has no stops at all.
+- Enter: On the dismiss button: starts the dismiss as the key goes down. The alert fades and collapses, then onDismiss runs. The alert does not move focus itself: once it leaves the page, focus falls back to the page body unless you move it to the next sensible control.
+- Space: On the dismiss button: the same dismiss as Enter, started when the key is released. Focus is not moved for you; move it to the next sensible control once the alert is gone.
+
 Page: /docs/components/alert.md
 
 ### ApprovalRequest
@@ -605,6 +794,12 @@ Requires: A parent that holds the state and sets it to approved or rejected in o
 - `approvedLabel: string = 'Approved by you'` The status line once approved.
 - `rejectedLabel: string = 'Rejected'` The status line once rejected.
 - `className: string` Goes on the section.
+
+Keyboard:
+
+- Tab: Moves focus through any link in the preview, then to Approve, then to Reject. Neither button takes focus by itself when the request appears. Once the request is resolved the buttons are gone, and the status line that replaces them is not a Tab stop.
+- Enter: On Approve or Reject: runs onApprove or onReject as the key goes down. When the parent then sets state, the buttons give way to the status line ("Approved by you" or "Rejected") and focus moves to that line, so it never drops to the page. If focus has moved somewhere else meanwhile, it stays there.
+- Space: On Approve or Reject: the same result as Enter, run when the key is released. Focus then moves to the status line once the parent sets state.
 
 Page: /docs/components/approval-request.md
 
@@ -631,6 +826,13 @@ import { acceptsFile, Attachments, formatBytes } from 'src/components/molecules/
 - `formatBytes(): (bytes: number) => string` 1536 becomes "1.5 KB". Binary units, one decimal under 10.
 - `acceptsFile(): (file: { name, type }, accept?: string) => boolean` Whether a file matches an accept string: extensions, exact types and type/* wildcards.
 
+Keyboard:
+
+- Tab: Moves focus through the files in order: each file's name link (when it has an href and is not uploading), then its Remove button (with onRemove, not while uploading). Then to Choose files, when onAdd is set. The tiles and the hidden file input are never stops.
+- Enter: On a file name: opens the file, in a new tab with the default link. On Remove: runs onRemove for that file; the component does not move focus, so when the tile leaves the page, focus falls back to the page body unless you move it. On Choose files: opens the system file picker, and focus is still on Choose files when the picker closes.
+- Space: On Remove or Choose files: the same result as Enter, run when the key is released, with focus ending in the same place. On a file name, Space scrolls the page instead, as on any link.
+- Ctrl+V: With focus anywhere in the component except a text field, adds the files on the clipboard (usually a screenshot) after the accept and maxSize checks; any it refuses are listed and announced. Cmd+V on a Mac. Focus stays where it was. Only with onAdd.
+
 Page: /docs/components/attachments.md
 
 ### AvatarGroup
@@ -655,6 +857,11 @@ Requires: With overflowTooltip, the root <TooltipProvider>. AppShell and the dem
 - `src (AvatarGroupPerson): string` Optional image, passed to Avatar.
 - `status (AvatarGroupPerson): 'online' \| 'away' \| 'busy' \| 'offline'` Optional presence (whether they’re online), passed to Avatar, which includes it in the name screen readers hear.
 
+Keyboard:
+
+- Tab: With overflowTooltip and at least one hidden person, moves focus to the +N chip, which shows the hidden names in a tooltip straight away; Tab again hides the tooltip and moves on. Otherwise nothing in the group is a stop: the avatars are pictures, not controls.
+- Escape: On the focused +N chip: hides the tooltip. Focus stays on the chip, and the names are still read from its hidden text.
+
 Page: /docs/components/avatar-group.md
 
 ### Breadcrumbs
@@ -671,6 +878,11 @@ import { Breadcrumbs, collapseCrumbs } from 'src/components/molecules/breadcrumb
 - `className: string` Merged onto the nav.
 - `renderLink: (props: LinkRenderProps) => ReactNode = a plain anchor` How each linked level is drawn. Pass your router's link component to move between pages inside the app.
 - `ref: Ref<HTMLElement>` Passed through to the nav DOM element.
+
+Keyboard:
+
+- Tab: Moves focus through the linked levels, first to last. The current page, a level without an href and the collapsed gap are not stops.
+- Enter: On a level: follows its link, through renderLink when you pass one. Focus then goes wherever the new page puts it.
 
 Page: /docs/components/breadcrumbs.md
 
@@ -691,6 +903,10 @@ import { Card, CardActions, CardBody, CardDescription, CardFooter, CardHeader, C
 - `className: string` Merged onto any part.
 - `...rest: HTMLAttributes<...>` Standard HTML attributes on every part, except aria-labelledby on Card: the Card points that at its CardTitle itself, and the types won't accept one passed in. Give CardTitle an id only if something else needs it.
 - `ref: Ref<HTMLElement>` Passed through to the Card root DOM element.
+
+Keyboard:
+
+- Tab: Moves focus through the buttons and links you put in the card, in order. The card itself is never a stop, interactive or not. In an interactive card, focus on anything inside lights its border and lifts it 4px (the lift is left out with reduced motion), and a title link with cardLinkClass draws its focus ring around the whole card.
 
 Page: /docs/components/card.md
 
@@ -716,6 +932,12 @@ Requires: A ChatThread around it. Outside one, a message still shows, but nothin
 - `onDetail (ResponseFeedback): (text: string) => void` Offers an optional, dismissable "what was wrong" box after a Not helpful vote. Leave it out for no such step.
 - `className (ResponseFeedback): string` Goes on the group.
 
+Keyboard:
+
+- Tab: Moves focus through the controls inside the message, in order: a ToolCall's details, an ApprovalRequest's buttons, any link in the text, then the actions. The message itself is never a stop. In ResponseFeedback: thumbs up, thumbs down (still stops after a vote, so their tooltips can say why), then, while the detail step is open, the box, Send (skipped while the box is empty) and Dismiss.
+- Enter: On a ResponseFeedback thumb: sends that vote as the key goes down. Both thumbs lock, the status line says Submitting feedback, then Feedback submitted, and focus stays on the thumb; after Not helpful with onDetail, focus moves into the detail box. On Send or Dismiss: ends the detail step and moves focus to the status line. Other controls in the message keep their own keys.
+- Space: On a ResponseFeedback thumb, Send or Dismiss: the same result as Enter, run when the key is released, with focus ending in the same place.
+
 Page: /docs/components/chat-message.md
 
 ### CodeBlock
@@ -737,6 +959,16 @@ Requires: The app’s one Toaster at the root: the copy is confirmed with a toas
 - `wrap: boolean = false` Wraps long lines instead of scrolling them sideways. For prose, such as a prompt; leave code unwrapped.
 - `className: string` Merged onto the frame. Use it for width (max-w-3xl) and spacing.
 - `ref: Ref<HTMLDivElement>` Passed through to the frame.
+
+Keyboard:
+
+- Tab: Moves focus to the copy button (unless copyable is false), then to the code region, which is always a stop so the code can be scrolled from the keyboard.
+- Enter: On the copy button: copies the code as the key goes down. The icon turns into a tick for about a second and a half and a toast says it was copied; if the browser blocks the clipboard, a warning toast asks you to copy the text yourself. Focus stays on the button.
+- Space: On the copy button: the same copy as Enter, run when the key is released. Focus stays on the button.
+- ArrowLeft: In the focused code region: scrolls a long line back to the left. Focus stays on the region. With wrap on, lines wrap and there is nothing to scroll sideways.
+- ArrowRight: In the focused code region: scrolls a long line on to the right. Focus stays on the region. With wrap on, lines wrap and there is nothing to scroll sideways.
+- ArrowUp: In the focused code region: scrolls the code up, once it is taller than the block (32rem at most). Focus stays on the region.
+- ArrowDown: In the focused code region: scrolls the code down, once it is taller than the block (32rem at most). Focus stays on the region.
 
 Page: /docs/components/code-block.md
 
@@ -781,6 +1013,29 @@ import { DatePicker } from 'src/components/molecules/date-picker/DatePicker'
 - `numberOfMonths (Calendar): 1 \| 2 = 1` Months side by side, stacked on narrow screens.
 - `autoFocus (Calendar): boolean = false` Moves focus to the picked day, or today, when the calendar appears.
 
+Keyboard:
+
+- Tab: Moves focus through the day, month and year segments, in the order the locale writes them, then to the calendar button. In the open calendar the order is Previous month, Next month, the grid (one stop, on the focused day), then Today. Tabbing out of the calendar closes it and leaves focus where Tab put it. A disabled picker has no stops.
+- 0–9: In a segment: types the digit. Focus moves to the next segment by itself once this one is full, or once no second digit could fit (a 4 in the day is the 4th). A whole, real date fires onValueChange.
+- ArrowUp: In a segment: adds one, wrapping from the highest day or month back to 1; an empty segment takes today's value. In the calendar: moves focus to the same weekday a week earlier, never before min.
+- ArrowDown: In a segment: takes one away, wrapping from 1 to the highest day or month; an empty segment takes today's value. In the calendar: moves focus to the same weekday a week later, never after max.
+- ArrowLeft: In a segment: moves focus to the previous segment, and does nothing on the first. In the calendar: moves focus to the day before, turning the month when needed.
+- ArrowRight: In a segment: moves focus to the next segment, and does nothing on the last. In the calendar: moves focus to the day after, turning the month when needed.
+- Backspace: In a segment: clears it, and focus stays there. On a segment that is already empty, moves focus to the previous segment instead.
+- Delete: In a segment: clears it, and focus stays there, even when it is already empty.
+- /: In a segment: moves focus to the next segment, so a date can be typed with its separators (6/12/2026).
+- .: In a segment: moves focus to the next segment, so a date can be typed as 06.12.2026.
+- -: In a segment: moves focus to the next segment, so a date can be typed as 2026-12-06.
+- Space: In a segment: moves focus to the next segment, like a separator. On the calendar button: opens the calendar when the key is released, like Enter. On a day or on Today: picks it when the key is released, closing the calendar and returning focus to the calendar button.
+- Enter: On the calendar button: opens the calendar with focus on the picked day, or on today (kept within min and max) when the field is empty. On a day: picks it, fills the field, closes the calendar and returns focus to the calendar button; an unavailable day does nothing. On Today: picks today the same way. On Previous month or Next month: shows that month, and focus stays on the button.
+- PageUp: In the calendar: moves focus to the same day a month earlier, and the months shown follow.
+- PageDown: In the calendar: moves focus to the same day a month later, and the months shown follow.
+- Shift+PageUp: In the calendar: moves focus to the same day a year earlier, and the months shown follow.
+- Shift+PageDown: In the calendar: moves focus to the same day a year later, and the months shown follow.
+- Home: In the calendar: moves focus to the first day of the focused day's week (the week starts on the locale's first day, or weekStartsOn).
+- End: In the calendar: moves focus to the last day of the focused day's week.
+- Escape: With the calendar open: closes it without changing the date, and returns focus to the calendar button.
+
 Page: /docs/components/date-picker.md
 
 ### DatePresets
@@ -798,6 +1053,12 @@ import { DatePresets, defaultPresets } from 'src/components/molecules/date-prese
 - `className: string` Combined with the list's classes.
 - `ref: Ref<HTMLDivElement>` The list element.
 - `defaultPresets(): (today?: string) => DatePreset[]` The seven usual periods counted back from today ('YYYY-MM-DD'; defaults to the reader's today). Every one includes today.
+
+Keyboard:
+
+- Tab: Moves focus to each preset in turn, top to bottom. Every preset is its own stop; there is no arrow-key movement between them.
+- Enter: Chooses the focused preset as the key goes down: onSelect gets its range, and the preset shows as pressed once the value matches it. Inside a DateRangePicker's aside, it also sets the picker's range, closes the calendar and returns focus to the calendar button; on its own, focus stays on the preset.
+- Space: Makes the same choice as Enter, when the key is released, with focus ending in the same place.
 
 Page: /docs/components/date-presets.md
 
@@ -831,6 +1092,29 @@ import { DateRangePicker, EMPTY_RANGE, useDateRangePicker } from 'src/components
 - `ref: Ref<HTMLDivElement>` The field's group element.
 - `useDateRangePicker(): () => { value: DateRange; select: (range: DateRange) => void } \| null` Inside the popover: the range, and a way to set it and close. For your own aside content.
 
+Keyboard:
+
+- Tab: Moves focus through the start date's segments, then the end date's, then the calendar button. In the open calendar the order is the aside (presets), if any, then Previous month, Next month and the two-month grid as one stop. Tabbing out of the calendar closes it and leaves focus where Tab put it. A disabled picker has no stops.
+- 0–9: In a segment of either date: types the digit, and focus moves to the next segment of that date once this one is full. Typing never carries on from the start date into the end date; Tab does that.
+- ArrowUp: In a segment: adds one, wrapping from the highest day or month back to 1; an empty segment takes today's value. In the calendar: moves focus to the same weekday a week earlier; after the first pick, the band follows focus.
+- ArrowDown: In a segment: takes one away, wrapping from 1 to the highest day or month; an empty segment takes today's value. In the calendar: moves focus to the same weekday a week later; after the first pick, the band follows focus.
+- ArrowLeft: In a segment: moves focus to the previous segment of the same date, and does nothing on that date's first segment. In the calendar: moves focus to the day before; after the first pick, the band follows focus.
+- ArrowRight: In a segment: moves focus to the next segment of the same date, and does nothing on that date's last segment (it never crosses to the other date). In the calendar: moves focus to the day after; after the first pick, the band follows focus.
+- Backspace: In a segment: clears it, and focus stays there. On a segment that is already empty, moves focus to the previous segment instead.
+- Delete: In a segment: clears it, and focus stays there, even when it is already empty.
+- /: In a segment: moves focus to the next segment, so a date can be typed with its separators (6/12/2026).
+- .: In a segment: moves focus to the next segment, so a date can be typed as 06.12.2026.
+- -: In a segment: moves focus to the next segment, so a date can be typed as 2026-12-06.
+- Space: In a segment: moves focus to the next segment of the same date, like a separator. On the calendar button, a day or a preset: does what Enter does, when the key is released, with focus ending in the same place.
+- Enter: On the calendar button: opens two months with focus on the start date, or on today when there is none. On a day: the first pick sets the start, empties the end and keeps the calendar open; the second sets the end (two days picked backwards are put in order), closes the calendar and returns focus to the calendar button. An unavailable day does nothing. On a preset in the aside: sets that range, closes the calendar and returns focus to the calendar button.
+- PageUp: In the calendar: moves focus to the same day a month earlier, and the months shown follow.
+- PageDown: In the calendar: moves focus to the same day a month later, and the months shown follow.
+- Shift+PageUp: In the calendar: moves focus to the same day a year earlier, and the months shown follow.
+- Shift+PageDown: In the calendar: moves focus to the same day a year later, and the months shown follow.
+- Home: In the calendar: moves focus to the first day of the focused day's week (the week starts on the locale's first day, or weekStartsOn).
+- End: In the calendar: moves focus to the last day of the focused day's week.
+- Escape: With the calendar open: closes it and returns focus to the calendar button. A start picked without an end stays as the start, with the end empty.
+
 Page: /docs/components/date-range-picker.md
 
 ### DescriptionList
@@ -847,6 +1131,10 @@ import { DescriptionList } from 'src/components/molecules/description-list/Descr
 - `ref: Ref<HTMLDivElement>` Forwarded to the container.
 - `term (DescriptionListItem): string` Required. The field name: "Serial".
 - `description (DescriptionListItem): ReactNode` Required. Its value.
+
+Keyboard:
+
+- Tab: Moves focus through any links or buttons you put in the descriptions, pair by pair in source order. The list, its terms and plain-text descriptions are never stops.
 
 Page: /docs/components/description-list.md
 
@@ -882,6 +1170,23 @@ import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMe
 - `className: string` Extra CSS classes, merged with the part's own. When two Tailwind classes clash, the later one wins. Every part takes it.
 - `ref: Ref<HTMLDivElement>` Passed through to the rendered element (the DOM node). On Content, Item, Checkbox item, Radio item, Sub trigger and Sub content.
 
+Keyboard:
+
+- Tab: Moves focus to the trigger in page order. While the menu is open it does nothing: focus stays in the menu until you pick an item or press Escape.
+- Shift+Tab: Moves focus from the trigger back to the previous control in page order. While the menu is open it does nothing, the same as Tab: focus stays in the menu.
+- Enter: On the trigger: opens the menu with focus on the first item that is not disabled. On an item: runs onSelect, closes the menu and returns focus to the trigger (unless onSelect calls preventDefault, which keeps it open); a checkbox item toggles and a radio item is chosen first, and an item that renders a link follows it. On a sub trigger: opens the submenu with focus on its first item.
+- Space: Does what Enter does on the trigger, an item or a sub trigger, with focus ending in the same place. While you are typing ahead, Space is part of the search instead of a pick.
+- ArrowDown: On the trigger: opens the menu with focus on the first item. In the menu: moves focus to the next item, skipping disabled ones, and stops at the last (it does not wrap).
+- ArrowUp: In the menu: moves focus to the previous item, skipping disabled ones, and stops at the first (it does not wrap). On the trigger it does nothing.
+- ArrowRight: On a sub trigger: opens the submenu with focus on its first item.
+- ArrowLeft: In a submenu: closes it and returns focus to the sub trigger that opened it. The menu above stays open.
+- Home: In the menu: moves focus to the first item that is not disabled.
+- End: In the menu: moves focus to the last item that is not disabled.
+- PageUp: In the menu: moves focus to the first item that is not disabled, the same as Home.
+- PageDown: In the menu: moves focus to the last item that is not disabled, the same as End.
+- Escape: Closes the whole menu, from the main menu or any submenu, and returns focus to the trigger.
+- A–Z: In the menu: typing a letter moves focus to the next item whose text starts with the letters typed in the last second. Keep typing to narrow it down.
+
 Page: /docs/components/dropdown-menu.md
 
 ### EmptyState
@@ -902,6 +1207,10 @@ import { EmptyState } from 'src/components/molecules/empty-state/EmptyState'
 - `className: string` Extra CSS classes, merged onto the outer element. When two Tailwind classes clash, the later one wins.
 - `ref: Ref<HTMLDivElement>` Passed through to the outer element.
 - `...rest: Omit<HTMLAttributes<HTMLDivElement>, 'title'>` Any other div attribute, put on the outer element. role="status" goes here when nothing else on the page tells screen readers that the list has emptied.
+
+Keyboard:
+
+- Tab: Moves focus through the buttons you pass in actions, in order. The empty state, its icon and its text never take focus, so without actions it has no stops.
 
 Page: /docs/components/empty-state.md
 
@@ -926,6 +1235,11 @@ import { ErrorSummary } from 'src/components/molecules/form-field/ErrorSummary'
 - `headingLevel (ErrorSummary): 2 \| 3 \| 4 = 2` The heading level, so the summary fits the outline of headings on its page.
 - `className (ErrorSummary): string` Extra CSS classes, merged with the outer element's own. When two Tailwind classes clash, the later one wins.
 - `ref (ErrorSummary): Ref<HTMLDivElement>` The summary itself. A form moves focus to it after a submit that failed.
+
+Keyboard:
+
+- Tab: Moves focus to the control, which then has the label, help and error read with it; FormField adds no stops of its own. In an ErrorSummary, Tab moves through the error links in order; the summary box is not a stop, though a form can move focus to it after a submit that failed.
+- Enter: On an ErrorSummary link: moves focus to that field and scrolls it to the middle of the screen, without changing the URL. FormField itself does nothing with Enter; the control keeps its own keys.
 
 Page: /docs/components/form-field.md
 
@@ -953,6 +1267,12 @@ Requires: A <List> around the rows (a ul with role="list"), or as="div" on a row
 - `className: string` Extra CSS classes, merged with the outer element's own classes on List or ListItem.
 - `ref: Ref<HTMLElement>` Passed through to the ul (List) or the row element (ListItem).
 
+Keyboard:
+
+- Tab: Moves focus to the row's title (a link with href, a button with onActivate), then to each of its actions, then on to the next row. A row with neither has no stop of its own; only its actions are stops.
+- Enter: On a link row: follows the link. On a button row: runs onActivate as the key goes down, and focus stays on the title. Actions keep their own keys, and pressing one never activates the row.
+- Space: On a button row: runs onActivate when the key is released, and focus stays on the title. On a link row, Space scrolls the page instead, as on any link.
+
 Page: /docs/components/list-item.md
 
 ### LogFeed
@@ -970,6 +1290,10 @@ import { LogFeed } from 'src/components/molecules/log-feed/LogFeed'
 - `className: string` Merged with the component's classes.
 - `ref: Ref<HTMLDivElement>` Passed through to the log div.
 
+Keyboard:
+
+- Takes no keyboard input. Not focusable: a short read-only list with nothing to operate, read in place.
+
 Page: /docs/components/log-feed.md
 
 ### Markdown
@@ -984,6 +1308,13 @@ import { Markdown } from 'src/components/molecules/markdown/Markdown'
 - `renderLink: (props: LinkRenderProps) => ReactNode = a plain a element` Renders a link that stays in the app (a relative or root path), for a router. In-page anchors (#...) and http or https links never go through it.
 - `className: string` Merged with the root's classes. When Tailwind utility classes clash, the later one wins.
 - `ref: Ref<HTMLDivElement>` The root div.
+
+Keyboard:
+
+- Tab: Moves through the rendered text in reading order: each link, and each code block and table, which are a stop of their own so they can be scrolled. Every code block and table is a stop, whether it overflows or not. Headings, images and task boxes are never stops.
+- Enter: On a link, follows it: a link to another site opens in a new tab, an in-page link (a footnote or its back-link) scrolls to its target, and any other link opens in the same tab, or through your router when renderLink is set. On a code block or table, nothing happens.
+- ArrowLeft: On a focused code block or table that is wider than the text, scrolls it left. Focus stays on it.
+- ArrowRight: On a focused code block or table that is wider than the text, scrolls it right to show the rest of the line. Focus stays on it.
 
 Page: /docs/components/markdown.md
 
@@ -1001,6 +1332,7 @@ import { MeterAxis, MeterBar, MeterRow } from 'src/components/molecules/meter-ro
 - `display: ReactNode = String(value)` The value as shown: "12.4K", "€1,200".
 - `color: CategoryColor = 'gray'` The bar colour. Use about five categories at most in one view; never as an accent.
 - `scale: 'linear' \| 'log' = 'linear'` log for values that span orders of magnitude; pair it with a MeterAxis.
+- `scale (MeterAxis): 'linear' \| 'log' = 'log'` The axis scale. Give it the same scale as the rows above it.
 - `state: 'active' \| 'rest' \| 'pending' = 'rest'` Text brightness: active for the live row, pending for one not started.
 - `href: string` Makes the row one link, named by the label.
 - `renderLink: (props: LinkRenderProps) => ReactNode` Renders the link, for a router. Defaults to a plain a element.
@@ -1008,6 +1340,12 @@ import { MeterAxis, MeterBar, MeterRow } from 'src/components/molecules/meter-ro
 - `className: string` Merged with the component's classes (on MeterRow, MeterBar or MeterAxis).
 - `ref: Ref<HTMLDivElement>` Passed through to the row div.
 - `ticks (MeterAxis): number[] = powers of ten from 1K to max` The tick values under the rows.
+
+Keyboard:
+
+- Tab: Moves focus to the row when it has href or onActivate: the label is the one stop, and its focus ring is drawn round the whole row. A row with neither is plain text and is skipped, and the value and the bar are never stops.
+- Enter: With href, follows the link. With onActivate, runs it as the key goes down, and focus stays on the row.
+- Space: With onActivate, runs it when the key is released, and focus stays on the row. With href, Space scrolls the page instead, as on any link.
 
 Page: /docs/components/meter-row.md
 
@@ -1042,6 +1380,17 @@ Requires: A <FormField> around it. FormField supplies the visible label, the hel
 - `id: string` The text field’s id. FormField sets it.
 - `aria-describedby: string` The ids of the help and error text, put on the text field so screen readers read them. FormField sets it.
 
+Keyboard:
+
+- Tab: Moves through each tag’s remove button, in the order the tags sit, then onto the text field. The options in the list are never stops: focus stays in the text field while you move through them. Tabbing out of the field closes the list. When the field is turned off, its tags have no remove buttons and nothing here is a stop.
+- Shift+Tab: Moves back from the text field onto the last tag’s remove button, then the ones before it, and out of the field.
+- ArrowDown: In the text field with the list closed, opens it with the first option highlighted. With the list open, moves the highlight to the next option, skipping options that are turned off and wrapping from the last to the first. Focus stays in the text field.
+- ArrowUp: In the text field with the list closed, opens it with the first option highlighted. With the list open, moves the highlight to the previous option, skipping options that are turned off and wrapping from the first to the last. Focus stays in the text field.
+- Enter: In the text field with the list open, adds the highlighted option as a tag, or removes it if it is already chosen, and empties the typed text; the list stays open and focus stays in the text field. On the create row (creatable), runs onCreate with the typed text, trimmed, and empties the text field. On a tag’s remove button, removes that tag and moves focus to the text field.
+- Space: On a tag’s remove button, removes that tag when the key is released and moves focus to the text field. In the text field it types a space.
+- Backspace: In an empty text field, removes the last tag; focus stays in the text field. With text typed, it deletes a character as usual.
+- Escape: With the list open, closes it and keeps focus in the text field, with the typed text kept. With the list closed, empties the typed text; focus stays in the text field.
+
 Page: /docs/components/multi-select.md
 
 ### PageHeader
@@ -1061,6 +1410,10 @@ import { PageHeader } from 'src/components/molecules/page-header/PageHeader'
 - `level: 1 \| 2 = 1` Use 2 only for a page-style header inside a page that already has its h1 (a pane, a tab panel). It looks the same either way.
 - `className: string` Extra CSS classes, merged onto the outer element. When two Tailwind classes clash, the later one wins.
 - `ref: Ref<HTMLDivElement>` Passed through to the outer element.
+
+Keyboard:
+
+- Tab: Moves through the links in the breadcrumbs you pass, then through the actions you pass, in that order: the trail comes first in the page. The header, its title, eyebrow and description are never stops, so a header with neither slot filled is passed over.
 
 Page: /docs/components/page-header.md
 
@@ -1088,6 +1441,12 @@ import { Pagination, paginationRange } from 'src/components/molecules/pagination
 - `className: string` Added to the nav element.
 - `ref: Ref<HTMLElement>` Passed through to the nav DOM node (the element in the page).
 
+Keyboard:
+
+- Tab: Moves through the controls in page order: the Rows per page select, First, Previous, each page button (or the Page select), Next, Last, then the Go to page field and its Go button, each only when shown. The gaps (…) and the range text are skipped. At the first or last page, Previous, Next, First and Last stay stops but do nothing, so focus never falls out of the control. The two selects open with the Select keys.
+- Enter: On First, Previous, a page button, Next or Last, shows that page as the key goes down; focus stays on the button you pressed, and on a page button it is now the current page. The current page, and Previous or Next at an end, do nothing. In the Go to page field, goes to the page typed (past either end, to that end) and empties the field; focus stays in the field. The Go button does the same, and keeps focus.
+- Space: On First, Previous, a page button, Next or Last, shows that page when the key is released, with the same result as Enter; focus stays on the button. On the Go button it goes to the typed page. In the Go to page field, Space types nothing: the field keeps digits only.
+
 Page: /docs/components/pagination.md
 
 ### PanelHeader
@@ -1105,6 +1464,10 @@ import { PanelHeader } from 'src/components/molecules/panel-header/PanelHeader'
 - `className: string` Merged with the component's classes.
 - `ref: Ref<HTMLDivElement>` Passed through to the root div.
 - `...rest: Omit<HTMLAttributes<HTMLDivElement>, 'title'>` Every native div attribute except title.
+
+Keyboard:
+
+- Takes no keyboard input. Not focusable: a title and a readout, with no controls of its own.
 
 Page: /docs/components/panel-header.md
 
@@ -1130,6 +1493,14 @@ Requires: A parent that keeps the draft in state and clears it in onSubmit.
 - `disabled: boolean = false` Nothing can be typed or sent. Say why somewhere nearby.
 - `hint: string = 'Enter to send, Shift+Enter for a new line'` The line under the box, which is also its description.
 - `className: string` Added to the form.
+
+Keyboard:
+
+- Tab: Moves through the suggestion chips, then the box, then the Send button (Stop while busy). Chips are skipped while busy, unless editableSuggestions is set, and everything is skipped when disabled.
+- Enter: In the box, sends the draft and keeps focus in the box. It sends nothing for a blank draft, while busy, or while someone's composing characters with an IME (Input Method Editor, the tool used to type languages like Chinese or Japanese). On Send, sends the draft; on Stop, runs onStop; either way focus goes back to the box. On a suggestion chip, sends its text (or, with editableSuggestions, puts it in the box to edit) and moves focus to the box.
+- Shift+Enter: In the box, starts a new line in the draft. Nothing is sent, and focus stays in the box.
+- Space: On Send, Stop or a suggestion chip, does what Enter does when the key is released, and focus goes to the box. In the box it types a space.
+- Escape: In the box while busy, runs onStop to stop the reply; focus stays in the box, and the draft is kept. When not busy, nothing happens.
 
 Page: /docs/components/prompt-input.md
 
@@ -1157,6 +1528,17 @@ import { QuantityStepper, clampQuantity, gridMax } from 'src/components/molecule
 - `invalid: boolean` Marks the field as invalid: aria-invalid and the invalid border. FormField sets it when there is an error.
 - `required: boolean` Marks the field as required. FormField sets it.
 
+Keyboard:
+
+- Tab: Moves focus to the number field, the only stop: the Decrease and Increase buttons are skipped, since the field's own keys do what they do. Leaving the field confirms what you typed, snapped to the step and kept between min and max. A disabled stepper is skipped.
+- ArrowUp: Adds one step to the number, starting from what is typed if you are typing, and stops at the largest value the step can reach under max. Focus stays in the field.
+- ArrowDown: Takes one step off the number, starting from what is typed if you are typing, and stops at min. Focus stays in the field.
+- PageUp: Adds ten steps at once, stopping at the largest value the step can reach under max. Focus stays in the field.
+- PageDown: Takes ten steps off at once, stopping at min. Focus stays in the field.
+- Home: Sets the number to min. Focus stays in the field.
+- End: Sets the number to the largest value the step can reach at or under max (with min 0, max 99 and step 5, that is 95). Focus stays in the field.
+- Enter: Confirms the number you typed, snapped to the step and kept between min and max. Focus stays in the field.
+
 Page: /docs/components/quantity-stepper.md
 
 ### Rating
@@ -1183,6 +1565,19 @@ import { Rating, RatingInput } from 'src/components/molecules/rating/Rating'
 - `className (RatingInput): string` Combined with the root classes.
 - `ref (RatingInput): Ref<HTMLDivElement>` Passed through to the Radix radiogroup root. It's built straight on that, not on the Radio atom: see the anatomy row above.
 
+Keyboard:
+
+- Tab: On RatingInput, moves into the stars as one stop, landing on the chosen star, or on the first star when none is chosen; the next Tab leaves the group. A disabled RatingInput is skipped. The read-only Rating is never a stop.
+- Shift+Tab: Leaves the stars in one step, back to the control before them, from whichever star has focus.
+- ArrowLeft: Moves focus one star down and chooses it, so the rating drops by one. From the first star it wraps to the last.
+- ArrowRight: Moves focus one star up and chooses it, so the rating rises by one. From the last star it wraps to the first.
+- ArrowUp: The same as ArrowLeft: focus moves one star down and chooses it, wrapping from the first star to the last.
+- ArrowDown: The same as ArrowRight: focus moves one star up and chooses it, wrapping from the last star to the first.
+- Home: Moves focus to the first star without choosing it; press Space to choose it.
+- End: Moves focus to the last star without choosing it; press Space to choose it.
+- Space: Chooses the star that has focus, setting the rating to its number. Focus stays on it.
+- Enter: Does nothing on a star, as in any radio group: choose with Space or the arrow keys.
+
 Page: /docs/components/rating.md
 
 ### Search
@@ -1204,6 +1599,14 @@ import { Search } from 'src/components/molecules/search/Search'
 - `className: string` Combined with the root classes. Where Tailwind utility classes clash, the later one wins.
 - `ref: Ref<HTMLInputElement>` Passed through to the input element.
 
+Keyboard:
+
+- Tab: Moves to the search field, then to the Clear search button, which is there only while the field has text. With the field empty, the field is the one stop.
+- Enter: In the field, runs onSearch with the query, spaces trimmed; a blank query sends nothing. Focus stays in the field. On the Clear search button, empties the field and moves focus back into it.
+- Space: On the Clear search button, empties the field when the key is released and moves focus back into it. In the field it types a space.
+- Escape: In the field with text in it, empties the field; focus stays in the field. With the field already empty, nothing happens.
+- /: With shortcut set to /, moves focus to the field from anywhere on the page, unless focus is in a text field, text area, select or editable text, where the key types as usual; Ctrl, Alt or Meta (Cmd on a Mac) with it does nothing here. Whichever key the shortcut prop names works the same way, and without shortcut no key does.
+
 Page: /docs/components/search.md
 
 ### SectionHeading
@@ -1222,6 +1625,10 @@ import { SectionHeading } from 'src/components/molecules/section-heading/Section
 - `id: string` Goes on the heading element, not the wrapper, so a section can point aria-labelledby at it (that's how the section gets its name for screen readers).
 - `className: string` Added to the root. Where Tailwind utility classes clash, the later one wins.
 - `ref: Ref<HTMLDivElement>` Passed through to the root element.
+
+Keyboard:
+
+- Tab: Moves to the action you pass, after anything focusable in the description. The heading, its number and the description text are never stops, so a heading with no action is passed over.
 
 Page: /docs/components/section-heading.md
 
@@ -1244,6 +1651,19 @@ import { SegmentedControl } from 'src/components/molecules/segmented-control/Seg
 - `label (SegmentedControlOption): string` Required. Always shown.
 - `icon (SegmentedControlOption): ReactNode` A lucide icon before the label, aria-hidden so screen readers skip it.
 
+Keyboard:
+
+- Tab: Moves into the group as one stop, landing on the selected option; the next Tab leaves the group. The other options are reached with the arrow keys.
+- Shift+Tab: Leaves the group in one step, back to the control before it, from whichever option has focus.
+- ArrowLeft: Moves focus to the previous option and selects it in the same keypress, so onValueChange runs. From the first option it wraps to the last.
+- ArrowRight: Moves focus to the next option and selects it in the same keypress, so onValueChange runs. From the last option it wraps to the first.
+- ArrowUp: The same as ArrowLeft: focus moves to the previous option and selects it, wrapping from the first to the last.
+- ArrowDown: The same as ArrowRight: focus moves to the next option and selects it, wrapping from the last to the first.
+- Home: Moves focus to the first option without selecting it; press Space to select it.
+- End: Moves focus to the last option without selecting it; press Space to select it.
+- Space: Selects the option that has focus, if it isn't selected already. Focus stays on it.
+- Enter: Does nothing on an option, as in any radio group: select with Space or the arrow keys.
+
 Page: /docs/components/segmented-control.md
 
 ### ShortcutList
@@ -1259,6 +1679,12 @@ import { ShortcutList } from 'src/components/molecules/shortcut-list/ShortcutLis
 - `headingLevel: 2 \| 3 \| 4 = 3` The level of the group titles: 3 under a dialog title, 2 under a page title.
 - `className: string` Merged with the root's classes. When Tailwind utility classes clash, the later one wins.
 - `ref: Ref<HTMLDivElement>` The root div.
+
+Keyboard:
+
+- Tab: Moves through the Edit buttons, one per row in list order, when onEdit is set. Without onEdit there are none, and the list, its headings and its keys are never stops.
+- Enter: On an Edit button, runs onEdit with that row's id as the key goes down. Focus stays on the button until your edit UI moves it.
+- Space: On an Edit button, runs onEdit with that row's id when the key is released. Focus stays on the button until your edit UI moves it.
 
 Page: /docs/components/shortcut-list.md
 
@@ -1281,6 +1707,14 @@ import { Stat } from 'src/components/molecules/stat/Stat'
 - `className: string` Merged with the root classes. If two Tailwind utilities clash, the later one wins.
 - `ref: Ref<HTMLDivElement>` Passed through to the root div.
 - `...rest: HTMLAttributes<HTMLDivElement>` Any standard div attribute, applied to the root div.
+
+Combinations:
+
+- **MUST** · `accent` with `variant="kpi"`. Only a kpi tile reads `accent`, so on the default hero numeral it changes nothing and the one figure to act on looks like the rest. (held by: check)
+
+Keyboard:
+
+- Takes no keyboard input. Not focusable: a number and its label, read in place, with no controls of its own.
 
 Page: /docs/components/stat.md
 
@@ -1305,6 +1739,15 @@ Requires: The root TooltipProvider (AppShell and DemoLayout mount it).
 - `label (StatusTrackerItem): string` Required. The period and what happened, for example "12 Oct: 2 alerts, 14 min degraded".
 - `statusTrackerText(): (item, words?) => string` Builds the text a bar uses for its name and tooltip, for example "Degraded. 12 Oct: 2 alerts".
 
+Keyboard:
+
+- Tab: Moves into the row as one stop, landing on the last bar that had focus (the newest, at the right, the first time) and showing its tooltip; the next Tab leaves the row.
+- ArrowLeft: Moves focus one bar older, to the left, and shows its tooltip. On the oldest bar it stays put.
+- ArrowRight: Moves focus one bar newer, to the right, and shows its tooltip. On the newest bar it stays put.
+- Home: Moves focus to the oldest bar, at the left end, and shows its tooltip.
+- End: Moves focus to the newest bar, at the right end, and shows its tooltip.
+- Escape: Hides the tooltip. Focus stays on the bar.
+
 Page: /docs/components/status-tracker.md
 
 ### Stepper
@@ -1321,6 +1764,10 @@ import { Stepper } from 'src/components/molecules/stepper/Stepper'
 - `orientation: 'horizontal' \| 'vertical' = 'horizontal'` Horizontal runs in a row from sm up and stacks below it. Vertical is a column at every width, with connectors.
 - `className: string` Merged with the root classes. If two Tailwind utilities clash, the later one wins.
 - `ref: Ref<HTMLOListElement>` Passed through to the root ol.
+
+Keyboard:
+
+- Takes no keyboard input. Not focusable: it only shows the steps, so the Back and Continue buttons in the flow take the focus.
 
 Page: /docs/components/stepper.md
 
@@ -1344,6 +1791,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from 'src/components/molecul
 - `count (Trigger): number` A number after the label, included in the name screen readers announce.
 - `className: string` Merged with the root classes. If two Tailwind utilities clash, the later one wins. Available on every part.
 - `ref: Ref<HTMLElement>` Passed through to the underlying page element. Available on every part.
+
+Keyboard:
+
+- Tab: Moves into the tab row as one stop, landing on the active tab. The next Tab moves onto the panel itself, which is a stop so it can be read and scrolled, then into the controls inside it. The scroll chevrons over a long row are never stops.
+- Shift+Tab: From the panel, moves back into the tab row, onto the tab that last had focus (the active tab, unless activationMode is manual). From any tab, leaves the tab row in one step.
+- ArrowLeft: In a horizontal row, moves focus to the previous tab and shows its panel, skipping turned-off tabs and wrapping from the first to the last. With activationMode manual, it moves focus only. In a vertical list it does nothing.
+- ArrowRight: In a horizontal row, moves focus to the next tab and shows its panel, skipping turned-off tabs and wrapping from the last to the first. With activationMode manual, it moves focus only. In a vertical list it does nothing.
+- ArrowUp: In a vertical list (orientation vertical), moves focus to the tab above and shows its panel, skipping turned-off tabs and wrapping from the top to the bottom. In a horizontal row it does nothing.
+- ArrowDown: In a vertical list (orientation vertical), moves focus to the tab below and shows its panel, skipping turned-off tabs and wrapping from the bottom to the top. In a horizontal row it does nothing.
+- Home: Moves focus to the first tab that is not turned off and shows its panel (focus only, with activationMode manual).
+- End: Moves focus to the last tab that is not turned off and shows its panel (focus only, with activationMode manual).
+- Enter: Shows the panel of the tab that has focus; focus stays on the tab. It matters with activationMode manual, where the arrows only move focus; by default the panel already showed when the tab took focus.
+- Space: Shows the panel of the tab that has focus, the same as Enter; focus stays on the tab.
 
 Page: /docs/components/tabs.md
 
@@ -1375,6 +1835,28 @@ import { TimeField, hourCycleFor } from 'src/components/molecules/time-field/Tim
 - `ref: Ref<HTMLDivElement>` The field's group element.
 - `hourCycleFor(): (locale?: string) => 12 \| 24` The locale's own clock.
 
+Keyboard:
+
+- Tab: Moves through the hour, the minute and, on a 12-hour clock, the AM/PM segment, each its own stop, then the Choose time button (when showSlots is on). A disabled field is skipped. In the open list, the times are one stop: the arrow keys move between them.
+- 0–9: On the hour or minute, types a digit. Focus moves to the next segment once the segment is full: after two digits, or after one that cannot start a valid two-digit value (3 or more for a 24-hour hour, 2 or more for a 12-hour one, 6 or more for minutes). The value is kept inside the segment’s range.
+- A: On the AM/PM segment, sets AM. Focus stays on the segment.
+- P: On the AM/PM segment, sets PM. Focus stays on the segment.
+- ArrowUp: On the hour or minute, adds one, wrapping from the top of the range to the bottom (23 to 00, 59 to 00); an empty hour starts at the current hour, an empty minute at 00. On AM/PM, swaps AM and PM. Focus stays on the segment. In the open list, moves focus to the time before, stopping at the first.
+- ArrowDown: On the hour or minute, takes one off, wrapping from the bottom of the range to the top (00 to 23, 00 to 59). On AM/PM, swaps AM and PM. Focus stays on the segment. In the open list, moves focus to the time after, stopping at the last.
+- ArrowLeft: Moves focus to the segment before (minute to hour). On the hour, focus stays put.
+- ArrowRight: Moves focus to the segment after (hour to minute, minute to AM/PM). On the last segment, focus stays put.
+- .: On a segment, moves focus to the next one, as typing a colon does, so 9.30 or 9:30 can be typed straight through.
+- :: On a segment, moves focus to the next one, so 9:30 can be typed straight through.
+- Backspace: On a segment with a value, empties it and keeps focus there. On an empty segment, moves focus to the segment before.
+- Delete: On a segment with a value, empties it and keeps focus there. On an empty segment, nothing happens.
+- Home: In the open list, moves focus to the first time.
+- End: In the open list, moves focus to the last time.
+- PageUp: In the open list, moves focus six times earlier, stopping at the first.
+- PageDown: In the open list, moves focus six times later, stopping at the last.
+- Enter: On the Choose time button, opens the list with focus on the chosen time, or on the first time after it (with no time chosen, the first time from the current hour on). In the list, picks the time that has focus, closes the list and returns focus to the Choose time button.
+- Space: On a segment, moves focus to the next segment, as the colon does. On the Choose time button, opens the list when the key is released, as Enter does. In the list, picks the time that has focus, closes the list and returns focus to the Choose time button.
+- Escape: In the open list, closes it with the time unchanged and returns focus to the Choose time button.
+
 Page: /docs/components/time-field.md
 
 ### Timeline
@@ -1397,6 +1879,12 @@ import { Timeline, TimelineGroup, TimelineItem } from 'src/components/molecules/
 - `timeLabel (TimelineItem): string` Required. What people see, for example "09:40" or "Mon 12 Oct".
 - `details (TimelineItem): ReactNode` Extra information, folded away behind a "Show details" button.
 
+Keyboard:
+
+- Tab: Moves through the events in time order, stopping on anything focusable you put in an event (a link in its title, meta or body) and on its "Show details" button when it has details. Hidden details are skipped until they are shown. The list, the markers and the times are never stops.
+- Enter: On "Show details", opens the details under the button, which then reads "Hide details"; on "Hide details", closes them. Focus stays on the button either way.
+- Space: On "Show details" or "Hide details", does the same as Enter when the key is released, and focus stays on the button.
+
 Page: /docs/components/timeline.md
 
 ### Toast
@@ -1417,6 +1905,15 @@ Requires: One <Toaster> near the root of the app, wrapped around everything that
 - `replace (ToastOptions): string` Optional. Closes any open toast raised with the same string as this one opens, so an action repeated quickly ("Alert acknowledged" three times) shows one toast instead of a stack.
 - `useToast(): { toast: (options: ToastOptions) => string; dismiss: (id: string) => void }` Shows a toast (and returns its id) or closes one. Throws an error outside a Toaster.
 
+Keyboard:
+
+- F8: From anywhere on the page, moves focus to the notification region in the corner, which pauses every toast timer there while focus stays in it. The next Tab goes to the newest toast.
+- Tab: Moves into the toasts newest first: each toast itself is a stop, then its action, then its Dismiss notification button, then the next older toast. Past the oldest, focus leaves the region. A toast with focus in it does not time out. Toasts shown inside a dialog or sheet sit inside its focus loop.
+- Shift+Tab: Moves back through the toasts in the opposite order, oldest towards newest, and out of the region before the newest.
+- Enter: On the action, runs onAction and closes the toast; on Dismiss notification, closes it. Either way focus goes back to the element that had it before it entered the toasts; if that element is gone, focus falls back to the page itself.
+- Space: On the action or Dismiss notification, does what Enter does when the key is released, with the same return of focus.
+- Escape: With focus in a toast, closes that toast and sends focus back to the element that had it before it entered the toasts, or to the page itself if that element is gone. With focus elsewhere on the page, closes the newest toast and focus stays where it is; a held Escape that repeats after closing a dialog closes no toast. While a dialog or sheet is open with focus inside it, Escape closes the dialog or sheet and the toast stays.
+
 Page: /docs/components/toast.md
 
 ### ToolCall
@@ -1435,6 +1932,12 @@ import { ToolCall } from 'src/components/molecules/tool-call/ToolCall'
 - `output: ReactNode` What came back. Folded away by default.
 - `defaultOpen: boolean = false` Starts with the details showing.
 - `className: string` Added to the panel.
+
+Keyboard:
+
+- Tab: Moves to the "Show details" button, the one stop, present only when the call has an input or an output. Once the details are open, Tab goes on into anything focusable in them. The name, status and duration are never stops.
+- Enter: On "Show details", opens the input and output under the button, which then reads "Hide details"; on "Hide details", closes them. Focus stays on the button either way.
+- Space: On "Show details" or "Hide details", does the same as Enter when the key is released, and focus stays on the button.
 
 Page: /docs/components/tool-call.md
 
@@ -1468,6 +1971,14 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 - `loadingLabel (Action): string = 'Working'` Text you can't see that screen readers announce while it's busy.
 - `ref (Action): Ref<HTMLButtonElement>` The action button.
 
+Keyboard:
+
+- Tab: Opening puts focus on Cancel, not on the action, so a stray key cannot confirm; Tab then moves to the action and any field, and from the last one back to Cancel, never out to the page behind.
+- Shift+Tab: Moves focus to the previous button or field, and from Cancel round to the last one, staying inside the dialog.
+- Enter: Presses the focused button as the key goes down. On Cancel, the dialog closes and focus returns to whatever opened it. On the action, its onClick runs: a returned promise keeps the dialog open with the action busy and focused until it settles, then the dialog closes and focus returns to the opener, or stays on the action if the promise rejects.
+- Space: Presses the focused button when the key is released, with the same result as Enter on that button.
+- Escape: Cancels: the dialog closes without acting and focus returns to whatever opened it, the trigger or the control that held focus when it opened. While the action is busy, Escape does nothing and focus stays on the action.
+
 Page: /docs/components/alert-dialog.md
 
 ### AuthForm
@@ -1485,6 +1996,12 @@ import { AuthForm } from 'src/components/organisms/auth-form/AuthForm'
 - `className: string` Merged with the root classes. Later Tailwind utilities win.
 - `ref: Ref<HTMLFormElement>` The form.
 
+Keyboard:
+
+- Tab: Moves through the form in order: the error summary entries, once a failed submit shows them; each field, with Show password right after the password field; the submit button; then the mode links, when onModeChange is given. The heading and the summary box take focus only when the form sends it there, never from Tab.
+- Enter: In a field or on the submit button, submits the form. If a field fails its check, focus moves to the error summary at the top; while a submit is pending, nothing happens. On an error summary entry, focus moves to that field. On a mode link, the form switches mode and focus moves to the new heading. On Show password, the password shows or goes back to dots, and focus stays on the button.
+- Space: On the submit button, Show password or a mode link, does what Enter does there, when the key is released. On an error summary entry, which is a link, it scrolls the page instead. In a field it types a space.
+
 Page: /docs/components/auth-form.md
 
 ### Carousel
@@ -1501,6 +2018,14 @@ import { Carousel } from 'src/components/organisms/carousel/Carousel'
 - `gutter: string = '0.5rem'` The space between the track's edge and the first and last item, in any CSS length (rem is a unit tied to the base text size). It's never less than 0.5rem, whatever you pass, because an edge item draws its focus ring there. Set it to the page gutter to run the track edge to edge.
 - `className: string` Merged onto the region.
 - `ref: Ref<HTMLElement>` Forwarded to the region.
+
+Keyboard:
+
+- Tab: Moves focus to Previous, then Next, then through each focusable thing in the items, in order; the browser scrolls each item into view as it takes focus. When no item holds anything focusable, the track itself is the one stop after Next. Previous and Next stay stops at the ends, where they are inert.
+- Enter: On Previous or Next, scrolls the track one page of items back or forward, and the new range ("4 to 6 of 8") is announced once the track comes to rest. Focus stays on the button. At the matching end the button is inert and nothing moves.
+- Space: On Previous or Next, does what Enter does, when the key is released: one page back or forward, with focus staying on the button, and nothing at the matching end.
+- ArrowLeft: With the track focused, scrolls it back towards the first item, and its snap points settle it on an item edge. Focus stays on the track, which is a stop only when no item holds anything focusable.
+- ArrowRight: With the track focused, scrolls it on towards the last item, and its snap points settle it on an item edge. Focus stays on the track, which is a stop only when no item holds anything focusable.
 
 Page: /docs/components/carousel.md
 
@@ -1525,6 +2050,19 @@ import { Cart } from 'src/components/organisms/cart/Cart'
 - `renderLink: (props: LinkRenderProps) => ReactNode = a plain anchor` Draws a line name that has an href.
 - `className: string` Merged with the root classes. Later Tailwind utilities win.
 - `ref: Ref<HTMLElement>` The section.
+
+Keyboard:
+
+- Tab: Moves through each line in turn: its name link (when it has an href), its quantity field and its Remove button, then on to what you pass in footer. The quantity's Decrease and Increase buttons are skipped, and leaving the field confirms a number you typed.
+- ArrowUp: In a quantity field, raises the quantity by one, up to the line maximum (99 by default); the line total and the announced subtotal follow. Focus stays in the field.
+- ArrowDown: In a quantity field, lowers the quantity by one, never below 1; the line total and the announced subtotal follow. Focus stays in the field.
+- PageUp: In a quantity field, raises the quantity by ten, up to the line maximum. Focus stays in the field.
+- PageDown: In a quantity field, lowers the quantity by ten, never below 1. Focus stays in the field.
+- Home: In a quantity field, sets the quantity to 1, the lowest it can be. Focus stays in the field.
+- End: In a quantity field, sets the quantity to the line's maximum (99 by default). Focus stays in the field.
+- Enter: On a name link, follows it. In a quantity field, confirms the number you typed, kept between 1 and the line's maximum; focus stays in the field. On Remove, removes the line and shows a toast; once your lines update, focus moves to the next line's Remove button, to the previous line's when the last line went, or to the cart heading when the cart is empty.
+- Space: On Remove, removes the line as Enter does, when the key is released, and focus moves the same way. On a name link, Space scrolls the page instead, as on any link.
+- F8: Moves focus to the page toast region (the Toaster listens for F8), so you can reach Undo on the removal toast. Undo puts the line back and moves focus to its Remove button.
 
 Page: /docs/components/cart.md
 
@@ -1558,6 +2096,19 @@ import { ChartPanel } from 'src/components/organisms/chart-panel/ChartPanel'
 - `className: string` Merged with the Card classes. Later Tailwind utilities win.
 - `ref: Ref<HTMLElement>` Points at the section element.
 
+Combinations:
+
+- **MUST** · `curve` with `kind="line"`. Only a line chart joins points, so `curve` on a bar, donut or radar chart changes nothing. (held by: check)
+- **MUST** · `area` with `kind="line"`. Only a line chart has an area under it to fill, so `area` on a bar, donut or radar chart changes nothing. (held by: check)
+
+Keyboard:
+
+- Tab: Skips the chart, which is hidden from assistive tech and never a stop, and moves focus to Show as table. With the table shown, Tab goes on to the table's scroll region, its only stop: it has no sort buttons or checkboxes.
+- Enter: On Show as table, shows the table under the button, or hides it again. The button says which (expanded or collapsed), and focus stays on it either way.
+- Space: On Show as table, does what Enter does, when the key is released: the table shows or hides, and focus stays on the button.
+- ArrowLeft: With the table shown and its scroll region focused, scrolls the table left when it is wider than the panel. Focus stays on the region.
+- ArrowRight: With the table shown and its scroll region focused, scrolls the table right when it is wider than the panel. Focus stays on the region.
+
 Page: /docs/components/chart-panel.md
 
 ### ChatDock
@@ -1583,6 +2134,14 @@ Requires: A ChatThread with className="min-h-0 flex-1" as the child, so the thre
 - `className: string` Merged with the dock classes. When Tailwind utility classes clash, the later one wins: this is where a different size or offset goes.
 - `ref: Ref<HTMLElement>` The section element.
 
+Keyboard:
+
+- Tab: Moves through the dock in order: the actions you pass, Minimize (when onMinimizedChange is given), Close, the controls in the thread, then the footer. The dock is the last thing on the page, so Tab from the page reaches it last, and from its last control Tab goes on out: the dock traps nothing. While minimized, only the header controls are stops.
+- Ctrl+J: Opens the dock and puts focus in its text box, or on its title when the footer has none. Pressed again while it is open, closes it: focus goes back to where it was before the dock opened if focus was in the dock, and otherwise stays where it is. On a minimized dock, restores it and puts focus in the text box. Works from anywhere, a text field included, except inside a modal dialog or in a field whose own handler already used the key; shortcut set to false turns it off. Cmd+J on a Mac.
+- Escape: With focus inside the dock, closes it and returns focus to the element that had it before the dock opened. An Escape something inside already used is left to it: in a busy PromptInput it stops the reply instead, and in a menu or list opened from the dock it closes only that.
+- Enter: On Minimize, folds the dock down to its header and keeps focus on the same button, now named Restore; on Restore, opens the body again and puts focus in the text box. On Close, closes the dock and returns focus to the element that had it before the dock opened. In the thread and the footer, Enter belongs to the controls you put there.
+- Space: On Minimize, Restore or Close, does what Enter does, when the key is released, and focus moves the same way.
+
 Page: /docs/components/chat-dock.md
 
 ### ChatThread
@@ -1603,6 +2162,18 @@ Requires: ChatMessage children, so the thread can announce each finished reply.
 - `jumpLabel: string = 'Jump to latest'` The jump button's words.
 - `className: string` Goes on the root. Give the thread a height here.
 
+Keyboard:
+
+- Tab: Moves focus to the log first, then through any links or buttons inside the messages, then to Jump to latest while it shows (only when you have scrolled up from the end). Nothing in the thread takes focus on its own while replies stream in.
+- ArrowUp: With the log focused, scrolls it up a line. Away from the end, the thread stops following new content and Jump to latest appears; focus stays on the log.
+- ArrowDown: With the log focused, scrolls it down a line. Back at the end, the thread follows new content again and Jump to latest goes away; focus stays on the log.
+- PageUp: With the log focused, scrolls it up by a screenful; focus stays on the log, and Jump to latest appears once you are away from the end.
+- PageDown: With the log focused, scrolls it down by a screenful; focus stays on the log.
+- Home: With the log focused, scrolls to the first message; focus stays on the log, and Jump to latest appears.
+- End: With the log focused, scrolls to the newest message, and the thread follows new content again; focus stays on the log.
+- Enter: On Jump to latest, scrolls the log to the newest message and moves focus to the log itself, since the button goes away at the end. The thread then follows new content again.
+- Space: On Jump to latest, does what Enter does, when the key is released: the log scrolls to the newest message and focus moves to the log.
+
 Page: /docs/components/chat-thread.md
 
 ### CheckoutForm
@@ -1622,6 +2193,17 @@ import { CheckoutForm, DELIVERY_OPTIONS } from 'src/components/organisms/checkou
 - `locale: string = 'en-IE'` Passed to formatMoney.
 - `className: string` Merged with the root classes. Later Tailwind utilities win.
 - `ref: Ref<HTMLDivElement>` The root.
+
+Keyboard:
+
+- Tab: Moves through the current step's form in order: the error summary entries after a failed Continue, the step's fields, then Back (from the second step on) and Continue, or Place order on the last step. The delivery options are one stop, on the chosen option or else the first. The step heading and the summary box take focus only when the form sends it there, and the order summary beside the form has no stops.
+- Enter: In a text field or on Continue, checks the step's fields: if one fails, focus moves to the error summary; if they pass, the next step shows with focus on its heading, and on the last step the order is placed. On Back, the previous step shows with focus on its heading. On an error summary entry, focus moves to that field. On a country field, opens its list. On a delivery option or the billing checkbox, nothing happens, as on native radios and checkboxes. While an order is being placed, and once it is placed, Back and Place order do nothing.
+- Space: On Continue, Place order or Back, does what Enter does, when the key is released. On the billing checkbox, ticks or clears it: cleared, the billing address fields appear right after it; ticked again, they are taken away. Focus stays on the checkbox. On a delivery option, chooses it. On a country field, opens its list. On an error summary entry, which is a link, Space scrolls the page instead.
+- ArrowDown: In the delivery options, moves focus to the next option and chooses it, wrapping from the last to the first; the total updates. On a country field, opens its list.
+- ArrowUp: In the delivery options, moves focus to the previous option and chooses it, wrapping from the first to the last; the total updates. On a country field, opens its list.
+- ArrowRight: In the delivery options, moves focus to the next option and chooses it, as ArrowDown does.
+- ArrowLeft: In the delivery options, moves focus to the previous option and chooses it, as ArrowUp does.
+- Escape: In an open country list, closes it without changing the country and returns focus to the country field.
 
 Page: /docs/components/checkout-form.md
 
@@ -1644,6 +2226,18 @@ import { CommandPalette, filterCommands, groupCommands } from 'src/components/or
 - `emptyMessage: string = 'No matching commands'` Shown when nothing matches the search.
 - `filter: (commands: readonly Command[], query: string) => Command[] = filterCommands` Your own matching and ranking. Gets every command and the query, returns the ones to show in order; groups follow that order. The docs site search uses it to rank with the same scorer as the MCP server.
 - `ref: Ref<HTMLInputElement>` The search field, while the palette is open.
+
+Keyboard:
+
+- Tab: With the palette open, focus is in the search field and Tab keeps it there: the field is the only stop, the commands are reached with the arrow keys, and the page behind is inert. The palette has no trigger of its own; Ctrl+K or your own button opens it.
+- Ctrl+K: Opens the palette from anywhere on the page, with focus in an empty search field. Pressed again while it is open, closes it without running anything, and focus returns to where it was before the palette opened. A field whose own handler already used the key keeps it, and shortcut set to false turns it off. Cmd+K on a Mac.
+- A–Z: Typed into the search field, narrows the list to commands whose label, group or keywords hold every word typed, and highlights the first match. The number of commands left is announced; focus stays in the field.
+- ArrowDown: Highlights the next command, wrapping from the last to the first, and scrolls it into view. Focus stays in the search field, and a screen reader reads the highlighted command.
+- ArrowUp: Highlights the previous command, wrapping from the first to the last, and scrolls it into view. Focus stays in the search field, and a screen reader reads the highlighted command.
+- Home: Highlights the first command in the list, while there is one; focus stays in the search field, and the text cursor does not move.
+- End: Highlights the last command in the list, while there is one; focus stays in the search field, and the text cursor does not move.
+- Enter: Runs the highlighted command: the palette closes, focus goes back to where it was before the palette opened, and only then does the command run, so a command that moves focus keeps that move. With no matching commands, nothing happens.
+- Escape: Closes the palette without running anything and returns focus to whatever opened it: your button, or the control that held focus when Ctrl+K was pressed.
 
 Page: /docs/components/command-palette.md
 
@@ -1670,6 +2264,14 @@ Requires: A Toaster at the root, as every overlay needs: Delete asks in an Alert
 - `emptyLevel: 2 \| 3 \| 4 = 3` The empty state's heading level.
 - `className: string` Merged with the root classes. When Tailwind utility classes clash, the later one wins.
 - `ref: Ref<HTMLDivElement>` The root div.
+
+Keyboard:
+
+- Tab: Moves through each comment in order: its Reply, Edit and Delete buttons (each only where turned on), then its replies the same way, then the new-comment box and its submit button. An open reply box sits under its comment, and an open edit box takes the comment's place. A submit button is skipped while its box is empty.
+- Enter: On Reply or Edit, opens a box for it and puts focus in its text field; Edit fills it with the comment's text. On Delete, opens a dialog that asks first, with focus on Keep comment; on Delete comment there, focus returns to the comment's Delete button, or to the page toasts or the main region once that button is gone. On a submit button, sends the text. On Cancel, closes the box. When a reply or edit box closes, by Cancel or by sending, focus is not moved on purpose and drops to the page. In a text field, Enter starts a new line and never sends.
+- Space: On any of these buttons, does what Enter does on it, when the key is released. In a text field it types a space.
+- Ctrl+Enter: In any comment box, sends it, the same as its submit button; nothing is sent while the box is empty or a send is still pending. Cmd+Enter on a Mac. Once the send succeeds, the new-comment box empties and keeps focus, while a reply or edit box closes and focus drops to the page.
+- Escape: In the delete dialog, closes it without deleting and returns focus to the comment's Delete button. In a comment box, Escape does nothing.
 
 Page: /docs/components/comment-thread.md
 
@@ -1701,6 +2303,14 @@ import { DataTable, sortRows } from 'src/components/organisms/data-table/DataTab
 - `className: string` Goes on the table element.
 - `ref: Ref<HTMLTableElement>` Points at the table element.
 
+Keyboard:
+
+- Tab: Moves focus to the scroll region around the table first (always a stop, so a table wider than the screen can be scrolled), then through the header: Select all rows when rows are selectable, then each sortable column button, left to right; then each row checkbox, top to bottom. Plain headers and cells are not stops, though a link or button you render in a cell is.
+- Enter: On a sort button, sorts the rows by that column, ascending first, and flips the direction on the next press; the new order is announced and focus stays on the button. On a checkbox, nothing happens, as on a native checkbox.
+- Space: On a sort button, sorts as Enter does, when the key is released. On a row checkbox, selects or clears that row; on Select all rows, selects every row shown, or clears them all when every one is already selected. The selected count is announced and focus stays on the checkbox.
+- ArrowLeft: With the scroll region focused, scrolls the table left when it is wider than the region. Focus stays on the region.
+- ArrowRight: With the scroll region focused, scrolls the table right when it is wider than the region. Focus stays on the region.
+
 Page: /docs/components/data-table.md
 
 ### Dialog
@@ -1724,6 +2334,14 @@ import { Dialog, DialogClose, DialogContent, DialogFooter, DialogTrigger } from 
 - `ref (Trigger): Ref<HTMLButtonElement>` The trigger button.
 - `asChild (Close): boolean` Uses its single child as a control that closes the dialog.
 - `className (Footer): string` Added to the root classes. Where two Tailwind utility classes clash, the later one wins.
+
+Keyboard:
+
+- Tab: On the trigger, the trigger takes focus like any button. Once open, focus is already inside the dialog, on its first field or button, and Tab moves to the next control in it, looping from the last back to the first; the page behind is inert and never takes focus.
+- Shift+Tab: Moves focus to the previous control inside the open dialog, looping from the first to the last.
+- Enter: On the trigger, opens the dialog and moves focus to its first field or button. Inside the dialog it acts on the focused control: it presses a button (the close button closes the dialog and returns focus to the opener) or, in a form field, submits the form.
+- Space: On the trigger, opens the dialog and moves focus to its first field or button, as Enter does. Inside, it presses the focused button or ticks the focused checkbox; in a text field it types a space.
+- Escape: Closes the dialog and returns focus to whatever opened it: the trigger, or the control that held focus when the dialog opened (a shortcut or another button). If that control is gone, focus goes to the trigger, else to the page toasts or the main region, never to the page body.
 
 Page: /docs/components/dialog.md
 
@@ -1749,6 +2367,12 @@ import { Footer } from 'src/components/organisms/footer/Footer'
 - `renderLink: (props: LinkRenderProps) => ReactNode = a plain anchor` Internal links only. An external link always renders through the Link atom. Pass your router's link component here, mapping href to its own prop and passing className through.
 - `className: string` Merged with the root classes. Later Tailwind utilities win. The side spacing is the page gutter, --page-gutter (1rem unless a shell sets it). The wordmark and the backdrop ignore it.
 - `ref: Ref<HTMLElement>` The footer element.
+
+Keyboard:
+
+- Tab: Moves through the brand when it holds a link, then each group's links, group by group, then whatever the aside and the legal line hold. When the link section is under 28rem wide the groups become an accordion: Tab stops on each group's button, and on the links of open groups only. The wordmark and the backdrop are never stops.
+- Enter: On a link, follows it. On a group's button, opens the group's links or folds them away again; focus stays on the button, and an opened group's links come next in the Tab order.
+- Space: On a group's button, does what Enter does, when the key is released: the group opens or folds and focus stays on the button. On a link, Space scrolls the page instead, as on any link.
 
 Page: /docs/components/footer.md
 
@@ -1796,6 +2420,17 @@ Requires: For column changes, a parent that holds columns in state too and saves
 - `applyKanbanColumnAdd(): (columns, afterColumnId, column) => columns` The parent's half of onColumnAdd: the columns with the new one after afterColumnId, or first when that's null.
 - `applyKanbanColumnDelete(): (items, columnId, moveCardsTo, { getColumnId, setColumnId }) => T[]` The items half of onColumnDelete: the column's cards moved to the end of moveCardsTo, or removed when it's null. Remove the column from columns yourself.
 
+Keyboard:
+
+- Tab: Moves through the Board and Table switch when tableColumns is given, then column by column: the header's Add column and column options buttons, each card's own link or button followed by its Move control, then the column's Add card button. While a card is lifted, Tab cancels the move instead: the card goes back and focus stays on its Move control. During a first load the empty track is the one stop, so it can still be scrolled. In the Table view, Tab moves through the table and each card's column field instead.
+- Enter: On a Move control, opens its menu of the other columns with focus on the first item; while the card is lifted, drops it where it is shown, the drop is announced and focus stays on its Move control. On a column's options button, opens its menu: Edit, Move left, Move right and Delete, each only when turned on. On a menu item, runs it and closes the menu: Move to puts the card at the end of that column, with focus on its Move control there; Move left and Move right move the column and keep focus on its options button; Edit opens a dialog that returns focus to that button; Delete asks first, then moves focus to the next column's options button, or the previous one's. On Add card and Add column, runs them.
+- Space: On a Move control, lifts the card for a keyboard drag, announces where it is, and keeps focus on the control; while it is lifted, Space drops it, as Enter does. On a column's options button or a menu item, does what Enter does. On the Board and Table switch, selects the focused view.
+- ArrowUp: While a card is lifted, moves it up one place in its column; the new place is announced and focus stays on its Move control. In an open menu, moves focus to the previous item. On the Board and Table switch, selects the other view.
+- ArrowDown: While a card is lifted, moves it down one place in its column; the new place is announced and focus stays on its Move control. With nothing lifted, on a Move control or a column options button, opens its menu with focus on the first item. In an open menu, moves focus to the next item. On the Board and Table switch, selects the other view.
+- ArrowLeft: While a card is lifted, moves it into the column to its left, at the nearest place; the new place is announced and focus stays on its Move control. On the Board and Table switch, selects the other view.
+- ArrowRight: While a card is lifted, moves it into the column to its right, at the nearest place; the new place is announced and focus stays on its Move control. On the Board and Table switch, selects the other view.
+- Escape: While a card is lifted, cancels the move: the card goes back where it was, the cancel is announced, and focus stays on its Move control. In a card's or a column's menu, closes the menu and returns focus to the Move control or options button that opened it. In a column dialog, closes it without saving and returns focus to the column's options button.
+
 Page: /docs/components/kanban-board.md
 
 ### KnowledgeGraph
@@ -1823,6 +2458,12 @@ Requires: WebGL 2 for the map. Without it the component shows its note list as b
 - `className: string` Merged with the root's classes.
 - `ref: Ref<HTMLDivElement>` Passed through to the root div.
 
+Keyboard:
+
+- Tab: Moves through whatever you pass in aside, then Reset view on the map, then Open on the callout while a note is active and onOpen is given, then one button per note in the note list. The list is visually hidden while the map shows (it is the keyboard and screen reader route), so focus on it is not seen; without WebGL it is the visible view. The canvas and the hub are never stops.
+- Enter: On a note in the list, calls onSelect with that note; the map flies to it and marks it active once you pass it back as focusId. Focus stays on the note's button. On Reset view, clears the selection (onSelect gets null) and flies the map back to the overview; focus stays on the button. On Open, calls onOpen with the active note.
+- Space: On a note, Reset view or Open, does what Enter does on it, when the key is released.
+
 Page: /docs/components/knowledge-graph.md
 
 ### NavRail
@@ -1842,6 +2483,13 @@ Requires: The root TooltipProvider (AppShell and DemoLayout mount it).
 - `renderLink: (props: LinkRenderProps) => ReactNode = a plain anchor` Pass your router's link component here. Map href to its own prop, and pass className, aria-current and onClick through. Return one element, or the item loses its tooltip.
 - `className: string` Added to the root classes. Where two Tailwind utility classes clash, the later one wins.
 - `ref: Ref<HTMLElement>` The nav element.
+
+Keyboard:
+
+- Tab: Moves through whatever you pass in header, then each item from top to bottom, then the footer items. The item with focus shows its label in a tooltip to its right.
+- Enter: On a link item, follows it. On a button item, runs its onSelect, and focus stays on the item.
+- Space: On a button item, runs its onSelect when the key is released, as Enter does; focus stays on the item. On a link item, Space scrolls the page instead, as on any link.
+- Escape: Hides the focused item's tooltip; focus stays on the item.
 
 Page: /docs/components/nav-rail.md
 
@@ -1864,6 +2512,18 @@ import { Navbar } from 'src/components/organisms/navbar/Navbar'
 - `className: string` Added to the root classes. Where two Tailwind utility classes clash, the later one wins.
 - `ref: Ref<HTMLElement>` The header element.
 
+Keyboard:
+
+- Tab: Moves through the brand, then each link and menu button in the bar, then the actions. When the bar is narrower than collapseBelow, the links are hidden and the menu button after the actions takes their place. With the menu sheet open, Tab stays inside it, looping through its links, the menuFooter content and Close.
+- Shift+Tab: Moves focus back through the bar the same way. In the open menu sheet it loops from the first link back to Close, never out to the page.
+- Enter: On a link, follows it. On a menu's button in the bar, opens its dropdown with focus on the first entry; on an entry, follows that link, and the dropdown closes with focus back on its button. On the menu button, opens the menu sheet with focus on its first link. A link followed from the sheet closes it, and focus returns to the menu button.
+- Space: On a menu's button or the menu button, opens it as Enter does. On a dropdown entry, follows its link. On a plain link, Space scrolls the page instead, as on any link.
+- ArrowDown: On a menu button in the bar, opens its dropdown with focus on the first entry. In an open dropdown, moves focus to the next entry, stopping at the last.
+- ArrowUp: In an open dropdown, moves focus to the previous entry, stopping at the first.
+- Home: In an open dropdown, moves focus to its first entry.
+- End: In an open dropdown, moves focus to its last entry.
+- Escape: In an open dropdown, closes it and returns focus to its button. In the open menu sheet, closes the sheet and returns focus to the menu button.
+
 Page: /docs/components/navbar.md
 
 ### NewsletterForm
@@ -1885,6 +2545,12 @@ import { NewsletterForm } from 'src/components/organisms/newsletter-form/Newslet
 - `headingLevel: 2 \| 3 \| 4 = 3` The level of the error summary heading and the success heading. Make it one below the heading of the section the form sits in.
 - `className: string` Added to the root element.
 - `ref: Ref<HTMLDivElement>` Passed to the root element, which stays on the page when the success message replaces the form.
+
+Keyboard:
+
+- Tab: Moves to the error summary entry, once a failed submit shows it, then the email field, then the submit button, which a screen reader reads with the consent line as its description. Once subscribed, the form is replaced by a message with no stops.
+- Enter: In the field or on the submit button, submits the address. A failed check moves focus to the error summary; success replaces the form and moves focus to the success heading, unless focus had already left the form, when it stays where it is and the success is announced instead. While a submit is pending, nothing happens. On the error summary entry, focus moves to the field.
+- Space: On the submit button, submits as Enter does, when the key is released. On the error summary entry, which is a link, Space scrolls the page instead. In the field it types a space.
 
 Page: /docs/components/newsletter-form.md
 
@@ -1911,6 +2577,12 @@ import { ProductCard, ProductGrid } from 'src/components/organisms/product-card/
 - `className (Grid): string` Merged with the list's own classes. Later Tailwind utilities win.
 - `ref (Grid): Ref<HTMLUListElement>` Points at the list element.
 
+Keyboard:
+
+- Tab: Moves to the product's name link (its focus ring is drawn round the whole card), then to Add to cart when onAddToCart is given, then on to the next card. A sold-out product's button is disabled and skipped.
+- Enter: On the name link, follows it to the product. On Add to cart, runs onAddToCart with the product; focus stays on the button.
+- Space: On Add to cart, does what Enter does, when the key is released, and focus stays on the button. On the name link, Space scrolls the page instead, as on any link.
+
 Page: /docs/components/product-card.md
 
 ### Sheet
@@ -1933,6 +2605,14 @@ import { Sheet, SheetClose, SheetContent, SheetTrigger } from 'src/components/or
 - `ref (Content): Ref<HTMLDivElement>` The element with the role dialog.
 - `ref (Trigger): Ref<HTMLButtonElement>` The trigger button.
 - `asChild (Close): boolean` Uses its single child as a control that closes the sheet.
+
+Keyboard:
+
+- Tab: On the trigger, the trigger takes focus like any button. Once open, focus is already inside the sheet, on the first control in its body (or on Close when the body has none), and Tab moves to the next control, ending on Close and then looping back to the first; the page behind is inert and never takes focus.
+- Shift+Tab: Moves focus to the previous control inside the open sheet, looping from the first back to Close.
+- Enter: On the trigger, opens the sheet from its side of the screen and moves focus to its first control. Inside the sheet it acts on the focused control: on Close it closes the sheet and returns focus to whatever opened it; in a form field it submits the form.
+- Space: On the trigger, opens the sheet and moves focus inside, as Enter does. Inside, it presses the focused button or ticks the focused checkbox; in a text field it types a space.
+- Escape: Closes the sheet and returns focus to whatever opened it: the trigger, or the control that held focus when the sheet opened. If that control is gone, focus goes to the trigger, else to the page toasts or the main region, never to the page body.
 
 Page: /docs/components/sheet.md
 
@@ -1970,6 +2650,18 @@ Requires: A height when the page scrolls inside a container: it is sticky at the
 - `aria-labelledby / aria-describedby: —` Left out on purpose. The title and description are the only source of the name and description.
 - `...rest: Omit<HTMLAttributes<HTMLElement>, 'title'>` Every other native attribute, onto the aside.
 
+Keyboard:
+
+- Tab: When the panel opens, focus is on its heading, so Tab goes on to the first control in its body, then the footer, then out into the page: the panel traps nothing. The resize handle, the actions you pass and Close come before the heading, so Shift+Tab reaches them.
+- Shift+Tab: From the heading, moves focus back to Close, then the actions you pass, then the resize handle on the panel edge, then out into the page before the panel.
+- Enter: On Close, closes the panel and returns focus to whatever opened it. On the actions and the controls in the body and footer, does what that control does.
+- Space: On Close, closes the panel when the key is released and returns focus to whatever opened it, as Enter does. On the other controls, does what that control does.
+- Escape: With focus anywhere inside the panel, closes it and returns focus to whatever opened it. An Escape that closes a menu or list opened from inside the panel closes only that, and with closeOnEscape set to false Escape leaves the panel open and focus where it is.
+- ArrowLeft: On the resize handle, widens the panel by 32 pixels, or 128 with Shift, up to maxWidth (960 by default). Focus stays on the handle, whose value gives the new width. In a right-to-left page it narrows the panel instead.
+- ArrowRight: On the resize handle, narrows the panel by 32 pixels, or 128 with Shift, down to minWidth (360 by default). Focus stays on the handle, whose value gives the new width. In a right-to-left page it widens the panel instead.
+- Home: On the resize handle, sets the panel to its narrowest, minWidth (360 pixels by default). Focus stays on the handle.
+- End: On the resize handle, sets the panel to its widest, maxWidth (960 pixels by default). Focus stays on the handle.
+
 Page: /docs/components/side-panel.md
 
 ### Sidebar
@@ -1993,6 +2685,16 @@ import { SIDEBAR_WIDTH, Sidebar } from 'src/components/organisms/sidebar/Sidebar
 - `className: string` Added to the root classes. Where two Tailwind utility classes clash, the later one wins. className="border-e-0" turns off the inline-end border, where nothing sits beside the Sidebar (in a Sheet, or when your layout draws the line itself). With a resize handle, keep at least 8px of end padding (the Sidebar sets pe-2 itself; more is fine) so the handle never covers an action, and scroll a tall Sidebar from a parent, not with overflow on the Sidebar itself: the handle would scroll away with the items.
 - `id: string` The nav's id, which the resize handle's aria-controls names. One is generated when you give none.
 - `ref: Ref<HTMLElement>` The nav element.
+
+Keyboard:
+
+- Tab: Moves through whatever you pass in header, then each group in turn: its title when the group can fold, and its action; then each item's link, its action and its fold toggle (named "<label> items"); then the group footer. Items in a folded group or under a folded item are skipped. Then the footer, and last the resize handle when onWidthChange is given.
+- Enter: On an item, follows its link. On a group's title or an item's fold toggle, folds or unfolds it; focus stays on the button, and unfolded items come next in the Tab order.
+- Space: On a group's title or a fold toggle, folds or unfolds it as Enter does, when the key is released; focus stays on the button. On an item's link, Space scrolls the page instead, as on any link.
+- ArrowLeft: On the resize handle, narrows the sidebar by 16 pixels, or 64 with Shift, down to minWidth (200 by default). Focus stays on the handle, whose value gives the new width. In a right-to-left page it widens the sidebar instead.
+- ArrowRight: On the resize handle, widens the sidebar by 16 pixels, or 64 with Shift, up to maxWidth (400 by default). Focus stays on the handle, whose value gives the new width. In a right-to-left page it narrows the sidebar instead.
+- Home: On the resize handle, sets the sidebar to its narrowest, minWidth (200 pixels by default). Focus stays on the handle.
+- End: On the resize handle, sets the sidebar to its widest, maxWidth (400 pixels by default). Focus stays on the handle.
 
 Page: /docs/components/sidebar.md
 
@@ -2024,5 +2726,17 @@ Requires: A height. It is 24rem by default; set another with className (h-[32rem
 - `clear (TerminalHandle): () => void` Clears the screen and the scrollback, keeping the line the cursor is on.
 - `focus (TerminalHandle): () => void` Moves keyboard focus into the terminal.
 - `fit (TerminalHandle): () => void` Fits the grid to the frame now. Resizing already does this.
+
+Keyboard:
+
+- Tab: From the page, moves focus into the terminal in page order. Inside a live terminal, Tab goes to the program (for completion, say) and focus stays put. With readOnly set, Tab moves focus on to the next stop, as anywhere on the page.
+- Ctrl+Shift+L: Moves focus out of the terminal to the next tab stop in the dialog it sits in, or else in the page, wrapping to the first stop after the last. This is the way out while Tab and Escape belong to the program. Ctrl on a Mac as well, not Cmd.
+- Escape: Goes to the program, and focus stays in the terminal. With readOnly set it is left to the page instead: inside a dialog, for instance, Escape closes the dialog and focus returns to what opened it.
+- Enter: Sends a carriage return to the program through onData; focus stays in the terminal. With readOnly set, nothing is sent.
+- Shift+Enter: Sends the same carriage return as Enter, unless shiftEnter is newline, when it sends ESC then a carriage return: a new line in chat programs such as Claude Code. Focus stays in the terminal; with readOnly set, nothing is sent.
+- Ctrl+C: With text selected, copies it to the clipboard and clears the selection, so a second Ctrl+C interrupts. With nothing selected, it goes to the program as an interrupt. Focus stays in the terminal. Ctrl on a Mac as well.
+- Ctrl+Shift+C: Copies the selection to the clipboard and keeps it selected. With nothing selected it does nothing, and the browser's developer tools do not open. Focus stays in the terminal.
+- Ctrl+V: Pastes the clipboard: the browser pastes and the text reaches the program through onData. A program that wants a literal Ctrl+V never gets it, and with readOnly set nothing is pasted. Focus stays in the terminal.
+- Ctrl+Shift+V: Pastes the clipboard into the program, the same as Ctrl+V; with readOnly set nothing is pasted. Focus stays in the terminal.
 
 Page: /docs/components/terminal.md

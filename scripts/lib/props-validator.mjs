@@ -27,8 +27,13 @@
 // - With a `...rest` row of native attributes, an event handler or a standard HTML attribute is
 //   accepted; one the rest type names in its Omit<> is not. With a `...rest` row of a Radix
 //   component's props, any other prop is accepted (the Radix surface is not in the manifest).
+// - Combinations (`combos` in the manifest, scripts/lib/combos.mjs): every one marked `check`, and
+//   every one the types hold, since this check exists for code that is never type-checked. Only
+//   what can be read for certain is reported: `loading={saving}` beside `asChild` is not.
 import ts from 'typescript'
 import { DOCS_SITE } from './agent-docs.mjs'
+import { breaks, CHECKED, comboTargets, comboTitle, ENFORCED_SENTENCE } from './combos.mjs'
+import { TAG } from './rules.mjs'
 import { parseRowName, resolvePart } from './component-props.mjs'
 
 /** Always accepted on any component: React's own props, and attributes every DOM wrapper takes. */
@@ -164,10 +169,33 @@ export function buildIndex(manifest) {
       const main = name === entry.name && (entry.closed === true || spec.rest?.open === 'native')
       spec.checkUnknown = (single || main) && !unresolved && spec.rest?.open !== 'any'
       spec.namedByFormField = (entry.namedByFormField ?? []).includes(name)
+      spec.combos = []
       index.set(name, spec)
+    }
+    // The combinations each export is held to, with the traits they are read against.
+    const traits = new Map((entry.traits ?? []).map(trait => [trait.id, trait]))
+    for (const combo of (entry.combos ?? []).filter(combo => CHECKED.has(combo.enforcedBy))) {
+      for (const name of comboTargets(combo, traits, entry.name)) specs[name]?.combos.push({ combo, traits })
     }
   }
   return index
+}
+
+/** An attribute's value as the combination check reads it: the literal as a string (`'link'`,
+ *  `'3'`, `'true'` for a bare attribute or `{true}`), or null for anything computed. */
+export function attributeLiteral(attribute) {
+  const initializer = attribute.initializer
+  if (!initializer) return 'true'
+  if (ts.isStringLiteral(initializer)) return initializer.text
+  if (!ts.isJsxExpression(initializer) || !initializer.expression) return null
+  let node = initializer.expression
+  while (ts.isParenthesizedExpression(node)) node = node.expression
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text
+  if (ts.isNumericLiteral(node)) return String(Number(node.text))
+  if (node.kind === ts.SyntaxKind.TrueKeyword) return 'true'
+  if (node.kind === ts.SyntaxKind.FalseKeyword) return 'false'
+  if (ts.isIdentifier(node) && node.text === 'undefined') return 'undefined'
+  return null
 }
 
 /** True when an import specifier is Division DS: a component path (`components/atoms|molecules|
@@ -226,6 +254,10 @@ function literalValues(initializer) {
   return collect(initializer.expression)
 }
 
+/** The AGENTS.md rule a `missing-label` finding breaks. The other props findings break the
+ *  component's prop contract (its page's Props and Combinations), which has no rule address. */
+export const MISSING_LABEL_ADDRESS = 'division-ds#formfield-wraps-controls'
+
 export function scriptKind(path) {
   if (/\.tsx$/.test(path)) return ts.ScriptKind.TSX
   if (/\.jsx$/.test(path)) return ts.ScriptKind.JSX
@@ -235,7 +267,9 @@ export function scriptKind(path) {
 
 /**
  * Every props violation in one file: `{ path, line, column, rule, component, prop, found, fix }`.
- * `rule` is 'unknown-prop', 'invalid-value' or 'missing-label' (a control FormField names, with no label and no FormField around it). `index` comes from `buildIndex`.
+ * `rule` is 'unknown-prop', 'invalid-value', 'missing-label' (a control FormField names, with no
+ * label and no FormField around it) or 'combination' (props the manifest's `combos` forbid
+ * together, or one without the prop it needs). `index` comes from `buildIndex`.
  */
 export function findPropViolations(text, path, index) {
   const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, scriptKind(path))
@@ -287,11 +321,33 @@ export function findPropViolations(text, path, index) {
         line: at.line + 1,
         column: at.character + 1,
         rule: 'missing-label',
+        address: MISSING_LABEL_ADDRESS,
         component: tag,
         prop: 'label',
         found: `<${tag}>`,
         fix: `${tag} has no name: give it a label, or put it in a FormField, which names it. See ${spec.docs}.`,
       })
+    }
+    // Combinations. A spread can pass anything, so an element with one is not judged.
+    if (spec.combos.length && !attributes.some(a => ts.isJsxSpreadAttribute(a))) {
+      const written = new Map(attributes.filter(ts.isJsxAttribute).map(a => [a.name.getText(source), attributeLiteral(a)]))
+      for (const { combo, traits } of spec.combos) {
+        if (!breaks(combo, traits, written)) continue
+        const at = source.getLineAndCharacterOfPosition(element.getStart(source))
+        // The fix, on one line, when it is short enough to read in a terminal.
+        const right = (combo.example?.right ?? '').trim().replace(/\s*\n\s*/g, ' ')
+        const instead = right && right.length <= 160 ? ` Instead: ${right}` : ''
+        violations.push({
+          path,
+          line: at.line + 1,
+          column: at.character + 1,
+          rule: 'combination',
+          component: tag,
+          prop: combo.subject,
+          found: `<${tag}> ${TAG[combo.level]} · ${comboTitle(combo).replace(/`/g, '')}`,
+          fix: `${combo.note}${combo.enforcedBy === 'types' ? ` ${ENFORCED_SENTENCE.types}` : ''}${instead} See Combinations on ${spec.docs}.`,
+        })
+      }
     }
     const known = [...spec.props.keys()]
     for (const attribute of element.attributes.properties) {
@@ -350,6 +406,6 @@ export function findPropViolations(text, path, index) {
   return violations.sort((a, b) => a.line - b.line || a.column - b.column)
 }
 
-export function formatPropViolation({ path, line, column, rule, found, fix }) {
-  return `${path}:${line}:${column}  [${rule}] ${found}\n      ${fix}`
+export function formatPropViolation({ path, line, column, rule, address, found, fix }) {
+  return `${path}:${line}:${column}  [${rule}] ${found}${address ? ` (rule ${address})` : ''}\n      ${fix}`
 }

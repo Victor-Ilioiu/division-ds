@@ -3,7 +3,7 @@
   "name": "rating",
   "type": "registry:item",
   "title": "Rating",
-  "description": "Rating. Best for: Showing or collecting a score out of five.",
+  "description": "Rating. Best for: Showing or collecting a score out of five, such as a product review.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "radix-ui@^1.6.7",

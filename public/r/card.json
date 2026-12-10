@@ -3,7 +3,7 @@
   "name": "card",
   "type": "registry:item",
   "title": "Card",
-  "description": "Card. Best for: Grouping related content on one surface, or one item in a grid whose whole surface is one link.",
+  "description": "Card. Best for: Related content with a title, a body and actions, grouped on one surface.",
   "dependencies": [
     "react@^19.2.8"
   ],

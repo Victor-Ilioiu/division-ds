@@ -2,10 +2,22 @@
 
 > A single choice from a list, shown in a portalled listbox (a pop-up list rendered at the top level of the page, so nothing around it can clip it). Options come in as an array instead of as children, because the trigger, the panel and the look of each row are decisions the system makes once, not per use.
 
-- **Best for:** One choice from a list of about five options or more: a country, a time zone, a currency.
-- **Not for:** Several values: use MultiSelect. Fewer than about five options: use Radio.
+- **Other names:** Single select
 - Atom. Source: `src/components/atoms/select/Select.tsx`
 - Rendered docs page: `/components/select`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · One choice from a list of about five options or more, such as a country, a time zone or a currency.
+- **SHOULD NOT** · Several values at once. Use [MultiSelect](multi-select.md) instead when the person can pick more than one value, or none.
+- **SHOULD NOT** · Fewer than about five options. Use [Radio](radio.md) instead when the options are few enough to show all at once.
+
+### Similar components
+
+- Use [DropdownMenu](dropdown-menu.md) instead when the list holds actions to run, not a value for the form to keep.
 
 ## Import
 
@@ -42,6 +54,52 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `aria-describedby` | `string` |  | The ids of the help and error text, set on the trigger so a screen reader reads them with it. FormField sets it. |
 | `triggerProps` | `Omit<ComponentPropsWithoutRef<'button'>, 'aria-label' \| 'aria-invalid' \| 'className'>` |  | Extra props for the visible trigger button, e.g. data-testid. These are separate from the top-level rest, which goes to Radix’s Root (value, onValueChange, disabled, required, name, dir, form…) and never reaches an element on the page. aria-label and aria-invalid are typed away instead of being quietly overridden at runtime, because label and invalid already decide those. |
 | `...rest` | `Omit<Select.Root props, 'children'>, minus every aria-* key and data-testid` |  | Radix’s Root control props only. Every aria-* attribute and data-testid are typed away at the top level, because Root renders no element on the page, and anything that lands there vanishes with no error anywhere. Send them through triggerProps instead. children is typed away because this component renders its own Trigger and Portal. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `inputSize`
+
+The trigger's height and text step, the same as Input's so a select and a field line up.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `md` (default) | 40px tall with 14px text: the everyday height. | Forms, dialogs and most page content. |
+| `sm` | 32px tall with 12px text: the compact height. | Filter bars, toolbars, table rows and other dense layouts. |
+| `lg` | 48px tall with 16px text: the prominent height. | A single main task on a sparse page, like a sign-in form or a hero search. |
+
+### On or off
+
+Boolean props, off by default unless the props table says otherwise.
+
+| Prop | When true | Use when |
+|---|---|---|
+| `iconInTrigger` | Repeats the chosen row's icon in the trigger, before its label, still hidden from screen readers. | People recognise the option by its icon, like a country's flag. Leave it off for decorative icons. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `invalid` (boolean): The value has a problem: sets aria-invalid and shows the invalid border. FormField sets it from its error.
+- `disabled` (boolean): Turned off: it can not be used, and assistive tech says it is unavailable. Say why in text nearby.
+- `required` (boolean): The form can not be sent without a value: sets aria-required, so a screen reader says so.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to the trigger; a disabled Select is skipped. While the list is open Tab does nothing, so focus stays in the list until you pick an option or press Escape. |
+| `Enter` | On the trigger, opens the list and moves focus into it, onto the selected option, or the first enabled one when nothing is selected. In the list, selects the highlighted option, closes the list and puts focus back on the trigger. |
+| `Space` | On the trigger, opens the list, the same as Enter. In the list, selects the highlighted option, closes the list and puts focus back on the trigger. Within a second of a typed letter, Space is part of the typeahead search instead. |
+| `ArrowDown` | On the trigger, opens the list, the same as Enter. In the list, moves the highlight and focus to the next enabled option, skipping disabled ones, and stops at the last option without wrapping. |
+| `ArrowUp` | On the trigger, opens the list, the same as Enter. In the list, moves the highlight and focus to the previous enabled option, and stops at the first option without wrapping. |
+| `Home` | In the open list, moves the highlight and focus to the first enabled option. |
+| `End` | In the open list, moves the highlight and focus to the last enabled option. |
+| `A–Z` | Typeahead. On the closed trigger, selects the next enabled option whose label starts with what you type, without opening the list; in the list, moves the highlight and focus there. Letters typed within a second add up to one search, and the same letter again steps through the options that start with it. Digits work the same way. |
+| `Escape` | Closes the list without changing the value and puts focus back on the trigger. |
 
 ## Types and helpers
 
@@ -237,39 +295,28 @@ const TERRAIN_OPTIONS = [
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves focus to the trigger. |
-| `Space` `Enter` | Opens the listbox. |
-| `↑` `↓` | Moves the highlight. |
-| `Home` `End` | Jumps to the first or last option. |
-| `A–Z` | Typeahead: jumps to the first option that starts with the letters you type. |
-| `Enter` | Selects the highlighted option and closes the list. |
-| `Esc` | Closes without selecting and puts focus back on the trigger. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Keep option labels short and written the same way.
-- Use a placeholder that says what’s being chosen.
-- Disable an unavailable option instead of removing it, so the list stops jumping around.
-- Below about five options, use radios instead.
-- Group rows under headings once the list mixes different kinds of thing, and keep each group to a handful.
-- Give every row an icon, or none of them.
-- Set iconInTrigger when the icon is how people recognise the option, such as a flag in a country list.
-- Wrap it in a FormField for a visible label, help and error. FormField hands it the label.
-
-## Don't
-
-- Don't build a searchable select out of this. That's the command palette's job.
-- Don't use it for several values. That's MultiSelect, which shows each choice as a removable tag.
-- Don't put more than a couple of dozen options in it without search.
-- Don't use emoji flags. Windows draws them as letter pairs such as RO; pass a small image or SVG as the icon instead.
-- Don't make a group of one. A heading over a single row is just noise.
-- Don't style the trigger differently from Input. A form with mismatched control heights looks broken.
-- Don't bevel the trigger. It shares Input's frame and draws its own focus ring (the outline that shows which control the keyboard is on), and a cut corner would clip it. The listbox carries the crosshair instead: the shape lives on the surface, not on the control.
-- Don't pass aria-label or aria-invalid through triggerProps. Both are typed away, not overridable, because label and invalid already decide them.
+- **MUST** · Put `Input`, `Textarea`, `Select`, `MultiSelect` and `QuantityStepper` inside a `FormField` in a form. (division-ds#formfield-wraps-controls)
+  - Checked by: lint rule `scripts/lib/props-validator.mjs` (`missing-label` in `division-ds check` and `validate_code`: a Select, MultiSelect, QuantityStepper or date or time field with no `label` and no FormField around it; an Input or a Textarea is not caught); then a person, with `skills/division-ds/commands/review.md` (the review checklist's "Forms" line, for an Input or a Textarea outside a FormField); then a model, with `scripts/agent-battery.mjs` (job S1, before a release: agents build nine screens from the docs alone, and it fails on any `missing-label` that `validate_code` finds in them).
+- **SHOULD** · Keep option labels short and written the same way. (select#short-consistent-labels)
+- **SHOULD** · Use a placeholder that says what is being chosen. (select#placeholder-says-what)
+- **SHOULD** · Disable an unavailable option instead of removing it, so the list stops jumping around. (select#disable-unavailable-options)
+- **SHOULD** · Use radios instead below about five options. (select#radios-below-five)
+- **SHOULD** · Group rows under headings once the list mixes different kinds of thing, and keep each group to a handful. (select#group-mixed-kinds)
+- **SHOULD** · Give every row an icon, or none of them. (select#icons-on-all-or-none)
+- **SHOULD** · Set `iconInTrigger` when the icon is how people recognise the option, such as a flag in a country list. (select#icon-in-trigger-to-recognise)
+- **SHOULD NOT** · Build a searchable select out of this, because search is the command palette's job. (select#no-searchable-select)
+- **SHOULD NOT** · Use it for several values, because that is `MultiSelect`, which shows each choice as a removable tag. (select#no-select-for-several-values)
+- **SHOULD NOT** · Put more than a couple of dozen options in it without search. (select#no-long-list-without-search)
+- **SHOULD NOT** · Use emoji flags, because Windows draws them as letter pairs such as RO; pass a small image or SVG as the icon instead. (select#no-emoji-flags)
+- **SHOULD NOT** · Make a group of one, because a heading over a single row is just noise. (select#no-group-of-one)
+- **SHOULD NOT** · Style the trigger differently from `Input`, because a form with mismatched control heights looks broken. (select#no-trigger-restyle)
+- **MUST NOT** · Bevel the trigger, because it shares `Input`'s frame and draws its own focus ring, and a cut corner would clip it. (select#no-bevelled-trigger)
+- **MUST NOT** · Pass `aria-label` or `aria-invalid` through `triggerProps`, because both are typed away, as `label` and `invalid` already decide them. (select#no-aria-through-trigger-props)
+  - Checked by: the type checker, on `src/components/atoms/select/Select.tsx` (TypeScript rejects it: `triggerProps` declares `aria-label` and `aria-invalid` as `never`, and the `@ts-expect-error` lines in `Select.test.tsx` fail the build if that stops).
 
 ## Anatomy
 

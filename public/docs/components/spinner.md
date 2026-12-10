@@ -2,10 +2,18 @@
 
 > A busy indicator for an indeterminate wait, meaning one with no known end or percentage. It comes in two forms. The ring has a lit arc that grows and slides as it turns. The conveyor is a row of shaded blocks, for a wait that sits inside a line of text.
 
-- **Best for:** A short wait with no known end, inside a control or a line of text.
-- **Not for:** Progress with a known amount (use Progress), or a wait for a whole page (use Skeleton or LoadingAnimation).
+- **Other names:** Loader, Loading indicator
 - Atom. Source: `src/components/atoms/spinner/Spinner.tsx`
 - Rendered docs page: `/components/spinner`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A short wait with no known end, inside a control or a line of text.
+- **SHOULD NOT** · Work with a known amount, such as an upload. Use [Progress](progress.md) instead when the work is measurable, so a bar can show how far it has got.
+- **SHOULD NOT** · A wait for a whole panel or page. Use [Skeleton](skeleton.md) instead when the layout of the coming content is known. Use [LoadingAnimation](loading-animation.md) instead when the wait takes over a panel or a page and the layout of what comes is not known.
 
 ## Import
 
@@ -25,6 +33,33 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Merged with the component's classes. Later Tailwind utilities (the small styling classes this system uses) win. |
 | `ref` | `Ref<HTMLSpanElement>` |  | Forwarded to the span element. |
 | `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, 'role'>` |  | Every native span prop except role, spread onto the span. role is removed from the type instead of being quietly overridden at runtime. Here's why: label is the only source of role="status", and a role in rest would silence the live region a caller asked for when they passed label. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `variant`
+
+Which of the two busy indicators it draws.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `ring` (default) | A round track with a lit arc that grows and slides as it turns, in the signal indicator colour. | A wait inside a control or beside a short label, like a button that is working. |
+| `conveyor` | Three shaded mono blocks running over a ten-character track, as wide as ten characters of text. | A wait that sits inside a line of text, where a ring would break the run of characters. |
+
+### `size`
+
+The ring box, or the height of the conveyor glyphs.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `md` (default) | A 20px ring, or 14px conveyor glyphs: the everyday size. | On its own beside body text, with a label. |
+| `sm` | A 14px ring, or 12px conveyor glyphs. | Inside a control, as Button uses it at every size, or beside small text. |
+| `lg` | A 24px ring, or 16px conveyor glyphs: the largest it goes. | Beside large text. A whole page waiting needs Skeleton or LoadingAnimation instead. |
+
+## Keyboard
+
+Takes no keyboard input. Not focusable: it only shows a wait, so focus stays on the control that started it.
 
 ## Types and helpers
 
@@ -73,22 +108,16 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 </span>
 ```
 
-## Keyboard
+## Rules
 
-Not focusable. No keyboard behaviour of its own.
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Pass label whenever the spinner is the only sign that something's happening.
-- Leave it decorative inside a control that already announces aria-busy, like Button. aria-busy is an ARIA (Accessible Rich Internet Applications) attribute that tells screen readers a part of the page is still loading.
-- Name what's loading, not the fact of loading: ‘Loading field kits’, not ‘Loading’.
-
-## Don't
-
-- Don't use it for progress with a known amount. That's Progress.
-- Don't rely on the rotation alone. It stops when someone has turned on reduced motion in their system settings, so the label carries the meaning.
-- Don't scale it past lg. A page-level wait needs a skeleton, not a bigger spinner.
-- Don't bevel it. It's the one round shape in the system. A cut corner on something that rotates would travel around the edge instead of marking one spot.
+- **MUST** · Pass `label` whenever the spinner is the only sign that something is happening, because the rotation stops under reduced motion and the label carries the meaning. (spinner#label-when-only-sign)
+- **SHOULD** · Leave it decorative inside a control that already announces `aria-busy`, such as `Button`. (spinner#decorative-inside-busy-control)
+- **SHOULD** · Name what is loading, not the fact of loading: ‘Loading field kits’, not ‘Loading’. (spinner#name-what-loads)
+- **SHOULD NOT** · Use it for progress with a known amount, because that is `Progress`. (spinner#no-spinner-for-known-amount)
+- **SHOULD NOT** · Scale it past `lg`, because a page-level wait needs a skeleton, not a bigger spinner. (spinner#no-size-past-lg)
+- **SHOULD NOT** · Bevel it, because it is the one round shape in the system and a cut corner on something that rotates would travel around the edge instead of marking one spot. (spinner#no-bevel)
 
 ## Anatomy
 

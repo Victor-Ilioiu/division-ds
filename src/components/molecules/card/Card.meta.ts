@@ -3,17 +3,11 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Card',
   title: 'Card',
+  aliases: ['Tile'],
   tier: 'molecules',
   slug: 'card',
   summary:
     "A surface that groups related content. It gets the crosshair corners, the visual mark this system uses for a frame around several things. It never gets the cut corner, because cards hold buttons.",
-  pitfalls: [
-    {
-      wrong: `<Card className="border-2 border-[var(--color-accent-signal-fill)]">`,
-      right: `<Card style={{ border: '2px solid var(--color-accent-signal-fill)' }}>`,
-      why: "The panel sets its own border outside any CSS cascade layer, so a border utility class never wins. To highlight or select a card, set the border inline, using a token (one of the system's named design values).",
-    },
-  ],
   anatomy: [
     {
       part: 'Card',
@@ -105,34 +99,176 @@ export const meta: ComponentMeta = {
       description: 'Passed through to the Card root DOM element.',
     },
   ],
-  keyboard: [
+  traits: [
     {
-      keys: ['Tab'],
-      does: "Moves through the card's own buttons and links. The card itself isn't a stop, interactive or not. Focus on anything inside an interactive card lights its border and lifts it 4px.",
+      id: 'as',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'element',
+      description:
+        'Which element the card renders as its root. The look stays the same. An article or section is named by its CardTitle automatically.',
+      values: [
+        'article',
+        'section',
+        {
+          id: 'div',
+          description: 'A plain container with no meaning of its own, and no name from its title.',
+          useWhen: 'The card is neither a self-contained item nor a section of the page.',
+        },
+      ],
+    },
+    {
+      id: 'interactive',
+      traitType: 'variant',
+      kind: 'boolean',
+      description:
+        'Marks the whole card as one click target: the border takes the signal accent and the card lifts 4px on hover and while something inside has keyboard focus. Adds no role, no tab stop and no click handler.',
+      useWhen:
+        'The card holds a link or button stretched over it, so a click anywhere does something, as on ProductCard or a category tile. Never on a card that is not a click target.',
+    },
+    {
+      id: 'aspect',
+      traitType: 'variant',
+      kind: 'enum',
+      appliesTo: ['CardMedia'],
+      description: 'The shape of the box the picture is cropped to. The picture fills it and the overflow is cut off.',
+      values: [
+        { id: '16/9', description: 'A wide box, sixteen units across for every nine down.', useWhen: 'Photos, screenshots and video stills, which are usually wide.' },
+        { id: '4/3', description: 'A slightly wide box, four across for every three down.', useWhen: 'Product shots or pictures that lose too much at 16/9.' },
+        { id: '1/1', description: 'A square box, as wide as it is tall.', useWhen: 'Logos, avatars or items shown in a grid of equal tiles.' },
+      ],
+    },
+    {
+      id: 'level',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'heading-level',
+      appliesTo: ['CardTitle'],
+      values: ['3', '2', '4'],
     },
   ],
-  useWhen: 'Grouping related content on one surface, or one item in a grid whose whole surface is one link.',
-  notFor: "A card inside another card: cards don't nest.",
-  dos: [
-    "Put actions in CardFooter when the card ends in an action bar. It's a right-aligned row with the gap between buttons already set and the primary last. A fullWidth button fills it.",
-    'Put actions in CardActions, inside CardBody, when the button belongs to the text above it and there should be no bar. Primary first, then the secondary.',
-    'Wherever a card has a primary button, put a secondary or ghost button beside it (Details, Cancel), unless the card really has only one action.',
-    "Give every card a title, even a short one. It names the card for screen readers.",
-    'Put CardMedia first in the card, and give a row of cards the same aspect, so the titles line up.',
-    'Give every card in a row the same parts, so they line up.',
-    'Use section for a group inside a page and article for an item that stands on its own.',
-    'Set interactive on a card whose whole surface is one link, and only on those: a product, a category tile.',
-    "Make the click target a real link stretched over the card from its title, so the name, the focus ring and middle-click all belong to the link.",
+  keyboard: [
+    { key: 'Tab', does: 'Moves focus through the buttons and links you put in the card, in order. The card itself is never a stop, interactive or not. In an interactive card, focus on anything inside lights its border and lifts it 4px (the lift is left out with reduced motion), and a title link with cardLinkClass draws its focus ring around the whole card.' },
   ],
-  donts: [
-    "Don't make the whole card a link by wrapping it in an a element. That puts clickable things inside a clickable thing. Stretch the title's link over the card and set interactive.",
-    "Don't set interactive on a card that only holds a button or a link somewhere inside it. The lit border promises that a click anywhere does something.",
-    "Don't add your own hover border, lift or glow to a card. There's one prop and one treatment, so every clickable card responds the same way.",
-    "Don't clip an interactive card: it lifts 4px and its crosshair arms reach 5px outside it. Carousel leaves that room by itself.",
-    "Don't put CardActions and CardFooter in the same card. Two places to act, with opposite alignment and order, read as two different decisions.",
-    "Don't right-align CardActions or put the primary last in it. The two parts differ on purpose: the bar is on the right with the primary last, the inline row is on the left with the primary first.",
-    "Don't pad around a picture to fake CardMedia, or wrap it in CardBody. The picture runs edge to edge, so it goes directly in the Card.",
-    "Don't bevel a card.",
-    "Don't nest cards.",
+  whenToUse: [
+    { level: 'should', statement: 'Related content with a title, a body and actions, grouped on one surface.' },
+    { level: 'should', statement: 'One item in a grid whose whole surface is one link, set `interactive`.' },
+    { level: 'should-not', statement: 'A card inside another card, since cards do not nest.' },
+    {
+      level: 'should-not',
+      statement: 'Framing content with no title, body or footer, such as a feature tile.',
+      alternatives: [
+        { to: 'Panel', note: 'the content has no header, body and footer of its own.' },
+      ],
+    },
+  ],
+  alternatives: [
+    { to: 'ProductCard', note: 'the item is a product in a shop grid, with a price and Add to cart.' },
+  ],
+  rules: [
+    {
+      sameAs: 'card-border-inline',
+      level: 'must',
+      example: {
+        wrong: `<Card className="border-2 border-[var(--color-accent-signal-fill)]">`,
+        right: `<Card style={{ border: '2px solid var(--color-accent-signal-fill)' }}>`,
+      },
+    },
+    {
+      id: 'title-every-card',
+      level: 'must',
+      statement: 'Give every card a title, even a short one, because it names the card for screen readers.',
+    },
+    {
+      id: 'stretched-title-link',
+      level: 'must',
+      statement:
+        'Make the click target a real link stretched over the card from its title, so the name, the focus ring and middle-click all belong to the link.',
+    },
+    {
+      id: 'footer-for-action-bar',
+      level: 'should',
+      statement:
+        'Put actions in `CardFooter` when the card ends in an action bar, a right-aligned row with the gap between buttons already set and the primary last; a `fullWidth` button fills it.',
+    },
+    {
+      id: 'card-actions-for-inline-buttons',
+      level: 'should',
+      statement:
+        'Put actions in `CardActions`, inside `CardBody`, when the button belongs to the text above it and there should be no bar, with the primary first and then the secondary.',
+    },
+    {
+      id: 'secondary-beside-primary',
+      level: 'should',
+      statement:
+        "Put a secondary or ghost button (Details, Cancel) beside a card's primary button, unless the card really has only one action.",
+    },
+    {
+      id: 'media-first-same-aspect',
+      level: 'should',
+      statement: 'Put `CardMedia` first in the card, and give a row of cards the same `aspect`, so the titles line up.',
+    },
+    {
+      id: 'same-parts-in-a-row',
+      level: 'should',
+      statement: 'Give every card in a row the same parts, so they line up.',
+    },
+    {
+      id: 'section-or-article',
+      level: 'should',
+      statement: 'Use `section` for a group inside a page and `article` for an item that stands on its own.',
+    },
+    {
+      id: 'interactive-only-whole-link',
+      level: 'should',
+      statement:
+        'Set `interactive` only on a card whose whole surface is one link, such as a product or a category tile, because the lit border promises that a click anywhere does something.',
+    },
+    {
+      id: 'no-own-hover-treatment',
+      level: 'should-not',
+      statement:
+        "Add your own hover border, lift or glow to a card, because there's one prop and one treatment, so every clickable card responds the same way.",
+    },
+    {
+      id: 'no-clipping-interactive',
+      level: 'should-not',
+      statement:
+        'Clip an interactive card, because it lifts 4px and its crosshair arms reach 5px outside it; `Carousel` leaves that room by itself.',
+    },
+    {
+      id: 'no-actions-and-footer',
+      level: 'should-not',
+      statement:
+        'Put `CardActions` and `CardFooter` in the same card, because two places to act, with opposite alignment and order, read as two different decisions.',
+    },
+    {
+      id: 'no-right-aligned-actions',
+      level: 'should-not',
+      statement:
+        'Right-align `CardActions` or put the primary last in it, because the two parts differ on purpose: the bar is on the right with the primary last, the inline row is on the left with the primary first.',
+    },
+    {
+      id: 'no-fake-media',
+      level: 'should-not',
+      statement:
+        'Pad around a picture to fake `CardMedia`, or wrap it in `CardBody`, because the picture runs edge to edge, so it goes directly in the `Card`.',
+    },
+    {
+      id: 'no-bevel',
+      level: 'should-not',
+      statement: 'Bevel a card.',
+    },
+    {
+      id: 'no-nested-cards',
+      level: 'should-not',
+      statement: 'Nest cards.',
+    },
+    {
+      id: 'no-wrapping-link',
+      level: 'must-not',
+      statement:
+        'Make the whole card a link by wrapping it in an `a` element, because that puts clickable things inside a clickable thing.',
+    },
   ],
 }

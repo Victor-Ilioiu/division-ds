@@ -3,7 +3,7 @@
   "name": "ai-label",
   "type": "registry:item",
   "title": "AI label",
-  "description": "AI label. Best for: Marking a block of text, a value or a field that an AI wrote, so the person knows to check it.",
+  "description": "AI label. Best for: A block of text, a value or a summary was written by an AI, and the person should check it before relying on it.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8"

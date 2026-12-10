@@ -3,7 +3,7 @@
   "name": "code-block",
   "type": "registry:item",
   "title": "Code block",
-  "description": "Code block. Best for: Showing code or a command someone will read or copy: an install step, a config file, an example.",
+  "description": "Code block. Best for: Code or a command someone will read or copy, such as an install step, a config file or an example.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8"

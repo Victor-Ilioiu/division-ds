@@ -2,10 +2,18 @@
 
 > One form with four modes: sign in, create an account, reset a password, or enter a two-step code. It's built so password managers, pasting and keyboards all just work.
 
-- **Best for:** Sign in, create an account, reset a password or enter a two-step code.
-- **Not for:** A newsletter sign-up: use NewsletterForm. Any other form: build it from FormField controls.
+- **Other names:** Login form, Sign-in form, Sign-up form
 - Organism. Source: `src/components/organisms/auth-form/AuthForm.tsx`
 - Rendered docs page: `/components/auth-form`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Signing in, creating an account, resetting a password or entering a two-step code.
+- **SHOULD NOT** · A newsletter sign-up. Use [NewsletterForm](newsletter-form.md) instead when the form collects only an email address for a newsletter.
+- **SHOULD NOT** · Any other form, which is built from FormField controls.
 
 ## Import
 
@@ -25,6 +33,40 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `headingLevel` | `2 \| 3 \| 4` | `2` | Match the page's heading outline. The error summary sits one level below. The exception is 4, the lowest heading this system uses: there the summary stays an h4 (a level-4 heading) too. |
 | `className` | `string` |  | Merged with the root classes. Later Tailwind utilities win. |
 | `ref` | `Ref<HTMLFormElement>` |  | The form. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `headingLevel`
+
+Which heading element the form title renders. The error summary sits one level below it, except at 4, where it stays an h4. The look stays the same at every level.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `2` (default) | Renders an h2 element, so the outline a screen reader lists puts it at level 2. | It sits directly under the page title. |
+| `3` | Renders an h3 element, so the outline a screen reader lists puts it at level 3. | It sits inside a section that has an h2. |
+| `4` | Renders an h4 element, so the outline a screen reader lists puts it at level 4. | It sits inside a subsection that has an h3. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `mode`: Which of the four forms shows. The caller owns it, usually through the route, and moves it when someone follows a switch link such as "Forgot your password?". A switch clears the last form's errors; one made through a switch link moves focus to the new heading.
+  - `sign-in`: Email and password, with links to reset the password or create an account.
+  - `create-account`: Name, email and a password of at least 8 characters, with a link back to sign in.
+  - `reset-password`: Email only. A successful submit shows a confirmation that a reset link is on its way, without saying whether the account exists.
+  - `verify-code`: One field for the 6-digit code from an authenticator app. Spaces in a pasted code are ignored.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves through the form in order: the error summary entries, once a failed submit shows them; each field, with Show password right after the password field; the submit button; then the mode links, when onModeChange is given. The heading and the summary box take focus only when the form sends it there, never from Tab. |
+| `Enter` | In a field or on the submit button, submits the form. If a field fails its check, focus moves to the error summary at the top; while a submit is pending, nothing happens. On an error summary entry, focus moves to that field. On a mode link, the form switches mode and focus moves to the new heading. On Show password, the password shows or goes back to dots, and focus stays on the button. |
+| `Space` | On the submit button, Show password or a mode link, does what Enter does there, when the key is released. On an error summary entry, which is a link, it scrolls the page instead. In a field it types a space. |
 
 ## Types and helpers
 
@@ -98,27 +140,20 @@ const wait = (ms: number) => new Promise(resolve => window.setTimeout(resolve, m
 <AuthForm mode="verify-code" onSubmit={() => wait(600).then(() => undefined)} headingLevel={4} />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves through the fields (the password field, then its Show password button), the submit button and the mode links. |
-| `Enter` | In a field, submits. On an error summary entry or a mode link, activates it. |
-| `Space` | On Show password, toggles it. On a mode link, activates it. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Let password managers work. Every field has its autocomplete token, and pasting is never blocked.
-- Resolve onSubmit with errors keyed by field (a wrong password, say), so they show in the summary and at the field.
-- Expect a rejected onSubmit to show up as its own alert instead of failing silently. There's no field to attach it to.
-- Keep the reset confirmation neutral. It never says whether an account exists.
-
-## Don't
-
-- Don't add a CAPTCHA, a puzzle or a copy-paste block. Signing in mustn't test memory or copying by hand (WCAG success criterion 3.3.8; WCAG is the Web Content Accessibility Guidelines, the public rulebook for usable websites).
-- Don't disable the submit button while fields are empty. The error summary says what's missing.
-- Don't validate on every keystroke.
-- Don't count on an error keyed to a field the current mode doesn't show (name while signing in, for example) landing where you'd expect. It's moved onto email, and a console.warn that only shows in development names it. Key it to a field the mode actually shows instead.
+- **MUST** · Let password managers work: every field has its autocomplete token, and pasting is never blocked. (auth-form#let-password-managers-work)
+  - Checked by: test `src/components/organisms/auth-form/AuthForm.test.tsx` ("carries the autocomplete token a password manager expects, in every mode" and "never blocks paste", over the form's own fields; a paste blocked by code around the form is not caught).
+- **MUST** · Keep the reset confirmation neutral, so it never says whether an account exists. (auth-form#neutral-reset-confirmation)
+  - Checked by: test `src/components/organisms/auth-form/AuthForm.test.tsx` ("confirms a reset in a status that was already on the page" pins the form's own neutral wording; an error the screen returns from `onSubmit` saying no account exists is not caught).
+- **SHOULD** · Resolve `onSubmit` with errors keyed by field (a wrong password, say), so they show in the summary and at the field. (auth-form#errors-keyed-by-field)
+- **SHOULD** · Expect a rejected `onSubmit` to show up as its own alert instead of failing silently, because there's no field to attach it to. (auth-form#rejection-shows-alert)
+- **SHOULD NOT** · Disable the submit button while fields are empty, because the error summary says what's missing. (auth-form#no-disabled-submit-when-empty)
+- **SHOULD NOT** · Validate on every keystroke. (auth-form#no-keystroke-validation)
+- **SHOULD NOT** · Key an error to a field the current mode doesn't show (`name` while signing in, for example), because it's moved onto `email` with a `console.warn` that only shows in development; key it to a field the mode actually shows instead. (auth-form#no-error-on-hidden-field)
+- **MUST NOT** · Add a CAPTCHA, a puzzle or a copy-paste block, because signing in must not test memory or copying by hand (WCAG success criterion 3.3.8; WCAG is the Web Content Accessibility Guidelines, the public rulebook for usable websites). (auth-form#no-captcha)
 
 ## Anatomy
 

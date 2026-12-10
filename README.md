@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/division-ds"><img src="https://img.shields.io/npm/v/division-ds?style=for-the-badge&color=d93e00&label=npm" alt="npm version"></a>
-  <img src="https://img.shields.io/badge/components-75-d93e00?style=for-the-badge" alt="75 components">
+  <img src="https://img.shields.io/badge/components-88-d93e00?style=for-the-badge" alt="88 components">
   <img src="https://img.shields.io/badge/tokens-192-d93e00?style=for-the-badge" alt="192 design tokens">
   <img src="https://img.shields.io/badge/WCAG-2.2_AA-2ea043?style=for-the-badge" alt="WCAG 2.2 AA">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Victor-Ilioiu/division-ds?style=for-the-badge&color=555" alt="MIT licence"></a>
@@ -44,7 +44,7 @@
 
 | | |
 |---|---|
-| **75 React components** | From Button and Select up to DataTable, KanbanBoard, Terminal and a chat thread. Each one is a single file you own. |
+| **88 React components** | From Button and Select up to DataTable, KanbanBoard, Terminal and a chat thread. Each one is a single file you own. [The index](public/docs/components/README.md) lists them all. |
 | **192 design tokens** | Three layers (primitive, semantic, component) in a light and a dark theme. Components only read semantic tokens, so a theme change needs no component edits. |
 | **Accessibility, measured** | WCAG 2.2 AA. 148 colour pairs are measured in both themes on every build, and every component has an automated accessibility test. |
 | **A build that says no** | Gates for raw colours, invented token names, touching buttons, stale docs and unknown props. A broken rule fails the build and the message says what to write instead. |
@@ -159,7 +159,10 @@ and `/console`.
 ## For AI agents
 
 Start with [`AGENTS.md`](AGENTS.md). Every component also has a plain-text page under
-`public/docs/components/`, and [`public/llms.txt`](public/llms.txt) indexes them.
+`public/docs/components/`, and [the component index](public/docs/components/README.md) lists every
+one by tier, maps the names other libraries use (Modal, Toggle, Drawer) to the component
+here, and lists what is not in the system with what to use instead.
+[`public/llms.txt`](public/llms.txt) is the same list with best for and not for on every line.
 
 ## Licence
 

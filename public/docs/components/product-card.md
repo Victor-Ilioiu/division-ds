@@ -2,11 +2,18 @@
 
 > One product as one link. Clicking anywhere on the card opens it, Add to cart stays a separate control, and a grid of cards adapts to the space it's given.
 
-- **Best for:** One product in a shop grid, where the whole card opens it and Add to cart sits on it.
-- **Not for:** A general content panel: use Card.
+- **Other names:** Product tile
 - **Also on this page:** `ProductGrid`
 - Organism. Source: `src/components/organisms/product-card/ProductCard.tsx`
 - Rendered docs page: `/components/product-card`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · One product in a shop grid, where the whole card opens it and Add to cart sits on it.
+- **SHOULD NOT** · A general content panel. Use [Card](card.md) instead when the item is not a product for sale.
 
 ## Import
 
@@ -34,6 +41,30 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `emptyMessage (Grid)` | `string` | `'No products match.'` | Announced by a status message that's always on the page when products is empty. The list itself keeps rendering (so its ref stays stable), but it's hidden while there's nothing in it. |
 | `className (Grid)` | `string` |  | Merged with the list's own classes. Later Tailwind utilities win. |
 | `ref (Grid)` | `Ref<HTMLUListElement>` |  | Points at the list element. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `headingLevel` on `ProductCard`, `ProductGrid`
+
+Which heading element the product name renders. ProductGrid passes it to every card. The look stays the same at every level; pick the one that fits the page outline.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `3` (default) | Renders an h3 element, so the outline a screen reader lists puts it at level 3. | It sits inside a section that has an h2. |
+| `2` | Renders an h2 element, so the outline a screen reader lists puts it at level 2. | It sits directly under the page title. |
+| `4` | Renders an h4 element, so the outline a screen reader lists puts it at level 4. | It sits inside a subsection that has an h3. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves to the product's name link (its focus ring is drawn round the whole card), then to Add to cart when onAddToCart is given, then on to the next card. A sold-out product's button is disabled and skipped. |
+| `Enter` | On the name link, follows it to the product. On Add to cart, runs onAddToCart with the product; focus stays on the button. |
+| `Space` | On Add to cart, does what Enter does, when the key is released, and focus stays on the button. On the name link, Space scrolls the page instead, as on any link. |
 
 ## Types and helpers
 
@@ -143,24 +174,18 @@ const STAGED: Product = { id: 'harrier-lr', name: 'Harrier LR bolt-action replic
 <ProductGrid label="Hexline range, filtered" products={[]} emptyMessage="No products match these filters." />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves to the product's link, then to Add to cart, then to the next card. |
-| `Enter` | On the link, opens the product. On Add to cart, adds it. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Give the grid a label that says what it holds.
-- Store prices in the currency's minor unit (cents for EUR). The card formats them.
-- Pass headingLevel so the names fit the page's heading outline.
-
-## Don't
-
-- Don't put another link or button in the card body. Only Add to cart sits above the stretched link.
-- Don't colour the price. It's text.primary.
-- Don't write alt text (the image description for screen readers) that repeats the name.
+- **MUST** · Store prices in the currency's minor unit (cents for EUR), because the card formats them. (product-card#minor-unit-prices)
+- **MUST** · Pass `headingLevel` so the names fit the page's heading outline. (product-card#heading-level)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Headings" line, where the card names have to continue the outline; nothing automated, since `headingLevel` defaults to 3).
+- **SHOULD** · Give the grid a `label` that says what it holds. (product-card#label-grid)
+  - Checked by: the type checker, on `src/components/organisms/product-card/ProductCard.tsx` (TypeScript rejects a `ProductGrid` with no `label`; it does not read whether the label says what the grid holds).
+- **SHOULD NOT** · Colour the price, because it is `text.primary`. (product-card#no-price-colour)
+- **SHOULD NOT** · Write alt text (the image description for screen readers) that repeats the name. (product-card#no-alt-repeating-name)
+- **MUST NOT** · Put another link or button in the card body, because only Add to cart sits above the stretched link. (product-card#no-second-action)
 
 ## Anatomy
 

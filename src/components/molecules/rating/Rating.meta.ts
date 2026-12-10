@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Rating',
   title: 'Rating',
+  aliases: ['Star rating', 'Stars'],
   tier: 'molecules',
   slug: 'rating',
   summary:
@@ -49,26 +50,95 @@ export const meta: ComponentMeta = {
     { name: 'className (RatingInput)', type: 'string', description: 'Combined with the root classes.' },
     { name: 'ref (RatingInput)', type: 'Ref<HTMLDivElement>', description: 'Passed through to the Radix radiogroup root. It\'s built straight on that, not on the Radio atom: see the anatomy row above.' },
   ],
-  keyboard: [
-    { keys: ['Tab'], does: 'Moves into the group, onto the selected star, or the first one.' },
+  traits: [
     {
-      keys: ['←', '↑', '→', '↓'],
-      does:
-        'One star less (Left or Up) or more (Right or Down), selecting as it goes. It wraps round: ' +
-        'past the last star goes to the first, and past the first goes to the last.',
+      id: 'size',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'How big the stars of the display are. RatingInput has one size.',
+      values: [
+        {
+          id: 'md',
+          description: '20px stars, the same as the stars in RatingInput.',
+          useWhen: 'The rating stands on its own, like on a product page or in a review.',
+        },
+        {
+          id: 'sm',
+          description: '14px stars, a smaller footprint that sits on one line with body text.',
+          useWhen: 'Beside a price or a product name, where 20px stars would outweigh the text.',
+        },
+      ],
     },
-    { keys: ['Space'], does: 'Selects the focused star.' },
+    {
+      id: 'showValue',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Prints the rounded number beside the stars in small mono text. Screen readers skip it, since the name already says it.',
+      useWhen: 'People compare scores across items, where a number reads faster than counting half stars.',
+    },
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+      appliesTo: ['RatingInput'],
+      description: 'Turned off: no star can be picked, and assistive tech says the group is unavailable. Say why in text nearby.',
+    },
   ],
-  useWhen: 'Showing or collecting a score out of five.',
-  notFor: "Anything that isn't a rating, such as a difficulty grade.",
-  dos: [
-    'Name what is rated in the display\'s label when the surrounding page doesn\'t.',
-    'Show the number of reviews next to the stars: "4.5 (212)".',
-    'Label an input with the action: "Rate the Prism holo sight".',
+  keyboard: [
+    { key: 'Tab', does: 'On RatingInput, moves into the stars as one stop, landing on the chosen star, or on the first star when none is chosen; the next Tab leaves the group. A disabled RatingInput is skipped. The read-only Rating is never a stop.' },
+    { key: 'Shift+Tab', does: 'Leaves the stars in one step, back to the control before them, from whichever star has focus.' },
+    { key: 'ArrowLeft', does: 'Moves focus one star down and chooses it, so the rating drops by one. From the first star it wraps to the last.' },
+    { key: 'ArrowRight', does: 'Moves focus one star up and chooses it, so the rating rises by one. From the last star it wraps to the first.' },
+    { key: 'ArrowUp', does: 'The same as ArrowLeft: focus moves one star down and chooses it, wrapping from the first star to the last.' },
+    { key: 'ArrowDown', does: 'The same as ArrowRight: focus moves one star up and chooses it, wrapping from the last star to the first.' },
+    { key: 'Home', does: 'Moves focus to the first star without choosing it; press Space to choose it.' },
+    { key: 'End', does: 'Moves focus to the last star without choosing it; press Space to choose it.' },
+    { key: 'Space', does: 'Chooses the star that has focus, setting the rating to its number. Focus stays on it.' },
+    { key: 'Enter', does: 'Does nothing on a star, as in any radio group: choose with Space or the arrow keys.' },
   ],
-  donts: [
-    "Don't use more than five stars.",
-    "Don't let hovering over a star select anything.",
-    "Don't use stars for anything that isn't a rating, such as a difficulty grade.",
+  whenToUse: [
+    { level: 'should', statement: 'Showing or collecting a score out of five, such as a product review.' },
+    { level: 'should-not', statement: 'Anything that is not a rating, such as a difficulty grade.' },
+  ],
+  rules: [
+    {
+      id: 'name-what-is-rated',
+      level: 'must',
+      statement: "Name what is rated in the display's `label` when the surrounding page doesn't.",
+    },
+    {
+      id: 'show-review-count',
+      level: 'should',
+      statement: 'Show the number of reviews next to the stars: "4.5 (212)".',
+    },
+    {
+      id: 'input-label-is-the-action',
+      level: 'should',
+      statement: 'Label an input with the action: "Rate the Prism holo sight".',
+    },
+    {
+      id: 'no-more-than-five-stars',
+      level: 'should-not',
+      statement: 'Use more than five stars.',
+    },
+    {
+      id: 'no-stars-for-non-ratings',
+      level: 'should-not',
+      statement: "Use stars for anything that isn't a rating, such as a difficulty grade.",
+    },
+    {
+      id: 'no-select-on-hover',
+      level: 'must-not',
+      statement: 'Let hovering over a star select anything.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/molecules/rating/Rating.test.tsx',
+          role: 'test',
+          note: '"previews on hover without filling or selecting" fails if hovering a star in `RatingInput` changes the value; a star input built by hand is not covered',
+        },
+      ],
+    },
   ],
 }

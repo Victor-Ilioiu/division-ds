@@ -3,32 +3,13 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Toast',
   title: 'Toast',
+  aliases: ['Snackbar'],
   tier: 'molecules',
   slug: 'toast',
   summary:
     'A short message that pops up, stays a few seconds and goes away. Hostile toasts (errors) interrupt and stay longer. Everything else waits its turn.',
   requires: [
     'One <Toaster> near the root of the app, wrapped around everything that calls useToast(). AppShell and the demo layout each mount one. Outside it, useToast() throws an error.',
-  ],
-  pitfalls: [
-    {
-      wrong: `function SettingsForm() {
-  return (
-    <Toaster>
-      <Form />
-    </Toaster>
-  )
-}`,
-      right: `// once, at the root
-<Toaster>
-  <App />
-</Toaster>
-
-// anywhere below it
-const { toast } = useToast()
-toast({ title: 'Settings saved', tone: 'ok' })`,
-      why: 'A screen that mounts its own Toaster gets a second viewport (the corner where toasts appear) and a second live region (the area screen readers listen to for announcements). Rely on the one at the root and call useToast().',
-    },
   ],
   anatomy: [
     { part: 'Toaster', description: 'The provider and the viewport, mounted once in the app shell.' },
@@ -74,26 +55,109 @@ toast({ title: 'Settings saved', tone: 'ok' })`,
       description: 'Shows a toast (and returns its id) or closes one. Throws an error outside a Toaster.',
     },
   ],
-  keyboard: [
-    { keys: ['F8'], does: 'Moves focus into the notification region.' },
+  traits: [
     {
-      keys: ['Tab'],
-      does: "Moves through the toast's action and close button. A toast with focus pauses its timer.",
+      id: 'tone',
+      traitType: 'variant',
+      kind: 'enum',
+      appliesTo: ['ToastOptions'],
+      vocabulary: 'status-tone',
+      description: 'The status of what just happened: the toast’s border, icon and spoken word. A hostile toast stays longer (8 seconds against 5) and interrupts a screen reader.',
+      values: ['info', 'ok', 'warning', 'hostile'],
     },
-    { keys: ['Escape'], does: 'Closes the toast that has focus.' },
   ],
-  useWhen: 'Confirming something the person just did, for a few seconds.',
-  notFor: 'The only copy of important information: use Alert. Also not for a change the page already shows.',
-  dos: [
-    'Use a toast to confirm something the person just did.',
-    'Give every action an altText that says where else it can be done.',
-    'Keep the title under about six words.',
-    "After an action runs, focus goes back to where it was before it entered the toast. If the action changes the page (Undo puts a row back), move focus to what changed yourself.",
-    'A toast follows the innermost open overlay (a dialog or panel on top of the page). If it\'s raised while one is open, or is already showing when one opens, it shows inside that overlay, and it moves back to the page corner when the overlay closes. AlertDialog is the exception: its toasts always show in the page corner, above the scrim (the dimmed layer behind the dialog).',
+  keyboard: [
+    { key: 'F8', does: 'From anywhere on the page, moves focus to the notification region in the corner, which pauses every toast timer there while focus stays in it. The next Tab goes to the newest toast.' },
+    { key: 'Tab', does: "Moves into the toasts newest first: each toast itself is a stop, then its action, then its Dismiss notification button, then the next older toast. Past the oldest, focus leaves the region. A toast with focus in it does not time out. Toasts shown inside a dialog or sheet sit inside its focus loop." },
+    { key: 'Shift+Tab', does: 'Moves back through the toasts in the opposite order, oldest towards newest, and out of the region before the newest.' },
+    { key: 'Enter', does: "On the action, runs onAction and closes the toast; on Dismiss notification, closes it. Either way focus goes back to the element that had it before it entered the toasts; if that element is gone, focus falls back to the page itself." },
+    { key: 'Space', does: 'On the action or Dismiss notification, does what Enter does when the key is released, with the same return of focus.' },
+    { key: 'Escape', does: "With focus in a toast, closes that toast and sends focus back to the element that had it before it entered the toasts, or to the page itself if that element is gone. With focus elsewhere on the page, closes the newest toast and focus stays where it is; a held Escape that repeats after closing a dialog closes no toast. While a dialog or sheet is open with focus inside it, Escape closes the dialog or sheet and the toast stays." },
   ],
-  donts: [
-    "Don't put the only copy of important information in a toast. It goes away.",
-    "Don't show a toast for a change the page already shows.",
-    "Don't line up more than three at once.",
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'Confirming something the person just did, for a few seconds, such as Saved or Copied.',
+    },
+    {
+      level: 'should-not',
+      statement: 'The only copy of important information.',
+      alternatives: [
+        { to: 'Alert', note: 'the message has to stay on the page until it is dealt with.' },
+      ],
+    },
+    { level: 'should-not', statement: 'A change the page already shows, where a toast would say it twice.' },
+  ],
+  alternatives: [
+    { to: 'Dialog', note: 'the person has to answer or finish a task before going on.' },
+    { to: 'AlertDialog', note: 'the action cannot be undone and needs a yes first.' },
+  ],
+  rules: [
+    {
+      id: 'action-alt-text',
+      level: 'must',
+      statement: 'Give every action an `altText` that says where else it can be done.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/molecules/toast/Toast.tsx',
+          note: 'TypeScript rejects an `action` with no `altText`; it does not read whether the text says where else it can be done',
+        },
+      ],
+    },
+    {
+      id: 'focus-to-change',
+      level: 'must',
+      statement:
+        'Move focus to what changed yourself when an action changes the page (Undo puts a row back), because after an action runs focus goes back to where it was before it entered the toast.',
+    },
+    {
+      id: 'confirm-what-they-did',
+      level: 'should',
+      statement: 'Use a toast to confirm something the person just did.',
+    },
+    {
+      id: 'short-title',
+      level: 'should',
+      statement: 'Keep the title under about six words.',
+    },
+    {
+      id: 'toast-in-overlay',
+      level: 'may',
+      statement:
+        'Raise a toast while a dialog or panel is open, because it shows inside the innermost open overlay and moves back to the page corner when that closes, except under an `AlertDialog`, whose toasts always show in the page corner above the scrim (the dimmed layer behind the dialog).',
+    },
+    {
+      id: 'no-toast-for-visible-change',
+      level: 'should-not',
+      statement: 'Show a toast for a change the page already shows.',
+    },
+    {
+      id: 'no-more-than-three',
+      level: 'should-not',
+      statement: 'Line up more than three toasts at once.',
+    },
+    {
+      sameAs: 'one-provider-each',
+      level: 'must-not',
+      example: {
+        wrong: `function SettingsForm() {
+  return (
+    <Toaster>
+      <Form />
+    </Toaster>
+  )
+}`,
+        right: `// once, at the root
+<Toaster>
+  <App />
+</Toaster>
+
+// anywhere below it
+const { toast } = useToast()
+toast({ title: 'Settings saved', tone: 'ok' })`,
+      },
+    },
+    { sameAs: 'toast-not-only-copy', level: 'must-not' },
   ],
 }

@@ -82,11 +82,21 @@ export function allowedLines(text) {
 /** How many allow comments a file carries, for the runner's summary line. */
 export const countAllows = text => text.split('\n').filter(line => ALLOW.test(line)).length
 
+/** The AGENTS.md rule each kind of finding breaks. Printed with the finding, so whoever reads it
+ *  can look the rule up by its address (public/manifest/rules.json, or a component page). */
+export const RULE_ADDRESS = {
+  'unknown-token': 'division-ds#no-literal-colours',
+  'raw-colour': 'division-ds#no-literal-colours',
+  'palette-class': 'division-ds#no-literal-colours',
+  'primitive-in-component': 'division-ds#colour-tokens-only',
+}
+
 const isExempt = path => EXEMPT.some(entry => entry.pattern.test(path))
 const inComponents = path => /^src\/components\/(atoms|molecules|organisms)\//.test(path)
 
 /**
- * Every violation in one file: `{ path, line, rule, found, fix }`.
+ * Every violation in one file: `{ path, line, rule, address, found, fix }`, where `address` is the
+ * AGENTS.md rule it breaks.
  * `tokenNames` is every CSS variable the token build emits (public/manifest/tokens.json).
  */
 export function findViolations(text, path, tokenNames) {
@@ -97,7 +107,7 @@ export function findViolations(text, path, tokenNames) {
   const lines = stripComments(text).split('\n')
   lines.forEach((line, index) => {
     if (allowed.has(index + 1)) return
-    const add = (rule, found, fix) => violations.push({ path, line: index + 1, rule, found, fix })
+    const add = (rule, found, fix) => violations.push({ path, line: index + 1, rule, address: RULE_ADDRESS[rule], found, fix })
 
     for (const match of line.matchAll(TOKEN_NAMESPACE)) {
       const name = match[1]
@@ -127,6 +137,6 @@ export function findViolations(text, path, tokenNames) {
   return violations
 }
 
-export function formatViolation({ path, line, rule, found, fix }) {
-  return `${path}:${line}  [${rule}] ${found}\n      ${fix}`
+export function formatViolation({ path, line, rule, address, found, fix }) {
+  return `${path}:${line}  [${rule}] ${found}${address ? ` (rule ${address})` : ''}\n      ${fix}`
 }

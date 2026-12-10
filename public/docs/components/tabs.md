@@ -2,10 +2,23 @@
 
 > Sections of one view, with only one visible at a time. The active tab has the selected look the NavRail and the Sidebar share: a neutral surface with a 2px signal underline.
 
-- **Best for:** Switching between equally important sections of one view.
-- **Not for:** Steps in a sequence: use Stepper. Moving between pages: use links (Navbar, Sidebar).
+- **Other names:** Tab bar
 - Molecule. Source: `src/components/molecules/tabs/Tabs.tsx`
 - Rendered docs page: `/components/tabs`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Switching between equally important sections of one view.
+- **SHOULD NOT** · Steps in a sequence. Use [Stepper](stepper.md) instead when the sections are steps taken in order.
+- **SHOULD NOT** · Moving between pages. Use [Navbar](navbar.md) instead when each section is a page of its own, with its own URL.
+
+### Similar components
+
+- Use [Accordion](accordion.md) instead when people scan sections by heading and open one or two of them.
+- Use [SegmentedControl](segmented-control.md) instead when the options are views of the same content, such as Board or Table.
 
 ## Import
 
@@ -31,6 +44,51 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `count (Trigger)` | `number` |  | A number after the label, included in the name screen readers announce. |
 | `className` | `string` |  | Merged with the root classes. If two Tailwind utilities clash, the later one wins. Available on every part. |
 | `ref` | `Ref<HTMLElement>` |  | Passed through to the underlying page element. Available on every part. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `variant`
+
+How the active tab is marked. Every TabsTrigger in the row follows the root, so a trigger needs no prop of its own.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `fill` (default) | The active tab sits on the neutral selected surface with primary text in semibold and a 2px signal underline. Inactive tabs take a signal tint on hover. | The tabs sit at the top of a view and switch its main sections. |
+| `line` | No surface behind the active tab: primary text in semibold over the 2px signal bar alone, and no hover tint. | The row sits inside a card or a settings panel that already has plenty of fills, and must stay quiet. |
+
+### `orientation`
+
+Which way the tab row runs, and which arrow keys move along it.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `horizontal` (default) | A row of tabs above the panels. Left and Right move between tabs, and the row scrolls sideways when it does not fit. | There is room across, as on most desktop layouts and in a toolbar. |
+| `vertical` | A column of tabs beside the panels, with its hairline and the active line on the inline end. Up and Down move between tabs. | Space runs down rather than across: a narrow column, a side panel or a phone. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `disabled` on `TabsTrigger` (boolean): This one tab is turned off: the arrow keys skip it and it can not be chosen. Say why in text nearby.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves into the tab row as one stop, landing on the active tab. The next Tab moves onto the panel itself, which is a stop so it can be read and scrolled, then into the controls inside it. The scroll chevrons over a long row are never stops. |
+| `Shift+Tab` | From the panel, moves back into the tab row, onto the tab that last had focus (the active tab, unless activationMode is manual). From any tab, leaves the tab row in one step. |
+| `ArrowLeft` | In a horizontal row, moves focus to the previous tab and shows its panel, skipping turned-off tabs and wrapping from the first to the last. With activationMode manual, it moves focus only. In a vertical list it does nothing. |
+| `ArrowRight` | In a horizontal row, moves focus to the next tab and shows its panel, skipping turned-off tabs and wrapping from the last to the first. With activationMode manual, it moves focus only. In a vertical list it does nothing. |
+| `ArrowUp` | In a vertical list (orientation vertical), moves focus to the tab above and shows its panel, skipping turned-off tabs and wrapping from the top to the bottom. In a horizontal row it does nothing. |
+| `ArrowDown` | In a vertical list (orientation vertical), moves focus to the tab below and shows its panel, skipping turned-off tabs and wrapping from the bottom to the top. In a horizontal row it does nothing. |
+| `Home` | Moves focus to the first tab that is not turned off and shows its panel (focus only, with activationMode manual). |
+| `End` | Moves focus to the last tab that is not turned off and shows its panel (focus only, with activationMode manual). |
+| `Enter` | Shows the panel of the tab that has focus; focus stays on the tab. It matters with activationMode manual, where the arrows only move focus; by default the panel already showed when the tab took focus. |
+| `Space` | Shows the panel of the tab that has focus, the same as Enter; focus stays on the tab. |
 
 ## Examples
 
@@ -185,30 +243,20 @@ function ControlledExample() {
 <ControlledExample />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves into the tab row, onto the active tab. Pressing Tab again moves into the panel. |
-| `ArrowLeft` `ArrowRight` | Previous or next tab. It wraps round at the ends and skips turned-off tabs. |
-| `ArrowUp` `ArrowDown` | The same, when orientation is vertical. |
-| `Home` `End` | First or last tab. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Keep tab labels to one or two words.
-- Use tabs for equals: sections a person would move between freely.
-- Give the tab row an aria-label that names the whole set.
-- Use the line variant inside a card or settings panel, and the fill variant at the top of a view.
-- Use a count for something a person would act on, like open orders or unread reports.
-
-## Don't
-
-- Don't use tabs for steps in a sequence. That's what Stepper is for.
-- Don't put a second row of tabs inside a panel.
-- Don't mix fill and line tabs on one page.
-- Don't give every tab an icon just because one has one. Icons go on all of them or none.
-- Don't use tabs to move between pages. A tab changes what's shown, not where you are.
+- **MUST** · Give the tab row an `aria-label` that names the whole set. (tabs#name-the-tab-row)
+- **SHOULD** · Keep tab labels to one or two words. (tabs#short-labels)
+- **SHOULD** · Use tabs for equals: sections a person would move between freely. (tabs#tabs-for-equals)
+- **SHOULD** · Use the `'line'` variant inside a card or settings panel, and the `'fill'` variant at the top of a view. (tabs#line-or-fill)
+- **SHOULD** · Use a count for something a person would act on, like open orders or unread reports. (tabs#count-for-actionable)
+- **SHOULD** · Put icons on all the tabs or on none of them. (tabs#icons-on-all-or-none)
+- **SHOULD NOT** · Use tabs for steps in a sequence, because that's what `Stepper` is for. (tabs#no-tabs-for-steps)
+- **SHOULD NOT** · Put a second row of tabs inside a panel. (tabs#no-nested-tab-rows)
+- **SHOULD NOT** · Mix fill and line tabs on one page. (tabs#no-mixed-variants)
+- **MUST NOT** · Use tabs to move between pages, because a tab changes what's shown, not where you are. (tabs#no-tabs-for-navigation)
 
 ## Anatomy
 

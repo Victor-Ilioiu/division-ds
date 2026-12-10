@@ -3,7 +3,7 @@
   "name": "attachments",
   "type": "registry:item",
   "title": "Attachments",
-  "description": "Attachments. Best for: Files attached to one record: screenshots on a ticket, a contract on a deal, receipts on an expense.",
+  "description": "Attachments. Best for: Files attached to one record, such as screenshots on a ticket, a contract on a deal or receipts on an expense.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8"

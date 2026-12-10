@@ -3,12 +3,21 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'NavRail',
   title: 'Nav rail',
+  aliases: ['Navigation rail', 'Icon rail'],
   tier: 'organisms',
   slug: 'nav-rail',
   summary:
     'A narrow bar, 64px wide, down the far left of an app. It holds the few sections of the whole app, each an icon over a short label. Picking one usually swaps the Sidebar beside it for that section’s pages.',
-  useWhen: 'A narrow app-wide bar of 4–8 sections that each swap a sidebar.',
-  notFor: 'Pages inside one section: use Sidebar.',
+  whenToUse: [
+    { level: 'should', statement: 'A narrow app-wide bar of four to eight sections that each swap a sidebar.' },
+    {
+      level: 'should-not',
+      statement: 'Pages inside one section.',
+      alternatives: [
+        { to: 'Sidebar', note: 'the links are pages inside one section, with labels and counts.' },
+      ],
+    },
+  ],
   requires: ['The root TooltipProvider (AppShell and DemoLayout mount it).'],
   anatomy: [
     { part: 'nav', description: 'The navigation region, 64px wide. Screen readers call it by the label prop.' },
@@ -60,19 +69,50 @@ export const meta: ComponentMeta = {
     },
     { name: 'ref', type: 'Ref<HTMLElement>', description: 'The nav element.' },
   ],
+  traits: [],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves through each item, top to bottom, then the footer items. Focus shows the label in a tooltip.' },
-    { keys: ['Enter'], does: 'Follows a link item, or picks a button item.' },
-    { keys: ['Space'], does: 'Picks a button item.' },
+    { key: 'Tab', does: 'Moves through whatever you pass in header, then each item from top to bottom, then the footer items. The item with focus shows its label in a tooltip to its right.' },
+    { key: 'Enter', does: 'On a link item, follows it. On a button item, runs its onSelect, and focus stays on the item.' },
+    { key: 'Space', does: 'On a button item, runs its onSelect when the key is released, as Enter does; focus stays on the item. On a link item, Space scrolls the page instead, as on any link.' },
+    { key: 'Escape', does: "Hides the focused item's tooltip; focus stays on the item." },
   ],
-  dos: [
-    'Keep it to four to eight sections, each with a label of one short word, eight letters at most.',
-    'Mark the open section current, and keep the Sidebar beside it in step.',
-    'Put settings and help in footerItems, so the main sections stay at the top.',
-  ],
-  donts: [
-    "Don't put pages of one section here. They belong in the Sidebar.",
-    "Don't show a count of zero, or a dot and a count together. Leave the one you don't need off.",
-    "Don't rely on icons alone. Every item keeps its label.",
+  rules: [
+    {
+      id: 'mark-current-section',
+      level: 'must',
+      statement: 'Mark the open section current, and keep the `Sidebar` beside it in step.',
+    },
+    {
+      id: 'four-to-eight-sections',
+      level: 'should',
+      statement: 'Keep it to four to eight sections, each with a label of one short word, eight letters at most.',
+    },
+    {
+      id: 'settings-in-footer',
+      level: 'should',
+      statement: 'Put settings and help in `footerItems`, so the main sections stay at the top.',
+    },
+    {
+      id: 'no-section-pages',
+      level: 'should-not',
+      statement: 'Put pages of one section here, because they belong in the `Sidebar`.',
+    },
+    {
+      id: 'no-zero-or-double-badge',
+      level: 'should-not',
+      statement: "Show a count of zero, or a dot and a count together; leave the one you don't need off.",
+    },
+    {
+      id: 'no-icon-only-items',
+      level: 'must-not',
+      statement: 'Rely on icons alone, because every item keeps its label.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/organisms/nav-rail/NavRail.tsx',
+          note: 'TypeScript rejects an item without `label`, which the rail always draws under the icon; an empty string still compiles',
+        },
+      ],
+    },
   ],
 }

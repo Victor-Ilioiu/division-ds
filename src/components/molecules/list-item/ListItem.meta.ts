@@ -3,23 +3,12 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'ListItem',
   title: 'List item',
+  aliases: ['List row'],
   tier: 'molecules',
   slug: 'list-item',
   summary:
     'One row of a list: something at the start (a picture or icon), a title and description, extra details on the right, and actions at the end. A row that goes somewhere is one real link or button stretched over the whole row. Its actions sit beside it, never inside it.',
   requires: ['A <List> around the rows (a ul with role="list"), or as="div" on a row that stands alone.'],
-  pitfalls: [
-    {
-      wrong: '<li onClick={open}>…<Button>Remove</Button></li>',
-      right: '<ListItem title="Ilse Varga" onActivate={open} actions={<Button>Remove</Button>} />',
-      why: 'A clickable li isn\'t a control. It can\'t take keyboard focus, and screen readers read it as plain text. onActivate (or href) turns the title into a real button (or link) that covers the row, and Remove keeps its own tab stop.',
-    },
-    {
-      wrong: '<a href="/orders/1"><ListItem title="Order shipped" actions={<Button>Archive</Button>} /></a>',
-      right: '<ListItem title="Order shipped" href="/orders/1" actions={<Button>Archive</Button>} />',
-      why: 'A button inside a link is invalid HTML, and screen readers announce the two as one merged control. href stretches the link over the row without wrapping the actions.',
-    },
-  ],
   anatomy: [
     { part: 'List', description: 'A ul with role="list" written out, so screen readers announce how many items there are even without bullets. Thin dividers between rows by default.' },
     { part: 'Media', description: 'Optional, at the start: an Avatar, an icon, a thumbnail. Centred against the text.' },
@@ -55,23 +44,111 @@ export const meta: ComponentMeta = {
     { name: 'className', type: 'string', description: 'Extra CSS classes, merged with the outer element\'s own classes on List or ListItem.' },
     { name: 'ref', type: 'Ref<HTMLElement>', description: 'Passed through to the ul (List) or the row element (ListItem).' },
   ],
+  traits: [
+    {
+      id: 'as',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'element',
+      values: [
+        {
+          id: 'li',
+          description: 'A list item, so assistive tech counts it as one of the rows in the List.',
+          useWhen: 'The row sits inside a List, which is the usual case.',
+        },
+        {
+          id: 'div',
+          description: 'A plain container with no list meaning, so the row can stand outside a list.',
+          useWhen: 'A single row on its own, not inside a List.',
+        },
+      ],
+    },
+    {
+      id: 'dividers',
+      traitType: 'variant',
+      kind: 'boolean',
+      appliesTo: ['List'],
+      description: 'A thin hairline between rows. On by default.',
+      useWhen: 'Keep it on for most lists. Turn it off when the rows already have their own borders or spacing that separates them.',
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves to the row’s link or button, then to each of its actions, then to the next row.' },
-    { keys: ['Enter'], does: 'Follows the row’s link, or presses its button.' },
-    { keys: ['Space'], does: 'Presses the row’s button (a link row ignores Space, like any link).' },
+    { key: 'Tab', does: "Moves focus to the row's title (a link with href, a button with onActivate), then to each of its actions, then on to the next row. A row with neither has no stop of its own; only its actions are stops." },
+    { key: 'Enter', does: 'On a link row: follows the link. On a button row: runs onActivate as the key goes down, and focus stays on the title. Actions keep their own keys, and pressing one never activates the row.' },
+    { key: 'Space', does: 'On a button row: runs onActivate when the key is released, and focus stays on the title. On a link row, Space scrolls the page instead, as on any link.' },
   ],
-  useWhen: 'A row people scan in a List: media, a title, meta and one or two actions.',
-  notFor: 'Data in a table that people compare across columns: use DataTable.',
-  dos: [
-    'Put rows in a List, and give the List an aria-label (a name only screen readers hear) when no heading names it.',
-    'Use href when the row opens a page, and onActivate when it does something right there.',
-    'Keep actions to one or two. Put the rest in a DropdownMenu.',
-    'When an action repeats on every row, name it after its row ("Sign out of Chrome on Windows"), with aria-label or the IconButton label.',
+  whenToUse: [
+    { level: 'should', statement: 'A row people scan in a List, with media, a title, meta and one or two actions.' },
+    {
+      level: 'should-not',
+      statement: 'Data people compare across columns.',
+      alternatives: [
+        { to: 'DataTable', note: 'people compare or sort values across columns.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't make a row clickable with onClick on the row. Use href or onActivate.",
-    "Don't wrap a ListItem in a link or a button.",
-    "Don't use it for data people compare across columns. That's what DataTable is for.",
-    "Don't put long paragraphs in description. People scan a row, they don't read it.",
+  alternatives: [
+    { to: 'LogFeed', note: 'the entries are a read-only stream of recent events, each with its time.' },
+  ],
+  rules: [
+    { id: 'rows-in-a-list', level: 'must', statement: 'Put rows in a `List`.' },
+    {
+      id: 'href-or-on-activate',
+      level: 'must',
+      statement: 'Use `href` when the row opens a page, and `onActivate` when it does something right there.',
+    },
+    {
+      id: 'name-the-list',
+      level: 'should',
+      statement: 'Give the `List` an `aria-label` (a name only screen readers hear) when no heading names it.',
+    },
+    {
+      id: 'one-or-two-actions',
+      level: 'should',
+      statement: 'Keep actions to one or two, and put the rest in a `DropdownMenu`.',
+    },
+    {
+      id: 'name-repeated-actions',
+      level: 'should',
+      statement:
+        'Name an action that repeats on every row after its row ("Sign out of Chrome on Windows"), with `aria-label` or the `IconButton` label.',
+    },
+    {
+      id: 'no-columns',
+      level: 'should-not',
+      statement: 'Use it for data people compare across columns, because that is what `DataTable` is for.',
+    },
+    {
+      id: 'no-long-description',
+      level: 'should-not',
+      statement: "Put long paragraphs in `description`, because people scan a row, they don't read it.",
+    },
+    {
+      id: 'no-clickable-row',
+      level: 'must-not',
+      statement:
+        'Make a row clickable with `onClick` on the row, because a clickable `li` is not a control: it cannot take keyboard focus, and screen readers read it as plain text.',
+      example: {
+        wrong: '<li onClick={open}>…<Button>Remove</Button></li>',
+        right: '<ListItem title="Ilse Varga" onActivate={open} actions={<Button>Remove</Button>} />',
+      },
+      checks: [
+        {
+          kind: 'manual',
+          href: 'skills/division-ds/commands/review.md',
+          note: 'the review checklist\'s "Focus" line: a clickable row is not reached by Tab',
+        },
+      ],
+    },
+    {
+      id: 'no-wrapping-link',
+      level: 'must-not',
+      statement:
+        'Wrap a `ListItem` in a link or a button, because a button inside a link is invalid HTML and screen readers announce the two as one merged control.',
+      example: {
+        wrong: '<a href="/orders/1"><ListItem title="Order shipped" actions={<Button>Archive</Button>} /></a>',
+        right: '<ListItem title="Order shipped" href="/orders/1" actions={<Button>Archive</Button>} />',
+      },
+    },
   ],
 }

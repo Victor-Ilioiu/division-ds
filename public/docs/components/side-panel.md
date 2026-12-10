@@ -2,10 +2,22 @@
 
 > A wide panel docked beside the page's content, for reading or editing one item while the list or board it came from stays in view. It is not modal: there is no scrim (the dimmed layer a Sheet puts over the page), the page keeps working, and opening another item swaps what the panel shows. Its leading edge can be dragged, or moved with the arrow keys, to make it wider or narrower.
 
-- **Best for:** The details of one item from a board, list or table, read and edited while that board or list stays visible and usable beside it.
-- **Not for:** A task that must be finished or cancelled before anything else: use Dialog. Filters or navigation on a narrow screen: use Sheet.
+- **Other names:** Detail panel, Inspector
 - Organism. Source: `src/components/organisms/side-panel/SidePanel.tsx`
 - Rendered docs page: `/components/side-panel`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · The details of one item from a board, list or table, read and edited while that board or list stays visible and usable beside it.
+- **SHOULD NOT** · A task that must be finished or cancelled before anything else. Use [Dialog](dialog.md) instead when the task must be finished or cancelled before the person goes on.
+- **SHOULD NOT** · Filters or navigation on a narrow screen. Use [Sheet](sheet.md) instead when the panel holds filters or navigation and may cover the page.
+
+### Similar components
+
+- Use [AlertDialog](alert-dialog.md) instead when the person must confirm a destructive action before anything else.
 
 ## Import
 
@@ -45,6 +57,41 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `ref` | `Ref<HTMLElement>` |  | The aside element. |
 | `aria-labelledby / aria-describedby` | `—` |  | Left out on purpose. The title and description are the only source of the name and description. |
 | `...rest` | `Omit<HTMLAttributes<HTMLElement>, 'title'>` |  | Every other native attribute, onto the aside. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `headingLevel`
+
+Which heading element the panel title renders, so it carries on the page's outline. The look stays the same.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `2` (default) | Renders an h2 element, so the outline a screen reader lists puts it at level 2. | It sits directly under the page title. |
+| `3` | Renders an h3 element, so the outline a screen reader lists puts it at level 3. | It sits inside a section that has an h2. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `open` (boolean): Whether the panel is shown. Closed, it renders nothing. Required, and paired with onOpenChange, which the close button and Escape call.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | When the panel opens, focus is on its heading, so Tab goes on to the first control in its body, then the footer, then out into the page: the panel traps nothing. The resize handle, the actions you pass and Close come before the heading, so Shift+Tab reaches them. |
+| `Shift+Tab` | From the heading, moves focus back to Close, then the actions you pass, then the resize handle on the panel edge, then out into the page before the panel. |
+| `Enter` | On Close, closes the panel and returns focus to whatever opened it. On the actions and the controls in the body and footer, does what that control does. |
+| `Space` | On Close, closes the panel when the key is released and returns focus to whatever opened it, as Enter does. On the other controls, does what that control does. |
+| `Escape` | With focus anywhere inside the panel, closes it and returns focus to whatever opened it. An Escape that closes a menu or list opened from inside the panel closes only that, and with closeOnEscape set to false Escape leaves the panel open and focus where it is. |
+| `ArrowLeft` | On the resize handle, widens the panel by 32 pixels, or 128 with Shift, up to maxWidth (960 by default). Focus stays on the handle, whose value gives the new width. In a right-to-left page it narrows the panel instead. |
+| `ArrowRight` | On the resize handle, narrows the panel by 32 pixels, or 128 with Shift, down to minWidth (360 by default). Focus stays on the handle, whose value gives the new width. In a right-to-left page it widens the panel instead. |
+| `Home` | On the resize handle, sets the panel to its narrowest, minWidth (360 pixels by default). Focus stays on the handle. |
+| `End` | On the resize handle, sets the panel to its widest, maxWidth (960 pixels by default). Focus stays on the handle. |
 
 ## Types and helpers
 
@@ -289,29 +336,20 @@ function BesideABoardExample() {
 <BesideABoardExample />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Esc` | Inside the panel, closes it and sends focus back to whatever opened it. |
-| `←` `→` | On the resize handle: wider and narrower by 32px, by 128px with Shift. |
-| `Home` `End` | On the resize handle: the narrowest and the widest. |
-| `Tab` | Moves through the panel and on into the page: the panel traps nothing. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Open it from the item itself (a card title, a row) and swap its content when another item is opened, without closing it first.
-- Mark the open item in the list: KanbanBoard's selectedItemId does it for a board.
-- Save a field as it is changed or left, as an issue tracker does, so closing the panel never loses work.
-- Remember the width people drag it to.
-- Pass minPageWidth (480, say) next to a board or a table, so a wide panel never leaves the page a sliver.
-- Give a horizontal scroller you make yourself among the row's other children padding-inline-end and scroll-padding-inline-end of var(--side-panel-overlap, 0px), so its end can scroll clear of an overlapping panel.
-
-## Don't
-
-- Don't use it for a choice the page has to wait for. That is a Dialog.
-- Don't open a Sheet or a second SidePanel from it. A Dialog or AlertDialog from inside it is fine.
-- Don't put it over the content with position fixed on a wide screen: docked beside the content is the point. minPageWidth is the one place it overlaps, and the component does that itself.
+- **MUST** · Save a field as it is changed or left, as an issue tracker does, so closing the panel never loses work. (side-panel#save-as-you-go)
+- **MUST** · Give a horizontal scroller you make yourself among the row's other children `padding-inline-end` and `scroll-padding-inline-end` of `var(--side-panel-overlap, 0px)`, so its end can scroll clear of an overlapping panel. (side-panel#scroller-clears-panel)
+- **SHOULD** · Open it from the item itself (a card title, a row) and swap its content when another item is opened, without closing it first. (side-panel#open-from-item)
+- **SHOULD** · Mark the open item in the list; `KanbanBoard`'s `selectedItemId` does it for a board. (side-panel#mark-open-item)
+- **SHOULD** · Remember the width people drag it to. (side-panel#remember-width)
+- **SHOULD** · Pass `minPageWidth` (480, say) next to a board or a table, so a wide panel never leaves the page a sliver. (side-panel#min-page-width)
+- **MAY** · Open a `Dialog` or `AlertDialog` from inside it. (side-panel#dialog-from-panel)
+- **SHOULD NOT** · Use it for a choice the page has to wait for, because that is a `Dialog`. (side-panel#no-blocking-choice)
+- **SHOULD NOT** · Put it over the content with `position: fixed` on a wide screen, because docked beside the content is the point; `minPageWidth` is the one place it overlaps, and the component does that itself. (side-panel#no-fixed-overlay)
+- **MUST NOT** · Open a `Sheet` or a second `SidePanel` from it. (side-panel#no-sheet-or-second-panel)
 
 ## Anatomy
 

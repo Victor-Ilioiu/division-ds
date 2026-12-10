@@ -2,10 +2,16 @@
 
 > The bottom of a site: where else to go, one more thing to say, the small print, and the name. Link groups sit on the left and a section of your own on the right. Under them is the wordmark, as wide as the footer and cut off by its bottom edge. One nav holds every group, so a screen reader meets one navigation landmark (a labelled region it can jump to), not six.
 
-- **Best for:** The bottom of a site: link groups, a section of your own, the small print and the wordmark.
-- **Not for:** A copy of the main navigation, or the only route to a page: use Navbar.
 - Organism. Source: `src/components/organisms/footer/Footer.tsx`
 - Rendered docs page: `/components/footer`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · The bottom of a site, with link groups, a section of your own, the small print and the wordmark.
+- **SHOULD NOT** · A copy of the main navigation, or the only route to a page. Use [Navbar](navbar.md) instead when the links are the main routes, which belong at the top.
 
 ## Import
 
@@ -33,6 +39,39 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `renderLink` | `(props: LinkRenderProps) => ReactNode` | `a plain anchor` | Internal links only. An external link always renders through the Link atom. Pass your router's link component here, mapping href to its own prop and passing className through. |
 | `className` | `string` |  | Merged with the root classes. Later Tailwind utilities win. The side spacing is the page gutter, --page-gutter (1rem unless a shell sets it). The wordmark and the backdrop ignore it. |
 | `ref` | `Ref<HTMLElement>` |  | The footer element. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `wordmarkFit`
+
+How the wordmark sits at the bottom of the footer.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `bleed` (default) | Runs edge to edge, with the foot of the letters cut off by the footer's bottom edge. No caption is drawn. | A brand-led footer where the name is part of the look. |
+| `contained` | Kept inside the page gutter, with whole letters and the gutter's space under them. The only fit that shows wordmarkCaption. | The letters must read whole, or a short caption goes under the name. |
+
+### `headingLevel`
+
+Which heading element the link group headings and the aside's heading render. The look stays the same at every level; pick the one that fits the page outline.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `2` (default) | Renders an h2 element, so the outline a screen reader lists puts it at level 2. | It sits directly under the page title. |
+| `3` | Renders an h3 element, so the outline a screen reader lists puts it at level 3. | It sits inside a section that has an h2. |
+| `4` | Renders an h4 element, so the outline a screen reader lists puts it at level 4. | It sits inside a subsection that has an h3. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves through the brand when it holds a link, then each group's links, group by group, then whatever the aside and the legal line hold. When the link section is under 28rem wide the groups become an accordion: Tab stops on each group's button, and on the links of open groups only. The wordmark and the backdrop are never stops. |
+| `Enter` | On a link, follows it. On a group's button, opens the group's links or folds them away again; focus stays on the button, and an opened group's links come next in the Tab order. |
+| `Space` | On a group's button, does what Enter does, when the key is released: the group opens or folds and focus stays on the button. On a link, Space scrolls the page instead, as on any link. |
 
 ## Types and helpers
 
@@ -355,32 +394,27 @@ const BACKDROP = (
 <Footer label="Backdrop footer" headingLevel={4} columns={STORE_COLUMNS.slice(0, 2)} legal={LEGAL} wordmark="Hexline" backdrop={BACKDROP} />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves through each link, group by group, then into the aside. In the accordion, it moves through each group button and the links of the open groups. The wordmark and the backdrop aren't tab stops (places the Tab key lands). |
-| `Enter` | Follows the link. On a group button, opens or closes the group, and focus stays on the button. |
-| `Space` | On a group button, opens or closes the group. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Keep groups short: four to six links each, and six groups at most.
-- Set headingLevel so the headings carry on the page's outline.
-- Mark links that leave the site as external.
-- Leave the accordion closed unless one group is where most readers are heading. Then give that one defaultOpen.
-- Say the name once: a wordmark or a brand, not both.
-- Give the backdrop a still version for people who've asked for reduced motion, and pass none where it can't draw.
-
-## Don't
-
-- Don't repeat the whole navbar here.
-- Don't put the only route to a page in the footer.
-- Don't shrink the small print below 12px.
-- Don't type the slash into a title. The footer draws it, and a typed one would be read out.
-- Don't put anything under the wordmark. The footer ends on it.
-- Don't put a control, a link or anything a reader needs in the backdrop. It's aria-hidden, so a focusable element there fails axe, the automated accessibility checker (rule aria-hidden-focus).
-- Don't switch to the accordion with a JavaScript width check. The component does it in CSS, so the accessibility tree is right on the first paint and after every resize.
+- **MUST** · Set `headingLevel` so the headings carry on the page's outline. (footer#heading-level-outline)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Headings" line).
+- **MUST** · Mark links that leave the site as `external`. (footer#external-links)
+- **MUST** · Give the backdrop a still version for people who've asked for reduced motion, and pass none where it can't draw. (footer#still-backdrop)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Motion" line, for the still version; passing none where it cannot draw is not on the list).
+- **SHOULD** · Keep groups short: four to six links each, and six groups at most. (footer#short-groups)
+- **SHOULD** · Leave the accordion closed unless one group is where most readers are heading, and give that one `defaultOpen`. (footer#accordion-closed)
+- **SHOULD** · Say the name once: a wordmark or a brand, not both. (footer#name-once)
+- **SHOULD NOT** · Repeat the whole navbar here. (footer#no-navbar-copy)
+- **SHOULD NOT** · Put the only route to a page in the footer. (footer#no-only-route)
+- **SHOULD NOT** · Put anything under the wordmark, because the footer ends on it. (footer#no-content-under-wordmark)
+- **MUST NOT** · Shrink the small print below 12px. (footer#no-small-print-below-12px)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Text size" line).
+- **MUST NOT** · Type the slash into a title, because the footer draws it and a typed one would be read out. (footer#no-typed-slash)
+- **MUST NOT** · Put a control, a link or anything a reader needs in the backdrop, because it's `aria-hidden`, so a focusable element there fails axe, the automated accessibility checker (rule `aria-hidden-focus`). (footer#no-content-in-backdrop)
+  - Checked by: test `e2e/demo.spec.ts` (axe (`aria-hidden-focus`) on the demo screens, whose Footer has a backdrop, in both themes: a link or a control in it fails; text a reader needs does not).
+- **MUST NOT** · Switch to the accordion with a JavaScript width check, because the component does it in CSS, so the accessibility tree is right on the first paint and after every resize. (footer#no-js-width-check)
 
 ## Anatomy
 

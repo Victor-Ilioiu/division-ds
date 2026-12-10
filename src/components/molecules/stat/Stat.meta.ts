@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Stat',
   title: 'Stat',
+  aliases: ['KPI', 'Metric', 'Statistic'],
   tier: 'molecules',
   slug: 'stat',
   summary:
@@ -66,18 +67,121 @@ export const meta: ComponentMeta = {
     { name: 'ref', type: 'Ref<HTMLDivElement>', description: 'Passed through to the root div.' },
     { name: '...rest', type: 'HTMLAttributes<HTMLDivElement>', description: 'Any standard div attribute, applied to the root div.' },
   ],
-  keyboard: [],
-  useWhen: 'One headline number and how it has moved. Up to four in a row.',
-  notFor: 'A value that only makes sense as a chart: use ChartPanel.',
-  dos: [
-    'Lay several Stats out in a plain div grid. Each one renders its own dl (description list), so you don\'t need a list element around them.',
-    'Set sentiment by what the change means, not by its direction: fewer failed syncs is down, and that\'s positive.',
-    'Say what the delta is compared with.',
-    'Only pad when every value in a row has the same fixed width.',
+  traits: [
+    {
+      id: 'direction',
+      traitType: 'state',
+      kind: 'enum',
+      appliesTo: ['StatDelta'],
+      description: 'Which way the figure moved since the period it is compared with, shown as the arrow’s shape. Whether that is good is sentiment, not direction.',
+      values: [
+        { id: 'up', description: 'The figure rose: an arrow pointing up and to the right.' },
+        { id: 'down', description: 'The figure fell: an arrow pointing down and to the right.' },
+      ],
+    },
+    {
+      id: 'sentiment',
+      traitType: 'state',
+      kind: 'enum',
+      appliesTo: ['StatDelta'],
+      description: 'Whether the movement is good, independent of direction: fewer failed syncs is down and positive. It colours the arrow and is spoken.',
+      values: [
+        { id: 'positive', description: 'An improvement: the arrow in the ok colour, read out as an improvement.' },
+        { id: 'negative', description: 'A decline: the arrow in the hostile colour, read out as a decline.' },
+        { id: 'neutral', description: 'Neither better nor worse, such as a count that only moves with traffic: the arrow in the secondary text colour.' },
+      ],
+    },
+    {
+      id: 'variant',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'How large the figure is drawn, and in which typeface.',
+      values: [
+        {
+          id: 'default',
+          description: 'The hero numeral: a 36px bold value in the display font, under a small mono label.',
+          useWhen: 'One to four headline numbers that lead a page or a panel.',
+        },
+        {
+          id: 'kpi',
+          description: 'A compact tile with its own padding: a small uppercase label over a 24px value in the data font.',
+          useWhen: 'A dense row of up to six figures on a dashboard, where hero numerals would take too much room.',
+        },
+      ],
+    },
+    {
+      id: 'accent',
+      traitType: 'variant',
+      kind: 'boolean',
+      description:
+        'kpi only: fills the tile with the signal colour and sets the label, value, unit and delta in accent.signal.ink. The delta arrow loses its sentiment colour.',
+      useWhen: 'One figure in a row is the one to act on. At most one per row.',
+    },
   ],
-  donts: [
-    "Don't pad a value whose width isn't fixed. The zeros would be made up.",
-    "Don't put more than four stats in a row.",
-    "Don't use a Stat for a value that only makes sense as a chart.",
+  combos: [
+    {
+      subject: 'accent',
+      level: 'must',
+      items: ['variant.kpi'],
+      note: 'Only a kpi tile reads `accent`, so on the default hero numeral it changes nothing and the one figure to act on looks like the rest.',
+      enforcedBy: 'check',
+      example: {
+        wrong: `<Stat label="Failed syncs" value={14} accent />`,
+        right: `<Stat variant="kpi" label="Failed syncs" value={14} accent />`,
+      },
+    },
+  ],
+  keyboard: { none: 'Not focusable: a number and its label, read in place, with no controls of its own.' },
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'One headline number and how it has moved, up to four in a row or six as kpi tiles.',
+    },
+    {
+      level: 'should-not',
+      statement: 'A value that only makes sense as a chart.',
+      alternatives: [
+        { to: 'ChartPanel', note: 'the shape of the data over time or across categories is the point.' },
+      ],
+    },
+  ],
+  alternatives: [
+    { to: 'ScoreRing', note: 'the number is a score from 0 to 100 read against good and bad bands.' },
+    { to: 'DescriptionList', note: 'the values are the fixed fields of one record, with no change to show.' },
+  ],
+  rules: [
+    {
+      id: 'plain-div-grid',
+      level: 'should',
+      statement:
+        "Lay several Stats out in a plain div grid, because each one renders its own `dl` (description list), so you don't need a list element around them.",
+    },
+    {
+      id: 'sentiment-by-meaning',
+      level: 'should',
+      statement:
+        "Set sentiment by what the change means, not by its direction: fewer failed syncs is down, and that's positive.",
+    },
+    {
+      id: 'say-delta-baseline',
+      level: 'should',
+      statement: 'Say what the delta is compared with.',
+    },
+    {
+      id: 'no-more-than-four',
+      level: 'should-not',
+      statement: 'Put more than four default stats, or more than six kpi tiles, in a row.',
+    },
+    {
+      id: 'no-stat-for-chart',
+      level: 'should-not',
+      statement: 'Use a `Stat` for a value that only makes sense as a chart.',
+    },
+    {
+      id: 'no-pad-unfixed-width',
+      level: 'must-not',
+      statement:
+        "Pad a value whose width isn't fixed, because the zeros would be made up; pad only when every value in a row has the same fixed width.",
+    },
   ],
 }

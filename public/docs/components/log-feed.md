@@ -2,10 +2,22 @@
 
 > A short, read-only list of recent events in the data font: "01 name → detail", the newest line bright and the older ones at rest, with an optional prompt line on top.
 
-- **Best for:** Showing the last few things that happened, such as recent sync events beside a dashboard panel.
-- **Not for:** A live shell session: use Terminal. Notifications people act on: use a List of ListItems.
+- **Other names:** Event log, Log viewer
 - Molecule. Source: `src/components/molecules/log-feed/LogFeed.tsx`
 - Rendered docs page: `/components/log-feed`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · The last few things that happened, such as recent sync events beside a dashboard panel.
+- **SHOULD NOT** · A live shell session. Use [Terminal](terminal.md) instead when the process is live and the person can type into it.
+- **SHOULD NOT** · Notifications people act on. Use [ListItem](list-item.md) instead when each entry carries an action, such as Open or Dismiss.
+
+### Similar components
+
+- Use [Timeline](timeline.md) instead when the events belong to one thing, such as a shipment, and its whole history matters.
 
 ## Import
 
@@ -25,6 +37,10 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `start` | `number` | `1` | The number of the first entry. |
 | `className` | `string` |  | Merged with the component's classes. |
 | `ref` | `Ref<HTMLDivElement>` |  | Passed through to the log div. |
+
+## Keyboard
+
+Takes no keyboard input. Not focusable: a short read-only list with nothing to operate, read in place.
 
 ## Types and helpers
 
@@ -73,19 +89,14 @@ const EVENTS = [
 </div>
 ```
 
-## Keyboard
+## Rules
 
-Not focusable. No keyboard behaviour of its own.
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Keep it to the last 5 to 10 entries.
-- Write the name as the thing that acted and the detail as what it did.
-
-## Don't
-
-- Don’t put actions in it: it is read-only.
-- Don’t use it for prose. Long text belongs in the body font.
+- **SHOULD** · Keep it to the last 5 to 10 entries. (log-feed#last-entries)
+- **SHOULD** · Write the name as the thing that acted and the detail as what it did. (log-feed#name-and-detail)
+- **SHOULD NOT** · Put actions in it, because it is read-only. (log-feed#no-actions)
+- **SHOULD NOT** · Use it for prose, because long text belongs in the body font. (log-feed#no-prose)
 
 ## Anatomy
 

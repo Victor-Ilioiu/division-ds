@@ -110,8 +110,11 @@ describe('Themes', () => {
     expect(screen.getByRole('button', { name: 'Copy the theme CSS' })).toBeInTheDocument()
   })
 
+  // 20 seconds, not the default 5: the whole Themes page is a large tree for axe, and on a GitHub
+  // runner this test takes about 5 seconds. The default timed it out on 2026-12-09 in two pull
+  // requests (#49, #50) that do not touch this page.
   it('is axe clean', async () => {
     const { container } = renderAt('/themes')
     expect(await axeClean(container)).toHaveNoViolations()
-  })
+  }, 20_000)
 })

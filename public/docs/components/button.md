@@ -2,10 +2,19 @@
 
 > The main control for taking an action. It comes in five variants (one of them a button that looks like a text link) and four sizes, with optional icons on either side of the label. It also draws its own focus ring, the outline that shows which control the keyboard is on. The component places that ring for you, because the bevel (the cut corners) would clip one placed anywhere else.
 
-- **Best for:** An action on this page, like submit, save or open a dialog.
-- **Not for:** Going somewhere (use Link, or Button asChild around an anchor), or an action with no visible word (use IconButton).
 - Atom. Source: `src/components/atoms/button/Button.tsx`
 - Rendered docs page: `/components/button`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · An action on this page, such as Save, Submit or opening a dialog.
+- **SHOULD** · A form or a dialog with one main action and a few secondary ones.
+- **SHOULD NOT** · Going to another page, a section or another site. Use [Link](link.md) instead when activating it changes the URL; a Button with `asChild` around an anchor is the exception, for a link that must look like a button.
+- **SHOULD NOT** · An action shown as an icon with no visible word. Use [IconButton](icon-button.md) instead when there is no room for a word and the icon is the whole control.
+- **SHOULD NOT** · Several related actions that would crowd a toolbar. Use [DropdownMenu](dropdown-menu.md) instead when there are more actions than room, so they sit behind one button.
 
 ## Import
 
@@ -33,6 +42,141 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `ref` | `Ref<HTMLButtonElement>` |  | Passed through to the button element. |
 | `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | A Button never submits a form by accident. Ask for submit on the one that should. |
 | `...rest` | `Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-busy' \| 'children'>` |  | Every native button prop except aria-busy. aria-busy is removed from the types rather than quietly overwritten when the page runs. loading is the only thing that sets it, and a loading button saying aria-busy="false" would be a spinning, aria-disabled control telling assistive tech (screen readers and other tools people with disabilities use) that it's idle. children is its own declared prop above, not part of rest. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `variant`
+
+The fill and border treatment, which says how much the action matters and whether it destroys something.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `primary` (default) | Filled with the orange signal colour, with a cut corner. | The one main action on the page, like Save or Dispatch team. At most one per page. |
+| `secondary` | No fill, with a 1px control border that follows the cut corner. | An action beside the primary one, like Cancel or Export. |
+| `danger` | Filled with the hostile colour, with a cut corner. | An action that destroys something and cannot be undone, like Delete project. |
+| `ghost` | No fill and no border, in secondary text that turns primary on hover. | A low-priority action in a toolbar or a row, where a border on every button would be noise. |
+| `link` | Looks like a text link: underlined text, no fill, no cut corner and no fixed height. It is still a button. | An action inside a sentence or next to a heading, like Reset filters, that stays on this page. |
+
+### `tone`
+
+The colour of a link-variant button. The other variants ignore it.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `signal` (default) | Orange signal text, underlined at rest, with a thicker underline on hover. | An action in running text that should read as a link. |
+| `neutral` | Primary text with no underline until hover or keyboard focus. | A clickable title on a kanban card or a list row, where a column of orange links would be too loud. |
+
+### `size`
+
+The button height, shared with the form controls so a row lines up. The link variant ignores it and takes the size of the text around it.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `md` (default) | 40px tall with 14px text: the everyday height. | Forms, dialogs and most page content. |
+| `xs` | 24px tall, exactly the minimum target people can reliably click or tap. Not a token step. | A dense toolbar or a table row where 32px is too tall. |
+| `sm` | 32px tall with 12px text: the compact height. | Filter bars, toolbars, table rows and other dense layouts. |
+| `lg` | 48px tall with 16px text: the prominent height. | A single main task on a sparse page, like a sign-in form or a hero search. |
+
+### On or off
+
+Boolean props, off by default unless the props table says otherwise.
+
+| Prop | When true | Use when |
+|---|---|---|
+| `fullWidth` | Stretches the button and its focus wrapper across the width of their container. | A narrow column or a phone layout where the button is the only action in its row, like a sign-in form. |
+| `asChild` | Renders the one child element, such as an anchor or a router link, with the button’s look in place of a `<button>`, so what goes somewhere stays a real link. | The control goes to another page or address but should look like a button, like a Get started link. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `loading` (boolean): Waiting for the action to finish: a spinner replaces the start icon, aria-busy and aria-disabled are set, and the click and form submit are blocked. The button stays focusable.
+- `disabled` (boolean): Turned off: it can not be used, and assistive tech says it is unavailable. Say why in text nearby.
+
+## Combinations
+
+Props that must not be passed together, or that only work together. Under MUST NOT and SHOULD NOT, the first prop with any prop after "with" is wrong; under MUST and SHOULD, the first prop needs one of them beside it. The same list is `combos` in `manifest/components.json`, and in a project that uses the components `npx division-ds check` reports every one held by the types or by the check.
+
+### MUST NOT · `asChild` with `loading` or `disabled`
+
+A link cannot be busy or disabled, so the `asChild` path removes `loading`, `disabled` and `loadingLabel` from the types rather than letting them do nothing. Held by the types: the wrong code does not compile.
+
+Wrong:
+
+```tsx
+<Button asChild loading>
+  <a href="/reports">Open reports</a>
+</Button>
+```
+
+Right:
+
+```tsx
+<Button asChild>
+  <a href="/reports">Open reports</a>
+</Button>
+```
+
+### MUST · `tone` with `variant="link"`
+
+Only the link variant reads `tone`, so on any other variant it changes nothing and the button stays orange or grey. Not held by the types: `npx division-ds check` and the MCP tool `validate_code` report it.
+
+Wrong:
+
+```tsx
+<Button tone="neutral">Fuel cell order</Button>
+```
+
+Right:
+
+```tsx
+<Button variant="link" tone="neutral">Fuel cell order</Button>
+```
+
+### SHOULD NOT · `loading` with `disabled`
+
+`disabled` takes the button out of the tab order, which is what `loading` exists to avoid: a busy button keeps focus and says it is busy. Not held by the types: `npx division-ds check` and the MCP tool `validate_code` report it.
+
+Wrong:
+
+```tsx
+<Button loading disabled>Save</Button>
+```
+
+Right:
+
+```tsx
+<Button loading>Save</Button>
+```
+
+### SHOULD NOT · `size` with `variant="link"`
+
+The link variant takes the size of the text around it, so a `size` on it does nothing and reads as if it did. Not held by the types: `npx division-ds check` and the MCP tool `validate_code` report it.
+
+Wrong:
+
+```tsx
+<Button variant="link" size="sm">Reset filters</Button>
+```
+
+Right:
+
+```tsx
+<Button variant="link">Reset filters</Button>
+```
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to the button in page order, and the focus ring appears on its unclipped wrapper. A disabled button is skipped; a loading one stays a stop, so focus never drops to the page. |
+| `Shift+Tab` | Moves focus back to the stop before the button. |
+| `Enter` | Clicks the button as the key goes down: it runs onClick, or submits the form when type is submit. Focus stays on the button. With asChild around a link it follows the link instead. While loading, nothing runs and the form is not submitted. |
+| `Space` | Clicks the button when the key is released, not when it goes down, with the same result as Enter; focus stays on the button. With asChild around a link, Space scrolls the page instead, as on any link, so a link-like Button never runs on Space. While loading, nothing runs. |
 
 ## Types and helpers
 
@@ -172,38 +316,38 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves focus to the button. The ring appears on the wrapper. |
-| `Enter` | Activates it. While loading it does nothing, and the caller's onClick doesn't run. |
-| `Space` | Activates it. While loading it does nothing, and the caller's onClick doesn't run. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
+- **MUST** · Give two or more buttons side by side a parent with a gap (`flex flex-wrap gap-3`), because buttons render inline-flex and touch without one; `DialogFooter` and `CardFooter` already are one. (division-ds#button-gap)
+  - Checked by: lint rule `scripts/check-button-spacing.mjs` (`touching-buttons`, in this repository and through `division-ds check` and `validate_code`; buttons rendered from a map or by another component are invisible to it); then a person, with `skills/division-ds/commands/review.md` (the review checklist's "Buttons" line, for the rows the gate cannot see); then a model, with `scripts/agent-battery.mjs` (job S1, before a release: agents build nine screens from the docs alone, and it fails on any pair of touching buttons that `validate_code` finds in them).
+- **MUST** · Give a busy button `loading`, not `disabled`, so it stays focusable and says it is busy. (division-ds#busy-loading)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Buttons" line).
+- **MUST** · Make a button that is only an icon an `IconButton` with its required `label`. (division-ds#icon-button-label)
+  - Checked by: the type checker, on `src/components/atoms/icon-button/IconButton.tsx` (TypeScript rejects an IconButton without `label`; a plain button holding only an icon still compiles); then a person, with `skills/division-ds/commands/review.md` (the review checklist's "Buttons" line, for an icon-only action that is not an IconButton).
+- **SHOULD** · Label the button with what it does, such as ‘Dispatch team’ rather than ‘Submit’. (button#label-names-action)
+- **SHOULD** · Show a toggle button as pressed (a filter tag, a page number, an open panel) by passing `pressedButtonClasses` as its className together with `aria-pressed` or `aria-current`, so it gets the neutral selected surface and a 2px signal underline rather than the orange fill. (button#pressed-state-classes)
+- **SHOULD** · Use `asChild` for a link that should look like a button, so it stays a real link. (button#as-child-for-links)
+- **SHOULD** · Pass icons through `iconStart` and `iconEnd` rather than as children, so they stay hidden from assistive tech and are sized with the button. (button#icons-through-props)
+- **SHOULD** · Use `variant="link"` for an action that sits in running text or next to a heading (‘Reset filters’), and `Link` for anything that goes somewhere. (button#link-variant-in-text)
+- **SHOULD** · Use `variant="link" tone="neutral"` for a card or row title that opens something on this page, such as the detail panel of a kanban card. (button#neutral-link-for-titles)
+- **SHOULD** · Say in text near a disabled button why its action is not available. (division-ds#say-why-disabled)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Buttons" line).
+- **SHOULD NOT** · Put a ghost button next to a secondary one, because people can no longer tell which matters more. (button#no-ghost-beside-secondary)
+- **SHOULD NOT** · Use size `xs` for a page's main actions, because it is the minimum target size and meant for dense rows only. (button#no-xs-for-main-actions)
+- **MUST NOT** · Put more than one primary (filled orange) button on a page, because the signal colour only means something when it is rare. (division-ds#one-primary)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Buttons" line).
+- **MUST NOT** · Show a selected or current item in orange, because those use the neutral selected surface (`surface.selected`). (division-ds#selected-not-orange)
+- **MUST NOT** · Add a `bevel-*` or an outline class to a Button yourself, because it clips the focus ring off. (button#no-own-bevel-or-outline)
+- **MUST NOT** · Use `variant="danger"` for an action that can be undone. (button#no-danger-for-undoable)
+- **MUST NOT** · Use the link variant to go to another page, because a control that goes somewhere is a `Link` or a Button with `asChild` around an anchor. (button#no-link-variant-to-navigate)
+- **MUST NOT** · Give an `asChild` link `disabled` or `loading`, because a link cannot be disabled or busy; render the state you want directly instead (a plain span, or a real disabled button). (button#no-disabled-as-child-link)
+  - Checked by: the type checker, on `src/components/atoms/button/Button.tsx` (TypeScript rejects it: the `asChild` props have no `disabled` or `loading`, and `scripts/lib/combos.test.mjs` proves the wrong code does not compile); then lint rule `scripts/lib/props-validator.mjs` (`combination` in `division-ds check` and `validate_code`, for plain JavaScript).
 
-- At most one primary (filled orange) button per page; selected and current items use the neutral selected surface, never orange. The signal colour only means something if it's rare.
-- Show a toggle button as pressed (a filter tag, a page number, an open panel) by passing `pressedButtonClasses` as its className, together with aria-pressed or aria-current. It is the neutral selected surface and a 2px signal underline, never the orange fill.
-- Use asChild for a link that should look like a button, so it stays a real link.
-- Say what the button does: ‘Dispatch team’, not ‘Submit’.
-- Use loading instead of disabling the button and swapping the label yourself.
-- Use loading on a submit button. It keeps focus while the form works, so a keyboard user is never thrown back to the top of the page.
-- Pass icons through iconStart and iconEnd, not as children. That way they stay hidden from assistive tech and get sized with the button.
-- Use the link variant for an action that sits in running text or next to a heading (‘Reset filters’). Use Link for anything that goes somewhere.
-- Use variant="link" tone="neutral" for a card or row title that opens something on this page, such as the detail panel of a kanban card.
+### Example: division-ds#button-gap
 
-## Don't
-
-- Don't add bevel-* or an outline class yourself. You'll clip the ring off.
-- Don't use danger for anything that can be undone.
-- Don't put a ghost button next to a secondary one. People can't tell which matters more any more.
-- Don't disable a button without saying somewhere why it's disabled.
-- Don't use the link variant to go to another page. A control that goes somewhere is a Link, or a Button with asChild around an anchor.
-- Don't make an icon-only button by passing iconStart with no label. That's IconButton, which requires a name.
-- Don't use xs for a page's main actions. It's the minimum target size, for dense rows only.
-- Don't try to disable a link (asChild) or give it a loading state. Render the state you want directly instead (a plain span, or a real disabled button) rather than fighting the type error.
-
-## Common mistakes
+MUST · Give two or more buttons side by side a parent with a gap (`flex flex-wrap gap-3`), because buttons render inline-flex and touch without one; `DialogFooter` and `CardFooter` already are one.
 
 Wrong:
 
@@ -223,7 +367,9 @@ Right:
 </div>
 ```
 
-Buttons render inline-flex, and JSX (the HTML-like syntax React components are written in) drops the whitespace between them, so buttons placed side by side touch. The parent sets the gap. npm run check:button-spacing fails if there isn't one.
+### Example: division-ds#busy-loading
+
+MUST · Give a busy button `loading`, not `disabled`, so it stays focusable and says it is busy.
 
 Wrong:
 
@@ -236,8 +382,6 @@ Right:
 ```tsx
 <Button loading={saving}>Save</Button>
 ```
-
-A busy button stays focusable and tells people it's busy through loading. Native disabled is for an action that isn't available, and it takes the button out of the tab order, so the Tab key skips it.
 
 ## Anatomy
 

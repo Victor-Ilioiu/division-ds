@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'AuthForm',
   title: 'Auth form',
+  aliases: ['Login form', 'Sign-in form', 'Sign-up form'],
   tier: 'organisms',
   slug: 'auth-form',
   summary:
@@ -44,23 +45,109 @@ export const meta: ComponentMeta = {
     { name: 'className', type: 'string', description: 'Merged with the root classes. Later Tailwind utilities win.' },
     { name: 'ref', type: 'Ref<HTMLFormElement>', description: 'The form.' },
   ],
+  traits: [
+    {
+      id: 'mode',
+      traitType: 'state',
+      kind: 'enum',
+      description:
+        'Which of the four forms shows. The caller owns it, usually through the route, and moves it when someone follows a switch link such as "Forgot your password?". A switch clears the last form\'s errors; one made through a switch link moves focus to the new heading.',
+      values: [
+        { id: 'sign-in', description: 'Email and password, with links to reset the password or create an account.' },
+        { id: 'create-account', description: 'Name, email and a password of at least 8 characters, with a link back to sign in.' },
+        {
+          id: 'reset-password',
+          description: 'Email only. A successful submit shows a confirmation that a reset link is on its way, without saying whether the account exists.',
+        },
+        { id: 'verify-code', description: 'One field for the 6-digit code from an authenticator app. Spaces in a pasted code are ignored.' },
+      ],
+    },
+    {
+      id: 'headingLevel',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'heading-level',
+      description:
+        'Which heading element the form title renders. The error summary sits one level below it, except at 4, where it stays an h4. The look stays the same at every level.',
+      values: ['2', '3', '4'],
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves through the fields (the password field, then its Show password button), the submit button and the mode links.' },
-    { keys: ['Enter'], does: 'In a field, submits. On an error summary entry or a mode link, activates it.' },
-    { keys: ['Space'], does: 'On Show password, toggles it. On a mode link, activates it.' },
+    { key: 'Tab', does: 'Moves through the form in order: the error summary entries, once a failed submit shows them; each field, with Show password right after the password field; the submit button; then the mode links, when onModeChange is given. The heading and the summary box take focus only when the form sends it there, never from Tab.' },
+    { key: 'Enter', does: 'In a field or on the submit button, submits the form. If a field fails its check, focus moves to the error summary at the top; while a submit is pending, nothing happens. On an error summary entry, focus moves to that field. On a mode link, the form switches mode and focus moves to the new heading. On Show password, the password shows or goes back to dots, and focus stays on the button.' },
+    { key: 'Space', does: 'On the submit button, Show password or a mode link, does what Enter does there, when the key is released. On an error summary entry, which is a link, it scrolls the page instead. In a field it types a space.' },
   ],
-  useWhen: 'Sign in, create an account, reset a password or enter a two-step code.',
-  notFor: 'A newsletter sign-up: use NewsletterForm. Any other form: build it from FormField controls.',
-  dos: [
-    "Let password managers work. Every field has its autocomplete token, and pasting is never blocked.",
-    'Resolve onSubmit with errors keyed by field (a wrong password, say), so they show in the summary and at the field.',
-    "Expect a rejected onSubmit to show up as its own alert instead of failing silently. There's no field to attach it to.",
-    "Keep the reset confirmation neutral. It never says whether an account exists.",
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'Signing in, creating an account, resetting a password or entering a two-step code.',
+    },
+    {
+      level: 'should-not',
+      statement: 'A newsletter sign-up.',
+      alternatives: [
+        { to: 'NewsletterForm', note: 'the form collects only an email address for a newsletter.' },
+      ],
+    },
+    { level: 'should-not', statement: 'Any other form, which is built from FormField controls.' },
   ],
-  donts: [
-    "Don't add a CAPTCHA, a puzzle or a copy-paste block. Signing in mustn't test memory or copying by hand (WCAG success criterion 3.3.8; WCAG is the Web Content Accessibility Guidelines, the public rulebook for usable websites).",
-    "Don't disable the submit button while fields are empty. The error summary says what's missing.",
-    "Don't validate on every keystroke.",
-    "Don't count on an error keyed to a field the current mode doesn't show (name while signing in, for example) landing where you'd expect. It's moved onto email, and a console.warn that only shows in development names it. Key it to a field the mode actually shows instead.",
+  rules: [
+    {
+      id: 'let-password-managers-work',
+      level: 'must',
+      statement:
+        'Let password managers work: every field has its autocomplete token, and pasting is never blocked.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/organisms/auth-form/AuthForm.test.tsx',
+          role: 'test',
+          note: '"carries the autocomplete token a password manager expects, in every mode" and "never blocks paste", over the form\'s own fields; a paste blocked by code around the form is not caught',
+        },
+      ],
+    },
+    {
+      id: 'neutral-reset-confirmation',
+      level: 'must',
+      statement: 'Keep the reset confirmation neutral, so it never says whether an account exists.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/organisms/auth-form/AuthForm.test.tsx',
+          role: 'test',
+          note: '"confirms a reset in a status that was already on the page" pins the form\'s own neutral wording; an error the screen returns from `onSubmit` saying no account exists is not caught',
+        },
+      ],
+    },
+    {
+      id: 'errors-keyed-by-field',
+      level: 'should',
+      statement:
+        'Resolve `onSubmit` with errors keyed by field (a wrong password, say), so they show in the summary and at the field.',
+    },
+    {
+      id: 'rejection-shows-alert',
+      level: 'should',
+      statement:
+        "Expect a rejected `onSubmit` to show up as its own alert instead of failing silently, because there's no field to attach it to.",
+    },
+    {
+      id: 'no-disabled-submit-when-empty',
+      level: 'should-not',
+      statement: "Disable the submit button while fields are empty, because the error summary says what's missing.",
+    },
+    { id: 'no-keystroke-validation', level: 'should-not', statement: 'Validate on every keystroke.' },
+    {
+      id: 'no-error-on-hidden-field',
+      level: 'should-not',
+      statement:
+        "Key an error to a field the current mode doesn't show (`name` while signing in, for example), because it's moved onto `email` with a `console.warn` that only shows in development; key it to a field the mode actually shows instead.",
+    },
+    {
+      id: 'no-captcha',
+      level: 'must-not',
+      statement:
+        'Add a CAPTCHA, a puzzle or a copy-paste block, because signing in must not test memory or copying by hand (WCAG success criterion 3.3.8; WCAG is the Web Content Accessibility Guidelines, the public rulebook for usable websites).',
+    },
   ],
 }

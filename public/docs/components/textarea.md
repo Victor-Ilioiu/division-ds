@@ -2,10 +2,21 @@
 
 > A text box for several lines. It has the same chrome (border, fill and states) as Input, resizes vertically and shows four rows by default. Like Input, it doesn't label itself.
 
-- **Best for:** Free text over several lines, inside a FormField.
-- **Not for:** A single line. Use Input.
+- **Other names:** Multiline text field
 - Atom. Source: `src/components/atoms/textarea/Textarea.tsx`
 - Rendered docs page: `/components/textarea`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Free text over several lines, such as a description or a note, inside a FormField.
+- **SHOULD NOT** · A single line, such as a name. Use [Input](input.md) instead when the answer fits on one line.
+
+### Similar components
+
+- Use [PromptInput](prompt-input.md) instead when the text is a message to the assistant, under a ChatThread.
 
 ## Import
 
@@ -29,6 +40,24 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Merged with the control's classes. Later Tailwind utilities (the small styling classes this system uses) win. |
 | `ref` | `Ref<HTMLTextAreaElement>` |  | Forwarded to the textarea element. |
 | `...rest` | `Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'aria-invalid'>` |  | Every native textarea prop except aria-invalid, spread onto the element. aria-invalid is removed from the type instead of being quietly overridden at runtime. invalid is the only source of both the attribute and the border, so letting a caller set one directly would let what people see and what screen readers hear drift apart. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `invalid` (boolean): The value has a problem: sets aria-invalid and shows the invalid border, with no error text of its own. FormField sets it from its error.
+- `disabled` (boolean): Turned off: it can not be used, and assistive tech says it is unavailable. Say why in text nearby.
+- `readOnly` (boolean): The text can be read, selected and copied but not changed: it turns secondary, and a value the assistant filled (aiValue) shows no revert button.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus into the text area, and the next Tab leaves it: Tab never types a tab character here. With aiValue, once you change the AI text, the Revert to suggestion button is the next stop. A disabled text area is skipped. |
+| `Enter` | In the text area, starts a new line and never submits the form. On the Revert to suggestion button, puts the AI text back as the key goes down and returns focus to the text area. |
+| `Space` | In the text area, types a space. On the Revert to suggestion button, puts the AI text back when the key is released and returns focus to the text area. |
 
 ## Types and helpers
 
@@ -121,25 +150,17 @@ function CounterExample() {
 <CounterExample />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves focus to it. |
-| `Enter` | Starts a new line. It doesn't submit the form. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Size rows to the answer you expect.
-- Leave vertical resize on. Taking it away doesn't help anyone.
-- Show a character counter as text the field points to with aria-describedby, not as a colour change.
-
-## Don't
-
-- Don't allow horizontal resize. It breaks the layout around it.
-- Don't bevel it. The cut would land exactly where the resize grip is, and clip-path (the CSS, or Cascading Style Sheets, property that cuts the corner) would take the focus ring with it. Input's page states the general rule.
-- Don't reach for inputVariants here. The shared heights are wrong for a box with several lines, and the small duplication is on purpose.
-- Don't trap Enter to submit unless there's another way to add a line.
+- **MUST** · Show a character counter as text the field points to with `aria-describedby`, not as a colour change. (textarea#counter-as-described-text)
+- **SHOULD** · Size `rows` to the answer you expect. (textarea#rows-fit-the-answer)
+- **SHOULD** · Leave vertical resize on, because taking it away doesn't help anyone. (textarea#keep-vertical-resize)
+- **SHOULD NOT** · Allow horizontal resize, because it breaks the layout around it. (textarea#no-horizontal-resize)
+- **SHOULD NOT** · Reach for `inputVariants` here, because the shared heights are wrong for a box with several lines and the small duplication is on purpose. (textarea#no-input-variants)
+- **MUST NOT** · Bevel it, because the cut would land exactly where the resize grip is and `clip-path` would take the focus ring with it. (textarea#no-bevel)
+- **MUST NOT** · Trap `Enter` to submit unless there's another way to add a line. (textarea#no-enter-trap)
 
 ## Anatomy
 

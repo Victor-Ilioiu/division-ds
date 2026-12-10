@@ -151,7 +151,7 @@
       "name": "ai-label",
       "type": "registry:item",
       "title": "AI label",
-      "description": "AI label. Best for: Marking a block of text, a value or a field that an AI wrote, so the person knows to check it.",
+      "description": "AI label. Best for: A block of text, a value or a summary was written by an AI, and the person should check it before relying on it.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8"
@@ -175,7 +175,7 @@
       "name": "avatar",
       "type": "registry:item",
       "title": "Avatar",
-      "description": "Avatar. Best for: Showing who a person is, next to their name, as in a roster row, a comment or an account menu.",
+      "description": "Avatar. Best for: Showing who a person is next to their name, as in a roster row, a comment or an account menu.",
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "radix-ui@^1.6.7",
@@ -199,7 +199,7 @@
       "name": "badge",
       "type": "registry:item",
       "title": "Badge",
-      "description": "Badge. Best for: You need to label a status with a word and a tone, like an order state or a sync result. Or a label someone made, like a project tag: then pass color instead of tone.",
+      "description": "Badge. Best for: A status shown as a word and a tone, such as an order state or a sync result.",
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "react@^19.2.8"
@@ -222,7 +222,7 @@
       "name": "button",
       "type": "registry:item",
       "title": "Button",
-      "description": "Button. Best for: An action on this page, like submit, save or open a dialog.",
+      "description": "Button. Best for: An action on this page, such as Save, Submit or opening a dialog.",
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "radix-ui@^1.6.7",
@@ -247,7 +247,7 @@
       "name": "checkbox",
       "type": "registry:item",
       "title": "Checkbox",
-      "description": "Checkbox. Best for: An on/off choice that applies when the form is saved, or a parent whose children are partly selected.",
+      "description": "Checkbox. Best for: A yes-or-no choice that applies when the form is saved, such as accepting the terms.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "radix-ui@^1.6.7",
@@ -271,7 +271,7 @@
       "name": "divider",
       "type": "registry:item",
       "title": "Divider",
-      "description": "Divider. Best for: A thin line between groups of content, labelled when it starts a new section.",
+      "description": "Divider. Best for: A thin line between groups of content in one panel or menu.",
       "dependencies": [
         "radix-ui@^1.6.7",
         "react@^19.2.8"
@@ -294,7 +294,7 @@
       "name": "icon-button",
       "type": "registry:item",
       "title": "Icon button",
-      "description": "Icon button. Best for: An action shown as a single icon, with a label that names the action.",
+      "description": "Icon button. Best for: An action shown as a single icon, such as close, edit or more, with a `label` that names it.",
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "radix-ui@^1.6.7",
@@ -319,7 +319,7 @@
       "name": "input",
       "type": "registry:item",
       "title": "Input",
-      "description": "Input. Best for: Single-line text, inside a FormField.",
+      "description": "Input. Best for: One line of text in a form, such as a name, an email or an amount, inside a FormField.",
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "lucide-react@^1.47.0",
@@ -349,7 +349,7 @@
       "name": "kbd",
       "type": "registry:item",
       "title": "Kbd",
-      "description": "Kbd. Best for: Showing a keyboard shortcut next to the action it triggers, with one Kbd per key.",
+      "description": "Kbd. Best for: A keyboard shortcut next to the action it triggers, with one Kbd per key.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -371,7 +371,7 @@
       "name": "link",
       "type": "registry:item",
       "title": "Link",
-      "description": "Link. Best for: Text that takes you somewhere: another page, a section or another site.",
+      "description": "Link. Best for: Text that takes the person somewhere: another page, a section or another site.",
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "lucide-react@^1.47.0",
@@ -395,7 +395,7 @@
       "name": "loading-animation",
       "type": "registry:item",
       "title": "Loading animation",
-      "description": "Loading animation. Best for: A wait that takes over a whole panel or page, like a route loading, a report building or a first sync.",
+      "description": "Loading animation. Best for: A wait that takes over a whole panel or page, such as a route loading, a report building or a first sync.",
       "dependencies": [
         "react@^19.2.8",
         "three@^0.186.1"
@@ -440,7 +440,7 @@
       "name": "panel",
       "type": "registry:item",
       "title": "Panel",
-      "description": "Panel. Best for: Framing content that has no title, body and footer structure: a feature tile, a demo area, or a tile that is one link.",
+      "description": "Panel. Best for: Framing content that has no title, body and footer, such as a feature tile, a demo area or a tile that is one link.",
       "dependencies": [
         "radix-ui@^1.6.7",
         "react@^19.2.8"
@@ -463,7 +463,7 @@
       "name": "progress",
       "type": "registry:item",
       "title": "Progress",
-      "description": "Progress. Best for: Showing how far a measurable task has got, or how much of a limit is used: set allowOverMax so a budget at 112% reads as over, not as 100%.",
+      "description": "Progress. Best for: How far a measurable task has got, such as an upload or an import.",
       "dependencies": [
         "radix-ui@^1.6.7",
         "react@^19.2.8"
@@ -509,7 +509,7 @@
       "name": "score-ring",
       "type": "registry:item",
       "title": "Score ring",
-      "description": "Score ring. Best for: A 0 to 100 score with good and bad bands, like an audit, a health check or a quality score. Several side by side read as one report.",
+      "description": "Score ring. Best for: A score from 0 to 100 with good and bad bands, such as an audit, a health check or a quality score.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -531,7 +531,7 @@
       "name": "segmented-meter",
       "type": "registry:item",
       "title": "Segmented meter",
-      "description": "Segmented meter. Best for: Showing a small count out of a small total, such as 3 of 5 checks passed, where each unit matters.",
+      "description": "Segmented meter. Best for: A small count out of a small total where each unit matters, such as 3 of 5 checks passed.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -553,7 +553,7 @@
       "name": "select",
       "type": "registry:item",
       "title": "Select",
-      "description": "Select. Best for: One choice from a list of about five options or more: a country, a time zone, a currency.",
+      "description": "Select. Best for: One choice from a list of about five options or more, such as a country, a time zone or a currency.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "radix-ui@^1.6.7",
@@ -600,7 +600,7 @@
       "name": "slider",
       "type": "registry:item",
       "title": "Slider",
-      "description": "Slider. Best for: A value or range on a track, where the rough position matters and the value is shown.",
+      "description": "Slider. Best for: A value or a range on a track, where the rough position matters and the value is shown.",
       "dependencies": [
         "radix-ui@^1.6.7",
         "react@^19.2.8"
@@ -623,7 +623,7 @@
       "name": "sparkline",
       "type": "registry:item",
       "title": "Sparkline",
-      "description": "Sparkline. Best for: You want the shape of a recent series, not its values. Think of a reading over the last hour.",
+      "description": "Sparkline. Best for: The shape of a recent series matters more than its values, such as a reading over the last hour.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -668,7 +668,7 @@
       "name": "status-chip",
       "type": "registry:item",
       "title": "Status chip",
-      "description": "Status chip. Best for: Tagging a row or a value with one short state word in a dense panel, such as NEW beside a list row.",
+      "description": "Status chip. Best for: One short state word beside a row or a value in a dense panel, such as NEW beside a list row.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -691,7 +691,7 @@
       "name": "switch",
       "type": "registry:item",
       "title": "Switch",
-      "description": "Switch. Best for: An on/off setting that takes effect the moment it's flipped.",
+      "description": "Switch. Best for: An on-or-off setting that takes effect the moment it is flipped, such as turning notifications on.",
       "dependencies": [
         "radix-ui@^1.6.7",
         "react@^19.2.8"
@@ -743,7 +743,7 @@
       "name": "textarea",
       "type": "registry:item",
       "title": "Textarea",
-      "description": "Textarea. Best for: Free text over several lines, inside a FormField.",
+      "description": "Textarea. Best for: Free text over several lines, such as a description or a note, inside a FormField.",
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "react@^19.2.8"
@@ -790,7 +790,7 @@
       "name": "accordion",
       "type": "registry:item",
       "title": "Accordion",
-      "description": "Accordion. Best for: Sections people scan by heading and open one or two of: frequently asked questions (FAQ), grouped settings, long specifications.",
+      "description": "Accordion. Best for: Sections people scan by heading and open one or two of, such as frequently asked questions, grouped settings or long specifications.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "radix-ui@^1.6.7",
@@ -814,7 +814,7 @@
       "name": "alert",
       "type": "registry:item",
       "title": "Alert",
-      "description": "Alert. Best for: A message that sits in the page and stays there: a warning about this screen, or a failed load with a retry.",
+      "description": "Alert. Best for: A message that sits in the page and stays, such as a warning about this screen.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8"
@@ -838,7 +838,7 @@
       "name": "approval-request",
       "type": "registry:item",
       "title": "Approval request",
-      "description": "Approval request. Best for: An assistant is about to send, change or spend something outside the conversation.",
+      "description": "Approval request. Best for: An assistant is about to send, change or spend something outside the conversation and needs a yes first.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8"
@@ -862,7 +862,7 @@
       "name": "attachments",
       "type": "registry:item",
       "title": "Attachments",
-      "description": "Attachments. Best for: Files attached to one record: screenshots on a ticket, a contract on a deal, receipts on an expense.",
+      "description": "Attachments. Best for: Files attached to one record, such as screenshots on a ticket, a contract on a deal or receipts on an expense.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8"
@@ -888,7 +888,7 @@
       "name": "avatar-group",
       "type": "registry:item",
       "title": "Avatar group",
-      "description": "Avatar group. Best for: Several people in one place, with a count: a squad, the people on an order, who’s viewing.",
+      "description": "Avatar group. Best for: Several people in one place, with a count, such as a squad, the people on an order or who is viewing.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -935,7 +935,7 @@
       "name": "card",
       "type": "registry:item",
       "title": "Card",
-      "description": "Card. Best for: Grouping related content on one surface, or one item in a grid whose whole surface is one link.",
+      "description": "Card. Best for: Related content with a title, a body and actions, grouped on one surface.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -957,7 +957,7 @@
       "name": "chat-message",
       "type": "registry:item",
       "title": "Chat message",
-      "description": "Chat message. Best for: Each turn inside a ChatThread.",
+      "description": "Chat message. Best for: Each turn inside a ChatThread, from the person or from the assistant.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8"
@@ -994,7 +994,7 @@
       "name": "code-block",
       "type": "registry:item",
       "title": "Code block",
-      "description": "Code block. Best for: Showing code or a command someone will read or copy: an install step, a config file, an example.",
+      "description": "Code block. Best for: Code or a command someone will read or copy, such as an install step, a config file or an example.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8"
@@ -1019,7 +1019,7 @@
       "name": "date-picker",
       "type": "registry:item",
       "title": "Date picker",
-      "description": "Date picker. Best for: One date: a delivery day, a deadline, a birthday.",
+      "description": "Date picker. Best for: One date, such as a delivery day, a deadline or a birthday, inside a FormField.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "radix-ui@^1.6.7",
@@ -1060,7 +1060,7 @@
       "name": "date-presets",
       "type": "registry:item",
       "title": "Date presets",
-      "description": "Date presets. Best for: Reports and logs, where people want the usual periods.",
+      "description": "Date presets. Best for: Reports and logs, where people want the usual periods, such as the last 7 days.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -1084,7 +1084,7 @@
       "name": "date-range-picker",
       "type": "registry:item",
       "title": "Date range picker",
-      "description": "Date range picker. Best for: A booking, a report window, a leave request.",
+      "description": "Date range picker. Best for: A start date and an end date, such as a booking, a report window or a leave request.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "radix-ui@^1.6.7",
@@ -1110,7 +1110,7 @@
       "name": "description-list",
       "type": "registry:item",
       "title": "Description list",
-      "description": "Description list. Best for: The fixed fields of one record: serial, firmware, owner, dates.",
+      "description": "Description list. Best for: The fixed fields of one record, such as serial, firmware, owner and dates.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -1156,7 +1156,7 @@
       "name": "empty-state",
       "type": "registry:item",
       "title": "Empty state",
-      "description": "Empty state. Best for: A list, table or region with nothing in it, along with the action that fills it.",
+      "description": "Empty state. Best for: A list, a table or a region with nothing in it, with the action that fills it.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -1206,7 +1206,7 @@
       "name": "list-item",
       "type": "registry:item",
       "title": "List item",
-      "description": "List item. Best for: A row people scan in a List: media, a title, meta and one or two actions.",
+      "description": "List item. Best for: A row people scan in a List, with media, a title, meta and one or two actions.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -1229,7 +1229,7 @@
       "name": "log-feed",
       "type": "registry:item",
       "title": "Log feed",
-      "description": "Log feed. Best for: Showing the last few things that happened, such as recent sync events beside a dashboard panel.",
+      "description": "Log feed. Best for: The last few things that happened, such as recent sync events beside a dashboard panel.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -1251,7 +1251,7 @@
       "name": "markdown",
       "type": "registry:item",
       "title": "Markdown",
-      "description": "Markdown. Best for: Showing a markdown file or note: a README, a spec, a changelog.",
+      "description": "Markdown. Best for: A markdown file or note, such as a README, a spec or a changelog.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8",
@@ -1277,7 +1277,7 @@
       "name": "meter-row",
       "type": "registry:item",
       "title": "Meter row",
-      "description": "Meter row. Best for: A ranked list of values against one max, such as the busiest warehouses or spend per project.",
+      "description": "Meter row. Best for: A ranked list of values against one max, such as the busiest warehouses or the spend per project.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -1327,7 +1327,7 @@
       "name": "page-header",
       "type": "registry:item",
       "title": "Page header",
-      "description": "Page header. Best for: The top of every screen: its one h1, with eyebrow, description, breadcrumbs and page actions.",
+      "description": "Page header. Best for: The top of every screen, with its one h1, an eyebrow, a description, breadcrumbs and page actions.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -1376,7 +1376,7 @@
       "name": "panel-header",
       "type": "registry:item",
       "title": "Panel header",
-      "description": "Panel header. Best for: Heading a panel in a dense, data-heavy screen where several panels sit side by side and are referred to by number.",
+      "description": "Panel header. Best for: Heading a panel on a dense, data-heavy screen where several panels sit side by side and are referred to by number.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -1448,7 +1448,7 @@
       "name": "rating",
       "type": "registry:item",
       "title": "Rating",
-      "description": "Rating. Best for: Showing or collecting a score out of five.",
+      "description": "Rating. Best for: Showing or collecting a score out of five, such as a product review.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "radix-ui@^1.6.7",
@@ -1498,7 +1498,7 @@
       "name": "section-heading",
       "type": "registry:item",
       "title": "Section heading",
-      "description": "Section heading. Best for: Opening a section of a page, at the level that carries on the outline.",
+      "description": "Section heading. Best for: Opening a section of a page, at the heading level that carries on the outline.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -1520,7 +1520,7 @@
       "name": "segmented-control",
       "type": "registry:item",
       "title": "Segmented control",
-      "description": "Segmented control. Best for: Switching the view of the same content in place: Board or Table, 24 h or 7 d.",
+      "description": "Segmented control. Best for: Switching the view of the same content in place, such as Board or Table, or 24 h or 7 d.",
       "dependencies": [
         "radix-ui@^1.6.7",
         "react@^19.2.8"
@@ -1543,7 +1543,7 @@
       "name": "shortcut-list",
       "type": "registry:item",
       "title": "Shortcut list",
-      "description": "Shortcut list. Best for: Listing an app’s shortcuts, in a help overlay or on a settings page.",
+      "description": "Shortcut list. Best for: Listing an app's shortcuts, in a help overlay or on a settings page.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -1567,7 +1567,7 @@
       "name": "stat",
       "type": "registry:item",
       "title": "Stat",
-      "description": "Stat. Best for: One headline number and how it has moved. Up to four in a row.",
+      "description": "Stat. Best for: One headline number and how it has moved, up to four in a row or six as kpi tiles.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8"
@@ -1660,7 +1660,7 @@
       "name": "time-field",
       "type": "registry:item",
       "title": "Time field",
-      "description": "Time field. Best for: A pickup slot, a meeting start, a shift.",
+      "description": "Time field. Best for: A time of day, such as a pickup slot, a meeting start or a shift.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "radix-ui@^1.6.7",
@@ -1685,7 +1685,7 @@
       "name": "timeline",
       "type": "registry:item",
       "title": "Timeline",
-      "description": "Timeline. Best for: A record of what happened to one thing, newest or oldest first: a shipment, a depot, an account.",
+      "description": "Timeline. Best for: A record of what happened to one thing, newest or oldest first, such as a shipment, a depot or an account.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8"
@@ -1708,7 +1708,7 @@
       "name": "toast",
       "type": "registry:item",
       "title": "Toast",
-      "description": "Toast. Best for: Confirming something the person just did, for a few seconds.",
+      "description": "Toast. Best for: Confirming something the person just did, for a few seconds, such as Saved or Copied.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "radix-ui@^1.6.7",
@@ -1758,7 +1758,7 @@
       "name": "alert-dialog",
       "type": "registry:item",
       "title": "Alert dialog",
-      "description": "Alert dialog. Best for: Confirming an action that matters and can't be undone, such as a delete.",
+      "description": "Alert dialog. Best for: Confirming an action that matters and cannot be undone, such as a delete.",
       "dependencies": [
         "radix-ui@^1.6.7",
         "react@^19.2.8"
@@ -1783,7 +1783,7 @@
       "name": "auth-form",
       "type": "registry:item",
       "title": "Auth form",
-      "description": "Auth form. Best for: Sign in, create an account, reset a password or enter a two-step code.",
+      "description": "Auth form. Best for: Signing in, creating an account, resetting a password or entering a two-step code.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8"
@@ -1834,7 +1834,7 @@
       "name": "cart",
       "type": "registry:item",
       "title": "Cart",
-      "description": "Cart. Best for: The lines someone means to buy: quantities, line totals, a subtotal and removal that can be undone.",
+      "description": "Cart. Best for: The lines someone means to buy, with quantities, line totals, a subtotal and removal that can be undone.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8"
@@ -1860,7 +1860,7 @@
       "name": "chart-panel",
       "type": "registry:item",
       "title": "Chart panel",
-      "description": "Chart panel. Best for: One chart (a line over time, bars by category, a donut of one whole, or a radar of several measures) with a summary sentence and the numbers as a table.",
+      "description": "Chart panel. Best for: One chart, such as a line over time, bars by category, a donut of one whole or a radar of several measures, with a summary sentence and the numbers as a table.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8",
@@ -1939,7 +1939,7 @@
       "name": "checkout-form",
       "type": "registry:item",
       "title": "Checkout form",
-      "description": "Checkout form. Best for: A demo checkout: shipping, delivery and payment in three steps beside the order summary.",
+      "description": "Checkout form. Best for: A demo checkout, with shipping, delivery and payment in three steps beside the order summary.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8"
@@ -1997,7 +1997,7 @@
       "name": "comment-thread",
       "type": "registry:item",
       "title": "Comment thread",
-      "description": "Comment thread. Best for: People, and an assistant working on the item, discussing one item: a ticket, a document, an order.",
+      "description": "Comment thread. Best for: People, and an assistant working on the item, discussing one item, such as a ticket, a document or an order.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -2082,7 +2082,7 @@
       "name": "footer",
       "type": "registry:item",
       "title": "Footer",
-      "description": "Footer. Best for: The bottom of a site: link groups, a section of your own, the small print and the wordmark.",
+      "description": "Footer. Best for: The bottom of a site, with link groups, a section of your own, the small print and the wordmark.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8"
@@ -2106,7 +2106,7 @@
       "name": "kanban-board",
       "type": "registry:item",
       "title": "Kanban board",
-      "description": "Kanban board. Best for: Work items that move through a few named stages, where the point is seeing every stage at once.",
+      "description": "Kanban board. Best for: Work items that move through a few named stages, where seeing every stage at once is the point.",
       "dependencies": [
         "@dnd-kit/core@6.3.1",
         "@dnd-kit/sortable@10.0.0",
@@ -2188,7 +2188,7 @@
       "name": "nav-rail",
       "type": "registry:item",
       "title": "Nav rail",
-      "description": "Nav rail. Best for: A narrow app-wide bar of 4–8 sections that each swap a sidebar.",
+      "description": "Nav rail. Best for: A narrow app-wide bar of four to eight sections that each swap a sidebar.",
       "dependencies": [
         "react@^19.2.8"
       ],
@@ -2211,7 +2211,7 @@
       "name": "navbar",
       "type": "registry:item",
       "title": "Navbar",
-      "description": "Navbar. Best for: The top of a site: the brand, up to about six main links and a few actions.",
+      "description": "Navbar. Best for: The top of a site, with the brand, up to about six main links and a few actions.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8"
@@ -2290,7 +2290,7 @@
       "name": "sheet",
       "type": "registry:item",
       "title": "Sheet",
-      "description": "Sheet. Best for: Filters, navigation on a narrow screen, or one item's details next to a list, sliding in from the side.",
+      "description": "Sheet. Best for: Filters, navigation on a narrow screen, or one item’s details next to a list, sliding in from the side.",
       "dependencies": [
         "radix-ui@^1.6.7",
         "react@^19.2.8"
@@ -2338,7 +2338,7 @@
       "name": "sidebar",
       "type": "registry:item",
       "title": "Sidebar",
-      "description": "Sidebar. Best for: App navigation down the side: grouped pages with icons and counts.",
+      "description": "Sidebar. Best for: App navigation down the side, with grouped pages, icons and counts.",
       "dependencies": [
         "lucide-react@^1.47.0",
         "react@^19.2.8"
@@ -2364,7 +2364,7 @@
       "name": "terminal",
       "type": "registry:item",
       "title": "Terminal",
-      "description": "Terminal. Best for: A live, interactive process that needs real terminal behaviour: colour, cursor movement, full-screen programs.",
+      "description": "Terminal. Best for: A live, interactive process that needs real terminal behaviour, such as colour, cursor movement and full-screen programs.",
       "dependencies": [
         "@xterm/addon-fit@0.11.0",
         "@xterm/addon-unicode11@0.9.0",

@@ -3,7 +3,7 @@
   "name": "button",
   "type": "registry:item",
   "title": "Button",
-  "description": "Button. Best for: An action on this page, like submit, save or open a dialog.",
+  "description": "Button. Best for: An action on this page, such as Save, Submit or opening a dialog.",
   "dependencies": [
     "class-variance-authority@^0.7.1",
     "radix-ui@^1.6.7",

@@ -3,17 +3,11 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'AvatarGroup',
   title: 'Avatar group',
+  aliases: ['Avatar stack', 'Facepile'],
   tier: 'molecules',
   slug: 'avatar-group',
   summary:
     'Overlapping avatars (small profile pictures) with a “+N” for the rest. It’s a list named by its count, so a screen reader hears “6 members” and then each person. The people behind the “+N” are named in words, never only counted.',
-  pitfalls: [
-    {
-      wrong: '<div className="flex -space-x-2">{people.map(p => <Avatar name={p.name} />)}</div>',
-      right: '<AvatarGroup people={people} label="Alpha squad" />',
-      why: 'A hand-built stack has no count, no thin outline between the faces, and no words for the people a +N leaves out.',
-    },
-  ],
   requires: [
     'With overflowTooltip, the root <TooltipProvider>. AppShell and the demo layout each include one.',
   ],
@@ -64,22 +58,115 @@ export const meta: ComponentMeta = {
       description: 'Optional presence (whether they’re online), passed to Avatar, which includes it in the name screen readers hear.',
     },
   ],
-  keyboard: [
+  traits: [
     {
-      keys: ['Tab'],
-      does: 'With overflowTooltip, focuses the +N chip and opens the tooltip. Otherwise nothing in the group can take focus.',
+      id: 'status',
+      traitType: 'state',
+      kind: 'enum',
+      appliesTo: ['AvatarGroupPerson'],
+      description: 'Whether one person is around, passed to their Avatar: the same dot and the same word in the announced name. Leave it out when you do not know.',
+      values: [
+        { id: 'online', description: 'Active and reachable now: an ok-coloured dot.' },
+        { id: 'away', description: 'Signed in but idle, so a reply may take a while: a warning-coloured dot.' },
+        { id: 'busy', description: 'Present but asked not to be disturbed: a hostile-coloured dot.' },
+        { id: 'offline', description: 'Not signed in, and will not see a message until later: a muted grey dot.' },
+      ],
+    },
+    {
+      id: 'size',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'The size of every avatar in the stack and of the +N chip, passed to Avatar. The overlap grows with it.',
+      values: [
+        { id: 'md', description: 'A stack of 36px squares with cut corners: the everyday size.', useWhen: 'A card header, a list row or a team summary.' },
+        { id: 'sm', description: 'A stack of 24px squares with no cut corner, the size of one line of text.', useWhen: 'A table cell or a dense row where a taller stack would push the row height.' },
+        { id: 'lg', description: 'A stack of 48px squares with cut corners.', useWhen: 'A page or panel header about the group itself, such as a team page.' },
+      ],
+    },
+    {
+      id: 'overflowTooltip',
+      traitType: 'variant',
+      kind: 'boolean',
+      description:
+        'Shows the hidden names in a Tooltip on the +N chip, and makes the chip a tab stop so a keyboard user can open it. Needs the root TooltipProvider.',
+      useWhen: 'A sighted person needs to see who the +N stands for. Leave it off in long lists of groups, where every chip would add a tab stop.',
     },
   ],
-  useWhen: 'Several people in one place, with a count: a squad, the people on an order, who’s viewing.',
-  notFor: 'Picking people: use MultiSelect.',
-  dos: [
-    'Give it a label that says who the people are: a squad, the people on an order, who’s viewing.',
-    'Keep max at four or fewer in dense rows. The chip covers the rest.',
-    'Put the full list somewhere people can reach (a dialog, a roster page) when they need to act on it.',
+  keyboard: [
+    { key: 'Tab', does: 'With overflowTooltip and at least one hidden person, moves focus to the +N chip, which shows the hidden names in a tooltip straight away; Tab again hides the tooltip and moves on. Otherwise nothing in the group is a stop: the avatars are pictures, not controls.' },
+    { key: 'Escape', does: 'On the focused +N chip: hides the tooltip. Focus stays on the chip, and the names are still read from its hidden text.' },
   ],
-  donts: [
-    "Don't use it as a control. To pick people, use MultiSelect. To open the list, put a Button next to it.",
-    "Don't set overflowTooltip on every row of a long table, because each chip becomes a Tab stop.",
-    "Don't pass aria-label. The label plus the count is the name.",
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'Several people in one place, with a count, such as a squad, the people on an order or who is viewing.',
+    },
+    {
+      level: 'should-not',
+      statement: 'Picking people.',
+      alternatives: [
+        { to: 'MultiSelect', note: 'the person chooses who to add rather than seeing who is there.' },
+      ],
+    },
+  ],
+  alternatives: [
+    { to: 'Avatar', note: 'there is one person, next to their name.' },
+  ],
+  rules: [
+    {
+      id: 'label-says-who',
+      level: 'should',
+      statement: 'Give it a `label` that says who the people are: a squad, the people on an order, who’s viewing.',
+    },
+    {
+      id: 'max-four-in-dense-rows',
+      level: 'should',
+      statement: 'Keep `max` at four or fewer in dense rows, because the chip covers the rest.',
+    },
+    {
+      id: 'full-list-reachable',
+      level: 'should',
+      statement:
+        'Put the full list somewhere people can reach (a dialog, a roster page) when they need to act on it.',
+    },
+    {
+      id: 'no-hand-built-stack',
+      level: 'should-not',
+      statement:
+        'Build the stack by hand, because a hand-built stack has no count, no thin outline between the faces, and no words for the people a +N leaves out.',
+      example: {
+        wrong: '<div className="flex -space-x-2">{people.map(p => <Avatar name={p.name} />)}</div>',
+        right: '<AvatarGroup people={people} label="Alpha squad" />',
+      },
+    },
+    {
+      id: 'no-group-as-control',
+      level: 'should-not',
+      statement:
+        'Use it as a control; to pick people use `MultiSelect`, and to open the list put a `Button` next to it.',
+    },
+    {
+      id: 'no-overflow-tooltip-in-long-tables',
+      level: 'should-not',
+      statement: 'Set `overflowTooltip` on every row of a long table, because each chip becomes a Tab stop.',
+    },
+    {
+      id: 'no-aria-label',
+      level: 'must-not',
+      statement: 'Pass `aria-label`, because the `label` plus the count is the name.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/molecules/avatar-group/AvatarGroup.tsx',
+          note: 'TypeScript rejects it: `aria-label` is typed `never` on the props',
+        },
+        {
+          kind: 'programmatic',
+          href: 'scripts/lib/props-validator.mjs',
+          role: 'lint-rule',
+          note: '`unknown-prop` in `division-ds check` and `validate_code`: `<AvatarGroup aria-label>`, for plain JavaScript',
+        },
+      ],
+    },
   ],
 }

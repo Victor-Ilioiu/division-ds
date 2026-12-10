@@ -3,7 +3,7 @@
   "name": "footer",
   "type": "registry:item",
   "title": "Footer",
-  "description": "Footer. Best for: The bottom of a site: link groups, a section of your own, the small print and the wordmark.",
+  "description": "Footer. Best for: The bottom of a site, with link groups, a section of your own, the small print and the wordmark.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8"

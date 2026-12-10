@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'SectionHeading',
   title: 'Section heading',
+  aliases: ['Section title'],
   tier: 'molecules',
   slug: 'section-heading',
   summary:
@@ -56,24 +57,82 @@ export const meta: ComponentMeta = {
     { name: 'className', type: 'string', description: 'Added to the root. Where Tailwind utility classes clash, the later one wins.' },
     { name: 'ref', type: 'Ref<HTMLDivElement>', description: 'Passed through to the root element.' },
   ],
-  keyboard: [
+  traits: [
     {
-      keys: ['Tab'],
-      does: "Moves to the action, if there is one. The heading itself isn't a Tab stop.",
+      id: 'level',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'heading-level',
+      description:
+        'Which heading element the title renders. Required, with no default: only the page knows where the heading sits in its outline. The look is the same at every level.',
+      values: ['2', '3', '4'],
     },
   ],
-  useWhen: 'Opening a section of a page, at the level that carries on the outline.',
-  notFor: 'The page title: use PageHeader.',
-  dos: [
-    'Pass the level that carries on the page outline: h2 under the page h1, h3 inside an h2 section.',
-    'Give the heading an id and point the section at it with aria-labelledby, so the region has a name.',
-    'Name the action after where it goes: "All replicas", not "View all" four times on one page.',
-    'Number every section in a run, or none of them.',
+  keyboard: [
+    { key: 'Tab', does: "Moves to the action you pass, after anything focusable in the description. The heading, its number and the description text are never stops, so a heading with no action is passed over." },
   ],
-  donts: [
-    "Don't use it as the page title. A page has one h1, and that isn't a section opener.",
-    "Don't pick a level for its size. The size is the same at every level; the level is about the outline.",
-    "Don't put more than one control in the action slot. A second one belongs in the section body.",
-    "Don't stack one straight under another. A section heading opens content, not a second heading.",
+  whenToUse: [
+    { level: 'should', statement: 'Opening a section of a page, at the heading level that carries on the outline.' },
+    {
+      level: 'should-not',
+      statement: 'The page title.',
+      alternatives: [
+        { to: 'PageHeader', note: 'the heading is the title of the page.' },
+      ],
+    },
+  ],
+  rules: [
+    {
+      id: 'level-continues-outline',
+      level: 'must',
+      statement:
+        'Pass the `level` that carries on the page outline (`h2` under the page `h1`, `h3` inside an `h2` section), not one picked for its size, because the size is the same at every level.',
+      checks: [
+        {
+          kind: 'manual',
+          href: 'skills/division-ds/commands/review.md',
+          note: 'the review checklist\'s "Headings" line',
+        },
+      ],
+    },
+    {
+      id: 'labelled-section',
+      level: 'should',
+      statement:
+        'Give the heading an `id` and point the section at it with `aria-labelledby`, so the region has a name.',
+    },
+    {
+      id: 'action-names-destination',
+      level: 'should',
+      statement: 'Name the action after where it goes: "All replicas", not "View all" four times on one page.',
+    },
+    { id: 'number-all-or-none', level: 'should', statement: 'Number every section in a run, or none of them.' },
+    {
+      id: 'no-page-title',
+      level: 'should-not',
+      statement: "Use it as the page title, because a page has one `h1`, and that isn't a section opener.",
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/molecules/section-heading/SectionHeading.tsx',
+          note: 'TypeScript rejects `level={1}`: `level` is 2, 3 or 4; a SectionHeading at the top of a page that has no `h1` still compiles',
+        },
+        {
+          kind: 'manual',
+          href: 'skills/division-ds/commands/review.md',
+          note: 'the review checklist\'s "Headings" line: one PageHeader, so one `h1`',
+        },
+      ],
+    },
+    {
+      id: 'no-second-action',
+      level: 'should-not',
+      statement: 'Put more than one control in the action slot, because a second one belongs in the section body.',
+    },
+    {
+      id: 'no-stacked-headings',
+      level: 'should-not',
+      statement: 'Stack one straight under another, because a section heading opens content, not a second heading.',
+    },
   ],
 }

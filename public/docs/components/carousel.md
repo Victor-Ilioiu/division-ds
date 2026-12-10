@@ -2,10 +2,18 @@
 
 > A row of items that scrolls sideways. The browser does the scrolling, and Previous and Next move it a page at a time. Nothing ever moves on its own.
 
-- **Best for:** A sideways preview of more items than fit, with a link to the full list nearby.
-- **Not for:** A few items that fit: use a grid. And it's not for the only copy of anything.
+- **Other names:** Slideshow
 - Organism. Source: `src/components/organisms/carousel/Carousel.tsx`
 - Rendered docs page: `/components/carousel`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A sideways preview of more items than fit, with a link to the full list nearby.
+- **SHOULD NOT** · A few items that fit, which read better as a grid.
+- **SHOULD NOT** · The only copy of anything, since people skip past slides.
 
 ## Import
 
@@ -25,6 +33,18 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `gutter` | `string` | `'0.5rem'` | The space between the track's edge and the first and last item, in any CSS length (rem is a unit tied to the base text size). It's never less than 0.5rem, whatever you pass, because an edge item draws its focus ring there. Set it to the page gutter to run the track edge to edge. |
 | `className` | `string` |  | Merged onto the region. |
 | `ref` | `Ref<HTMLElement>` |  | Forwarded to the region. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to Previous, then Next, then through each focusable thing in the items, in order; the browser scrolls each item into view as it takes focus. When no item holds anything focusable, the track itself is the one stop after Next. Previous and Next stay stops at the ends, where they are inert. |
+| `Enter` | On Previous or Next, scrolls the track one page of items back or forward, and the new range ("4 to 6 of 8") is announced once the track comes to rest. Focus stays on the button. At the matching end the button is inert and nothing moves. |
+| `Space` | On Previous or Next, does what Enter does, when the key is released: one page back or forward, with focus staying on the button, and nothing at the matching end. |
+| `ArrowLeft` | With the track focused, scrolls it back towards the first item, and its snap points settle it on an item edge. Focus stays on the track, which is a stop only when no item holds anything focusable. |
+| `ArrowRight` | With the track focused, scrolls it on towards the last item, and its snap points settle it on an item edge. Focus stays on the track, which is a stop only when no item holds anything focusable. |
 
 ## Examples
 
@@ -98,27 +118,19 @@ const STEPS = ['Unload', 'Disconnect', 'Wipe down', 'Clean the barrel', 'Check t
 </Carousel>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves to Previous, then Next, then through anything focusable in each item. An item scrolls into view as it takes focus. |
-| `Enter` `Space` | On Previous or Next, scrolls one page of items. Does nothing (it's inert) at the matching end. |
-| `←` `→` | Scroll the track when the track itself has focus. The track is only a tab stop when no item holds anything focusable. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Name it for what it holds: "Offers", "Top-rated accessories".
-- Give it enough items to scroll. Three that fit are a grid.
-- Link to the full list nearby. A carousel is a preview, so it shouldn't be the only way to reach the rest.
-- Set the gutter to the page gutter when the track should run to the edge of the page.
-
-## Don't
-
-- Don't add autoplay. Content that moves on its own needs a pause control, and it pulls attention away from whoever's reading the page.
-- Don't put the only copy of anything in it. What's off to the side is easy to miss.
-- Don't hide the buttons on touch screens. A pointer, a switch device or a screen magnifier may be all someone has.
-- Don't wrap it in an element with overflow hidden to tidy the edges. That clips the focus ring the gutter is there to show.
+- **SHOULD** · Name it for what it holds, such as "Offers" or "Top-rated accessories". (carousel#name-for-contents)
+- **SHOULD** · Give it enough items to scroll, because three that fit are a grid. (carousel#enough-items)
+- **SHOULD** · Link to the full list nearby, because a carousel is a preview and should not be the only way to reach the rest. (carousel#link-full-list)
+- **SHOULD** · Set the `gutter` to the page gutter when the track should run to the edge of the page. (carousel#page-gutter)
+- **SHOULD NOT** · Put the only copy of anything in it, because what is off to the side is easy to miss. (carousel#no-only-copy)
+- **MUST NOT** · Make anything move on its own, such as autoplay. (division-ds#no-autoplay)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Motion" line).
+- **MUST NOT** · Hide the buttons on touch screens, because a pointer, a switch device or a screen magnifier may be all someone has. (carousel#no-hidden-buttons-on-touch)
+- **MUST NOT** · Wrap it in an element with overflow hidden to tidy the edges, because that clips the focus ring the gutter is there to show. (carousel#no-overflow-hidden-wrapper)
 
 ## Anatomy
 

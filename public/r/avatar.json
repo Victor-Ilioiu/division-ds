@@ -3,7 +3,7 @@
   "name": "avatar",
   "type": "registry:item",
   "title": "Avatar",
-  "description": "Avatar. Best for: Showing who a person is, next to their name, as in a roster row, a comment or an account menu.",
+  "description": "Avatar. Best for: Showing who a person is next to their name, as in a roster row, a comment or an account menu.",
   "dependencies": [
     "class-variance-authority@^0.7.1",
     "radix-ui@^1.6.7",

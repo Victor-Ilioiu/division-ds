@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Progress',
   title: 'Progress',
+  aliases: ['Progress bar', 'Loading bar'],
   tier: 'atoms',
   slug: 'progress',
   summary:
@@ -31,19 +32,119 @@ export const meta: ComponentMeta = {
         'Every native div prop except children, spread onto the outer wrapper, so a molecule can attach a data-testid there. children is typed away because this component draws its own label row and track, and a children prop would be thrown away without any warning.',
     },
   ],
-  keyboard: [],
-  useWhen: 'Showing how far a measurable task has got, or how much of a limit is used: set allowOverMax so a budget at 112% reads as over, not as 100%.',
-  notFor: 'A wait with no measurable work. Use Spinner.',
-  dos: [
-    'Name what’s progressing, not the act of progressing.',
-    'Use showValue whenever the number itself is useful to the reader.',
-    'Switch to null the moment you stop knowing how much is left. Don’t freeze at 90%.',
+  traits: [
+    {
+      id: 'shape',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'Whether progress fills a straight track or a circle. Both take the same value and max.',
+      values: [
+        {
+          id: 'bar',
+          description: 'A 6px sunken track that fills left to right, with the label and readout in a row above it.',
+          useWhen: 'Most progress: an upload, a setup step, a budget against its limit.',
+        },
+        {
+          id: 'ring',
+          description: 'A 96px circle that fills clockwise, with the readout in its centre and the label beneath. allowOverMax does not apply: the value is clamped.',
+          useWhen: 'A countdown or a session timer that stands on its own.',
+        },
+      ],
+    },
+    {
+      id: 'tone',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'status-tone',
+      description: 'The fill colour. Say what it means in text too: the colour alone does not.',
+      values: [
+        {
+          id: 'signal',
+          description: 'The orange signal indicator, matching Slider. On the light track it is below the 3:1 a bar needs on its own, so set showValue.',
+          useWhen: 'Ordinary progress with no status to report, like an upload or a sync.',
+        },
+        'ok',
+        'warning',
+        'hostile',
+      ],
+    },
+    {
+      id: 'showValue',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Adds the percentage as a large readout with tabular figures, or "In progress" when the value is null.',
+      useWhen: 'The number itself is useful to the reader, and always with the signal tone in the light theme.',
+    },
+    {
+      id: 'allowOverMax',
+      traitType: 'variant',
+      kind: 'boolean',
+      description:
+        'Shows a value above max as it is instead of clamping it: the track rescales, a marker shows where max sits, the part past it and the readout turn hostile, and a screen reader hears "112%, 12% over".',
+      useWhen: 'The bar shows spend or use against a limit, so an overspend reads as over and not as exactly 100%.',
+    },
   ],
-  donts: [
-    "Don't animate the number up from zero and call that animated value the readout. The real value belongs in the DOM straight away.",
-    "Don't use Progress for a wait with no measurable work. That's a Spinner.",
-    "Don't put the padded readout into the accessible name. That's exactly why the pad is a separate aria-hidden span, and label is what Radix announces.",
-    "Don't leave allowOverMax off on a spend-against-limit bar. Clamped, an overspent category reads as exactly on budget.",
-    "Don't rely on the tone alone to say something failed. Say it in text.",
+  keyboard: { none: 'Not focusable: a read-only bar whose value screen readers reach by reading, not by Tab.' },
+  whenToUse: [
+    { level: 'should', statement: 'How far a measurable task has got, such as an upload or an import.' },
+    {
+      level: 'should',
+      statement: 'How much of a limit is used, with `allowOverMax` so a budget at 112% reads as over.',
+    },
+    {
+      level: 'should-not',
+      statement: 'A wait with no measurable work.',
+      alternatives: [
+        { to: 'Spinner', note: 'there is nothing to measure and the wait is short.' },
+      ],
+    },
+  ],
+  alternatives: [
+    { to: 'LoadingAnimation', note: 'the wait takes over a whole panel or page and has no known end.' },
+    { to: 'Skeleton', note: 'content is loading into a layout that is already known.' },
+    { to: 'ScoreRing', note: 'the number is a score from 0 to 100 read against good and bad bands.' },
+    { to: 'SegmentedMeter', note: 'the total is small, such as 3 of 5, and each unit matters.' },
+    { to: 'MeterRow', note: 'several values are ranked against one max.' },
+  ],
+  rules: [
+    { sameAs: 'status-with-word', level: 'must' },
+    {
+      id: 'name-what-progresses',
+      level: 'should',
+      statement: 'Name what is progressing, not the act of progressing.',
+    },
+    {
+      id: 'show-value-when-useful',
+      level: 'should',
+      statement: 'Use `showValue` whenever the number itself is useful to the reader.',
+    },
+    {
+      id: 'null-when-unknown',
+      level: 'should',
+      statement: 'Switch `value` to `null` the moment you stop knowing how much is left, rather than freezing at 90%.',
+    },
+    {
+      id: 'no-progress-for-unmeasured-wait',
+      level: 'should-not',
+      statement: 'Use `Progress` for a wait with no measurable work, because that is a `Spinner`.',
+    },
+    {
+      id: 'no-animated-readout',
+      level: 'must-not',
+      statement:
+        'Animate the number up from zero and use that animated value as the readout, because the real value belongs in the DOM straight away.',
+    },
+    {
+      id: 'no-padded-readout-in-name',
+      level: 'must-not',
+      statement:
+        'Put the padded readout into the accessible name, because the pad is a separate `aria-hidden` span for exactly that reason and `label` is what Radix announces.',
+    },
+    {
+      id: 'no-clamped-spend-bar',
+      level: 'must-not',
+      statement:
+        'Leave `allowOverMax` off on a spend-against-limit bar, because clamped, an overspent category reads as exactly on budget.',
+    },
   ],
 }

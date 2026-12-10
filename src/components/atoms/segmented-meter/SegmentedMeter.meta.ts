@@ -24,15 +24,70 @@ export const meta: ComponentMeta = {
     { name: 'ref', type: 'Ref<HTMLDivElement>', description: 'Passed through to the meter div.' },
     { name: '...rest', type: 'HTMLAttributes<HTMLDivElement>', description: 'Every native attribute, passed onto the meter div.' },
   ],
-  keyboard: [],
-  useWhen: 'Showing a small count out of a small total, such as 3 of 5 checks passed, where each unit matters.',
-  notFor: 'A percentage or a large total: use Progress.',
-  dos: [
-    'Put the number in words nearby, or in valueText, so the meter is never the only place the value lives.',
-    'Use signal for the one meter on a screen that asks for action; a category fill otherwise.',
+  traits: [
+    {
+      id: 'tone',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'category-color',
+      description:
+        'The fill of the filled squares: the signal accent, or one of the ten category fills. Empty and struck squares stay a muted outline whatever the tone.',
+      values: [
+        {
+          id: 'signal',
+          description: 'The orange signal fill, the accent.',
+          useWhen: 'The one meter on a screen that asks for action.',
+        },
+        { id: 'gray', useWhen: 'The meter belongs to a catch-all group, or to a group that is gray elsewhere on the screen.' },
+        { id: 'brown', useWhen: 'The meter belongs to a group, like a project or a topic, that is brown elsewhere on the screen.' },
+        { id: 'orange', useWhen: 'The meter belongs to a group, like a project or a topic, that is orange elsewhere on the screen.' },
+        { id: 'yellow', useWhen: 'The meter belongs to a group, like a project or a topic, that is yellow elsewhere on the screen.' },
+        { id: 'green', useWhen: 'The meter belongs to a group, like a project or a topic, that is green elsewhere on the screen.' },
+        { id: 'teal', useWhen: 'The meter belongs to a group, like a project or a topic, that is teal elsewhere on the screen.' },
+        { id: 'blue', useWhen: 'The meter belongs to a group, like a project or a topic, that is blue elsewhere on the screen.' },
+        { id: 'purple', useWhen: 'The meter belongs to a group, like a project or a topic, that is purple elsewhere on the screen.' },
+        { id: 'pink', useWhen: 'The meter belongs to a group, like a project or a topic, that is pink elsewhere on the screen.' },
+        { id: 'red', useWhen: 'The meter belongs to a group, like a project or a topic, that is red elsewhere on the screen.' },
+      ],
+    },
   ],
-  donts: [
-    'Don’t use more than about 12 squares: they stop being countable.',
-    'Don’t use struck squares for failed steps. They mean "does not apply"; a failure is a status with a word.',
+  keyboard: { none: 'Not focusable: a read-only count, read in place with the label beside it.' },
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'A small count out of a small total where each unit matters, such as 3 of 5 checks passed.',
+    },
+    {
+      level: 'should-not',
+      statement: 'A percentage or a large total.',
+      alternatives: [
+        { to: 'Progress', note: 'the total is large or the value is a percentage.' },
+      ],
+    },
+  ],
+  rules: [
+    {
+      id: 'value-in-words',
+      level: 'must',
+      statement:
+        'Put the number in words nearby, or in `valueText`, so the meter is never the only place the value lives.',
+    },
+    {
+      id: 'signal-for-action',
+      level: 'should',
+      statement:
+        'Use `tone="signal"` for the one meter on a screen that asks for action, and a category fill otherwise.',
+    },
+    {
+      id: 'no-more-than-12-squares',
+      level: 'should-not',
+      statement: 'Use more than about 12 squares, because they stop being countable.',
+    },
+    {
+      id: 'no-struck-for-failed',
+      level: 'should-not',
+      statement:
+        'Use struck squares for failed steps, because they mean "does not apply" and a failure is a status with a word.',
+    },
   ],
 }

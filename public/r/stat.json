@@ -3,7 +3,7 @@
   "name": "stat",
   "type": "registry:item",
   "title": "Stat",
-  "description": "Stat. Best for: One headline number and how it has moved. Up to four in a row.",
+  "description": "Stat. Best for: One headline number and how it has moved, up to four in a row or six as kpi tiles.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8"

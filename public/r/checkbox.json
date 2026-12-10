@@ -3,7 +3,7 @@
   "name": "checkbox",
   "type": "registry:item",
   "title": "Checkbox",
-  "description": "Checkbox. Best for: An on/off choice that applies when the form is saved, or a parent whose children are partly selected.",
+  "description": "Checkbox. Best for: A yes-or-no choice that applies when the form is saved, such as accepting the terms.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "radix-ui@^1.6.7",

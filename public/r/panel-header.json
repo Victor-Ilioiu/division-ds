@@ -3,7 +3,7 @@
   "name": "panel-header",
   "type": "registry:item",
   "title": "Panel header",
-  "description": "Panel header. Best for: Heading a panel in a dense, data-heavy screen where several panels sit side by side and are referred to by number.",
+  "description": "Panel header. Best for: Heading a panel on a dense, data-heavy screen where several panels sit side by side and are referred to by number.",
   "dependencies": [
     "react@^19.2.8"
   ],

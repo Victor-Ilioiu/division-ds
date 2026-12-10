@@ -3,50 +3,11 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'AlertDialog',
   title: 'Alert dialog',
+  aliases: ['Confirm dialog', 'Confirmation dialog'],
   tier: 'organisms',
   slug: 'alert-dialog',
   summary:
     "Asks for confirmation before something with real consequences. It shows a question, says what will happen, and offers Cancel and the action. Screen readers announce it as an alert, a click outside won't dismiss it, and focus starts on Cancel. If the action returns a promise (a value that finishes later, such as a server call), the dialog stays open and shows it's busy until that work is done.",
-  pitfalls: [
-    {
-      wrong: `<Dialog>
-  <DialogContent title="Delete depot?">
-    <DialogFooter>
-      <DialogClose asChild><Button variant="secondary">Cancel</Button></DialogClose>
-      <Button variant="danger" onClick={remove}>Delete</Button>
-    </DialogFooter>
-  </DialogContent>
-</Dialog>`,
-      right: `<AlertDialog>
-  <AlertDialogContent title="Delete depot?" description="Its open manifests move to the unassigned queue.">
-    <AlertDialogFooter>
-      <AlertDialogCancel />
-      <AlertDialogAction onClick={remove}>Delete depot</AlertDialogAction>
-    </AlertDialogFooter>
-  </AlertDialogContent>
-</AlertDialog>`,
-      why: "Dialog has the role dialog (the label screen readers use to describe it), closes when someone clicks the scrim behind it, and focuses the first control. A destructive confirm needs the role alertdialog, no dismissal from outside, and focus on Cancel. AlertDialog does all three.",
-    },
-    {
-      wrong: `const [busy, setBusy] = useState(false)
-<AlertDialog open={open} onOpenChange={next => { if (!busy) setOpen(next) }}>
-  ...
-  <AlertDialogAction loading={busy} onClick={async event => {
-    event.preventDefault(); setBusy(true); await remove(); setBusy(false); setOpen(false)
-  }}>Delete</AlertDialogAction>`,
-      right: `<AlertDialogAction onClick={() => remove()}>Delete</AlertDialogAction>`,
-      why: "Return the promise. The action goes busy, Cancel and Escape wait, and the dialog closes when the work succeeds or stays open when it fails. You don't need any state of your own.",
-    },
-    {
-      wrong: `<AlertDialogAction onClick={() => remove()}>Delete</AlertDialogAction>
-// remove() rejects, and nothing tells the person`,
-      right: `<AlertDialogAction onClick={() => remove().catch(error => {
-  toast({ tone: 'hostile', title: 'Not deleted', description: error.message })
-  throw error
-})}>Delete</AlertDialogAction>`,
-      why: "When the promise fails, the dialog stays open but shows nothing on its own. Report the failure, then throw the error again so the dialog stays open for a retry or a Cancel.",
-    },
-  ],
   anatomy: [
     {
       part: 'Scrim',
@@ -148,24 +109,197 @@ export const meta: ComponentMeta = {
     },
     { name: 'ref (Action)', type: 'Ref<HTMLButtonElement>', description: 'The action button.' },
   ],
+  traits: [
+    { id: 'open', traitType: 'state', kind: 'boolean', vocabulary: 'open' },
+    {
+      id: 'size',
+      traitType: 'variant',
+      kind: 'enum',
+      appliesTo: ['AlertDialogContent'],
+      description: 'The panel’s maximum width. It still shrinks to fit a narrow screen.',
+      values: [
+        {
+          id: 'md',
+          description: 'Up to 32rem wide: room for a short list of what will be lost, or a field to type into.',
+          useWhen: 'Most confirms, and any that carry a body below the description.',
+        },
+        {
+          id: 'sm',
+          description: 'Up to 24rem wide: a question, one line of description and the two buttons.',
+          useWhen: 'The question and its description are all there is, with no body.',
+        },
+      ],
+    },
+    {
+      id: 'tone',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'action-tone',
+      appliesTo: ['AlertDialogAction'],
+      values: [
+        {
+          id: 'hostile',
+          description: 'The danger button: the action destroys something that cannot be undone.',
+          useWhen: 'Delete, remove, revoke: the item or the data is gone afterwards.',
+        },
+        {
+          id: 'default',
+          description: 'The primary button: the confirm matters but nothing is lost for good.',
+          useWhen: 'A consequential step that is safe, like publishing or sending, that still deserves a pause.',
+        },
+      ],
+    },
+    {
+      id: 'loading',
+      traitType: 'state',
+      kind: 'boolean',
+      appliesTo: ['AlertDialogAction'],
+      description:
+        'Busy with work tracked outside the dialog: the action shows its spinner, Cancel is turned off, and the dialog stays open, as with a pending promise.',
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves between Cancel, the action and any field, looping around inside the dialog.' },
-    { keys: ['Enter'], does: 'Presses the focused button. Focus starts on Cancel, so an accidental Enter cancels.' },
-    { keys: ['Esc'], does: "Cancels and sends focus back to whatever opened it. It waits while the action is busy." },
+    {
+      key: 'Tab',
+      does: 'Opening puts focus on Cancel, not on the action, so a stray key cannot confirm; Tab then moves to the action and any field, and from the last one back to Cancel, never out to the page behind.',
+    },
+    {
+      key: 'Shift+Tab',
+      does: 'Moves focus to the previous button or field, and from Cancel round to the last one, staying inside the dialog.',
+    },
+    {
+      key: 'Enter',
+      does: 'Presses the focused button as the key goes down. On Cancel, the dialog closes and focus returns to whatever opened it. On the action, its onClick runs: a returned promise keeps the dialog open with the action busy and focused until it settles, then the dialog closes and focus returns to the opener, or stays on the action if the promise rejects.',
+    },
+    {
+      key: 'Space',
+      does: 'Presses the focused button when the key is released, with the same result as Enter on that button.',
+    },
+    {
+      key: 'Escape',
+      does: 'Cancels: the dialog closes without acting and focus returns to whatever opened it, the trigger or the control that held focus when it opened. While the action is busy, Escape does nothing and focus stays on the action.',
+    },
   ],
-  useWhen: "Confirming an action that matters and can't be undone, such as a delete.",
-  notFor: 'Something that can be undone: just do it and offer Undo in a Toast. A form or a task: use Dialog.',
-  dos: [
-    "Write the title as the question, with the thing it's about: 'Delete Brasov north?', not 'Are you sure?'.",
-    'Say in the description exactly what will be lost or changed, with numbers where you have them.',
-    "Label the action with the verb and the thing: 'Delete depot', never 'OK' or 'Yes'.",
-    'Return the promise from onClick for anything that calls a server.',
-    'For something very costly, add a field asking for the name, and disable the action until it matches (see the last example).',
+  whenToUse: [
+    { level: 'should', statement: 'Confirming an action that matters and cannot be undone, such as a delete.' },
+    {
+      level: 'should-not',
+      statement: 'Something that can be undone.',
+      alternatives: [
+        { to: 'Toast', note: 'the action can be undone: do it, and offer Undo in a toast.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'A form or a task.',
+      alternatives: [
+        { to: 'Dialog', note: 'the overlay holds a task or a form, not a yes-or-no question.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't use it for something that can be undone. Do the thing and offer Undo in a toast.",
-    "Don't use it for a form or a task. That's a Dialog.",
-    "Don't add a close button or close it on a click outside. The only choices are Cancel or the action.",
-    "Don't open one from a dropdown menu item. The item is gone by the time the dialog closes, so focus has nowhere to go back to.",
+  alternatives: [
+    { to: 'Alert', note: 'the message only informs, and the person can carry on.' },
+    { to: 'ApprovalRequest', note: 'an assistant, not the person, is about to act outside the conversation.' },
+    { to: 'SidePanel', note: 'the person reads or edits one item while the list it came from stays usable beside it.' },
+  ],
+  rules: [
+    {
+      sameAs: 'destructive-alert-dialog',
+      level: 'must',
+      example: {
+        wrong: `<Dialog>
+  <DialogContent title="Delete depot?">
+    <DialogFooter>
+      <DialogClose asChild><Button variant="secondary">Cancel</Button></DialogClose>
+      <Button variant="danger" onClick={remove}>Delete</Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>`,
+        right: `<AlertDialog>
+  <AlertDialogContent title="Delete depot?" description="Its open manifests move to the unassigned queue.">
+    <AlertDialogFooter>
+      <AlertDialogCancel />
+      <AlertDialogAction onClick={remove}>Delete depot</AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>`,
+      },
+    },
+    {
+      id: 'report-failure-and-rethrow',
+      level: 'must',
+      statement:
+        'Report a failed action yourself and then throw the error again, because the dialog stays open but shows nothing on its own, and the throw keeps it open for a retry or a Cancel.',
+      example: {
+        wrong: `<AlertDialogAction onClick={() => remove()}>Delete</AlertDialogAction>
+// remove() rejects, and nothing tells the person`,
+        right: `<AlertDialogAction onClick={() => remove().catch(error => {
+  toast({ tone: 'hostile', title: 'Not deleted', description: error.message })
+  throw error
+})}>Delete</AlertDialogAction>`,
+      },
+    },
+    {
+      id: 'title-as-question',
+      level: 'should',
+      statement:
+        "Write the title as the question, with the thing it's about: 'Delete Brasov north?', not 'Are you sure?'.",
+    },
+    {
+      id: 'describe-what-is-lost',
+      level: 'should',
+      statement:
+        'Say in the description exactly what will be lost or changed, with numbers where you have them.',
+    },
+    {
+      id: 'verb-and-thing-label',
+      level: 'should',
+      statement: "Label the action with the verb and the thing: 'Delete depot', never 'OK' or 'Yes'.",
+    },
+    {
+      id: 'return-the-promise',
+      level: 'should',
+      statement:
+        'Return the promise from `onClick` for anything that calls a server, so the action goes busy, Cancel and Escape wait, and the dialog closes when the work succeeds or stays open when it fails, with no state of your own.',
+      example: {
+        wrong: `const [busy, setBusy] = useState(false)
+<AlertDialog open={open} onOpenChange={next => { if (!busy) setOpen(next) }}>
+  ...
+  <AlertDialogAction loading={busy} onClick={async event => {
+    event.preventDefault(); setBusy(true); await remove(); setBusy(false); setOpen(false)
+  }}>Delete</AlertDialogAction>`,
+        right: `<AlertDialogAction onClick={() => remove()}>Delete</AlertDialogAction>`,
+      },
+    },
+    {
+      id: 'type-name-to-confirm',
+      level: 'should',
+      statement:
+        'For something very costly, add a field asking for the name and disable the action until it matches, as in the last example.',
+    },
+    {
+      id: 'no-undoable-actions',
+      level: 'should-not',
+      statement: 'Use it for something that can be undone; do the thing and offer Undo in a toast instead.',
+    },
+    {
+      id: 'no-form-or-task',
+      level: 'should-not',
+      statement: "Use it for a form or a task, because that's a `Dialog`.",
+    },
+    {
+      id: 'no-close-button-or-outside-click',
+      level: 'must-not',
+      statement:
+        'Add a close button or close it on a click outside, because the only choices are Cancel or the action.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/organisms/alert-dialog/AlertDialog.tsx',
+          note: 'TypeScript rejects `onPointerDownOutside` and `onInteractOutside` on AlertDialogContent, so a click outside cannot be wired to close it; a close button added by hand still compiles',
+        },
+      ],
+    },
+    { sameAs: 'no-overlay-from-menu', level: 'must-not' },
   ],
 }

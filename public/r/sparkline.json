@@ -3,7 +3,7 @@
   "name": "sparkline",
   "type": "registry:item",
   "title": "Sparkline",
-  "description": "Sparkline. Best for: You want the shape of a recent series, not its values. Think of a reading over the last hour.",
+  "description": "Sparkline. Best for: The shape of a recent series matters more than its values, such as a reading over the last hour.",
   "dependencies": [
     "react@^19.2.8"
   ],

@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Dialog',
   title: 'Dialog',
+  aliases: ['Modal', 'Modal dialog'],
   tier: 'organisms',
   slug: 'dialog',
   summary:
@@ -90,25 +91,130 @@ export const meta: ComponentMeta = {
       description: 'Added to the root classes. Where two Tailwind utility classes clash, the later one wins.',
     },
   ],
+  traits: [
+    { id: 'open', traitType: 'state', kind: 'boolean', vocabulary: 'open' },
+    {
+      id: 'size',
+      traitType: 'variant',
+      kind: 'enum',
+      appliesTo: ['DialogContent'],
+      description:
+        'The panel\'s width on a wide screen, and how it behaves on a phone (below 640 pixels). Not the control heights: these are dialog widths.',
+      values: [
+        {
+          id: 'sm',
+          description: 'Up to 32rem wide. On a phone, a floating card inside a 16-pixel margin.',
+          useWhen: 'A short form or a decision with a few lines of context.',
+        },
+        {
+          id: 'xs',
+          description: 'Up to 20rem wide. On a phone, a floating card inside a 16-pixel margin.',
+          useWhen: 'A one-line confirm or a single field.',
+        },
+        {
+          id: 'md',
+          description: 'Up to 42rem wide. On a phone, it fills the width inside a 16-pixel margin.',
+          useWhen: 'A longer form, or one with fields side by side.',
+        },
+        {
+          id: 'lg',
+          description: '90% of the window width with no cap. On a phone, it fills the whole screen, edge to edge.',
+          useWhen: 'Wide content such as a table or a side-by-side comparison.',
+        },
+      ],
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves to the next control inside the dialog, looping from the last back to the first.' },
-    { keys: ['Shift', 'Tab'], does: 'Moves back, looping from the first to the last.' },
-    { keys: ['Esc'], does: 'Closes it and sends focus back to whatever opened it.' },
+    {
+      key: 'Tab',
+      does: 'On the trigger, the trigger takes focus like any button. Once open, focus is already inside the dialog, on its first field or button, and Tab moves to the next control in it, looping from the last back to the first; the page behind is inert and never takes focus.',
+    },
+    {
+      key: 'Shift+Tab',
+      does: 'Moves focus to the previous control inside the open dialog, looping from the first to the last.',
+    },
+    {
+      key: 'Enter',
+      does: 'On the trigger, opens the dialog and moves focus to its first field or button. Inside the dialog it acts on the focused control: it presses a button (the close button closes the dialog and returns focus to the opener) or, in a form field, submits the form.',
+    },
+    {
+      key: 'Space',
+      does: 'On the trigger, opens the dialog and moves focus to its first field or button, as Enter does. Inside, it presses the focused button or ticks the focused checkbox; in a text field it types a space.',
+    },
+    {
+      key: 'Escape',
+      does: 'Closes the dialog and returns focus to whatever opened it: the trigger, or the control that held focus when the dialog opened (a shortcut or another button). If that control is gone, focus goes to the trigger, else to the page toasts or the main region, never to the page body.',
+    },
   ],
-  useWhen: 'A focused task on top of the page, such as an edit form.',
-  notFor: "A destructive confirm: use AlertDialog. A message that doesn't need a decision: use Toast.",
-  dos: [
-    'Put the actions in DialogFooter. It lays them out in a row, aligned right, with the gap between buttons already set.',
-    "Write the body as plain elements inside DialogContent. It adds the padding and sets the body text (14px, meaning 14 pixels, in text.primary), so a bare paragraph already looks right.",
-    "Write the title as the task: 'Edit depot', not 'Edit'.",
-    'Put the safe action first in the footer.',
-    'Open it from a button, a trigger or a shortcut. Focus goes back to that control when it closes.',
-    "For long content with no field at the top, focus the panel itself when it opens (onOpenAutoFocus, tabIndex={-1}), not whatever button happens to come first.",
+  whenToUse: [
+    { level: 'should', statement: 'A focused task on top of the page, such as an edit form.' },
+    {
+      level: 'should-not',
+      statement: 'Confirming a destructive action.',
+      alternatives: [
+        { to: 'AlertDialog', note: 'the person must confirm a destructive action before anything else.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'A message that needs no decision.',
+      alternatives: [
+        { to: 'Toast', note: 'the message confirms what just happened and needs no answer.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't open a dialog from a dialog. Finish or replace the first one.",
-    "Don't open one from a dropdown menu item. The item is gone by the time the dialog closes, so focus has nowhere to go back to.",
-    "Don't use one for a message that doesn't need a decision. That's a toast.",
-    "Don't check an untouched field on blur (when focus leaves it) in a dialog's form, and don't show ErrorSummary before a submit. The first field has focus when the dialog opens, so pressing Cancel blurs it first. An error appearing at that moment pushes the footer down mid-click, and Cancel never closes the dialog.",
+  alternatives: [
+    { to: 'SidePanel', note: 'the person works on one item while the board or list it came from stays usable beside it.' },
+    { to: 'Sheet', note: 'the overlay holds filters, navigation on a narrow screen or one item’s details, sliding in from the side.' },
+  ],
+  rules: [
+    {
+      id: 'open-from-a-control',
+      level: 'must',
+      statement: 'Open it from a button, a trigger or a shortcut, so focus goes back to that control when it closes.',
+      checks: [
+        {
+          kind: 'manual',
+          href: 'skills/division-ds/commands/review.md',
+          note: 'the review checklist\'s "Focus" line: an overlay hands focus back to what opened it',
+        },
+      ],
+    },
+    { sameAs: 'dialog-footer', level: 'should' },
+    {
+      id: 'plain-body-elements',
+      level: 'should',
+      statement:
+        'Write the body as plain elements inside `DialogContent`, which adds the padding and sets the body text (14px, in `text.primary`), so a bare paragraph already looks right.',
+    },
+    {
+      id: 'title-is-the-task',
+      level: 'should',
+      statement: "Write the title as the task: 'Edit depot', not 'Edit'.",
+    },
+    {
+      id: 'safe-action-first',
+      level: 'should',
+      statement: 'Put the safe action first in the footer.',
+    },
+    {
+      id: 'focus-panel-for-long-content',
+      level: 'should',
+      statement:
+        'Focus the panel itself when it opens (`onOpenAutoFocus`, `tabIndex={-1}`) for long content with no field at the top, not whatever button happens to come first.',
+    },
+    {
+      id: 'no-dialog-for-plain-message',
+      level: 'should-not',
+      statement: "Use one for a message that doesn't need a decision, because that's a toast.",
+    },
+    { sameAs: 'no-stacked-overlays', level: 'must-not' },
+    { sameAs: 'no-overlay-from-menu', level: 'must-not' },
+    {
+      id: 'no-early-validation',
+      level: 'must-not',
+      statement:
+        "Check an untouched field on blur, or show `ErrorSummary` before a submit, in a dialog's form, because pressing Cancel first blurs the field that has focus, and an error appearing then pushes the footer down mid-click so Cancel never closes the dialog.",
+    },
   ],
 }

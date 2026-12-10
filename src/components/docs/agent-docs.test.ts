@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { lint } from '@google/design.md/linter'
 import { buildAgentDocs, staleFiles } from '../../../scripts/build-agent-docs.mjs'
-import { COMPONENT_RECIPES, DESIGN_RULES, MOTION_ROLES, TYPE_ROLES } from '../../../scripts/lib/agent-docs.mjs'
+import { COMPONENT_RECIPES, MOTION_ROLES, TYPE_ROLES } from '../../../scripts/lib/agent-docs.mjs'
 import { sourceFiles } from '../../../scripts/lib/read-source-files.mjs'
 
 /**
@@ -10,6 +10,9 @@ import { sourceFiles } from '../../../scripts/lib/read-source-files.mjs'
  * files go stale the moment someone forgets the command, so this regenerates them in memory and
  * compares with the disk.
  */
+/** A component's own page; the folder also holds the index, README.md. */
+const isComponentPage = (path: string) => path.startsWith('public/docs/components/') && !path.endsWith('/README.md')
+
 describe('the generated agent docs', () => {
   let files: Record<string, string>
 
@@ -24,7 +27,7 @@ describe('the generated agent docs', () => {
   it('link only to files that are generated', () => {
     const index = files['public/llms.txt']
     // Relative links, so the index works at a site root and under the portfolio's sub-path alike.
-    const links = [...index.matchAll(/\]\(([^)]+)\)/g)].map(match => `public/${match[1]}`)
+    const links = [...index.matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/g)].map(match => `public/${match[1]}`)
     expect(links.filter(link => link.startsWith('public//') || link.includes('://'))).toEqual([])
     expect(links.length).toBeGreaterThan(47)
     // tokens.json is written by `npm run tokens`, one step earlier, not by this generator.
@@ -32,13 +35,38 @@ describe('the generated agent docs', () => {
   })
 
   it('give every component a page with an import line, props and at least one example', () => {
-    const pages = Object.entries(files).filter(([path]) => path.startsWith('public/docs/components/'))
+    const pages = Object.entries(files).filter(([path]) => isComponentPage(path))
     expect(pages).toHaveLength(88)
     for (const [path, text] of pages) {
       expect(text, path).toMatch(/## Import\n\n```tsx\nimport \{ \w/)
       expect(text, path).toContain('## Props')
       expect(text, path).toMatch(/## Examples\n[\s\S]*```tsx/)
     }
+  })
+
+  // ARC MR-02: the allowed values of a variant are text next to the word the team uses for them,
+  // each with what it means. The values themselves are held against the TypeScript unions in
+  // meta.test.ts; this checks they reach the page and the manifest.
+  it('write variants as a value, meaning and use-when table, and states as a list', () => {
+    const manifest = JSON.parse(files['public/manifest/components.json']).components as {
+      slug: string
+      traits: { id: string; traitType: string; kind: string; values?: { id: string; description: string }[] }[]
+    }[]
+    for (const entry of manifest) {
+      const page = files[`public/docs/components/${entry.slug}.md`]
+      const variants = entry.traits.filter(trait => trait.traitType === 'variant')
+      const states = entry.traits.filter(trait => trait.traitType === 'state')
+      expect(page.includes('## Variants'), entry.slug).toBe(variants.length > 0)
+      expect(page.includes('## States'), entry.slug).toBe(states.length > 0)
+      for (const trait of variants.filter(trait => trait.kind === 'enum')) {
+        const table = page.split(`### \`${trait.id}\``)[1]
+        expect(table, `${entry.slug} ${trait.id}`).toMatch(/^[^#]*\| Value \| Meaning \| Use when \|/)
+        for (const value of trait.values!) expect(table, `${entry.slug} ${trait.id}.${value.id}`).toContain(`| \`${value.id}\``)
+      }
+    }
+    const badge = files['public/docs/components/badge.md']
+    expect(badge).toContain('| `neutral` (default) | Inactive, or plain information with no status')
+    expect(files['public/docs/components/approval-request.md']).toMatch(/## States\n[\s\S]*- `state`: [\s\S]*  - `pending`: /)
   })
 
   it('split the skill into a short core, a file per topic and a file per command', () => {
@@ -61,12 +89,16 @@ describe('the generated agent docs', () => {
       'topics/overlays.md',
     ])
     // The core is the one file always loaded. It held every rule (6.4 kB) before the split.
-    expect(files['skills/division-ds/SKILL.md'].length).toBeLessThan(6_000)
+    // 7.5 kB from 2026-12-09: each core rule is its own bullet with a level tag and an address
+    // (`**MUST** · ... (division-ds#focus-ring)`), about 50 characters a rule.
+    // 7.8 kB from 2026-12-09: a row for the component index (whether a component exists) and the
+    // pointer from "What the system does not have" to its complete list.
+    expect(files['skills/division-ds/SKILL.md'].length).toBeLessThan(7_800)
   })
 
   it('give every index line a best for and a not for', () => {
-    const lines = files['public/llms.txt'].split('\n').filter(line => line.startsWith('- [') && line.includes('](docs/components/'))
-    expect(lines).toHaveLength(Object.keys(files).filter(path => path.startsWith('public/docs/components/')).length)
+    const lines = files['public/llms.txt'].split('\n').filter(line => line.startsWith('- [') && line.includes('](docs/components/') && !line.includes('](docs/components/README.md)'))
+    expect(lines).toHaveLength(Object.keys(files).filter(isComponentPage).length)
     for (const line of lines) expect(line).toMatch(/ Best for: .+ Not for: .+\.$/)
   })
 
@@ -78,9 +110,7 @@ describe('the generated agent docs', () => {
     // folder DESIGN.md is in. tokens.json is written by `npm run tokens`, not by this generator.
     const refs = [...design.matchAll(/`@([^`\s#]+\.[a-z]+)(?:#[^`\s]+)?`/g)].map(match => `public/${match[1]}`)
     expect(refs.filter(ref => !(ref in files))).toEqual([])
-    expect(refs.filter(ref => ref.startsWith('public/docs/components/'))).toHaveLength(
-      Object.keys(files).filter(path => path.startsWith('public/docs/components/')).length,
-    )
+    expect(refs.filter(ref => ref.startsWith('public/docs/components/'))).toHaveLength(Object.keys(files).filter(isComponentPage).length)
     expect(design).toMatch(/`font-display`: `"Oxanium"/)
     expect(design).toContain('`--color-surface-base`')
     // 18.1 kB when written (2026-10-26). It links the pages rather than inlining them.
@@ -107,7 +137,9 @@ describe('the generated agent docs', () => {
     // one table row.
     // Moved to 66 kB with the value-switch and card-move motion roles (0.18.0, 2026-12-06): two
     // front-matter entries and two table rows.
-    expect(design.length).toBeLessThan(66_000)
+    // Moved to 74 kB with rule levels (2026-12-09): Do's and Don'ts list every AGENTS.md rule, 67
+    // of them with a level tag and an address, where they were 20 hand-picked restatements.
+    expect(design.length).toBeLessThan(74_000)
   })
 
   // DESIGN.md follows Google Labs' DESIGN.md format, and this runs the published linter on it, the
@@ -205,12 +237,72 @@ describe('the generated agent docs', () => {
     expect(files['public/DESIGN.md']).toMatch(/`label`, `caption` and `micro`[^\n]*dense data and metadata[^\n]*never prose/)
   })
 
-  it("restate in DESIGN.md's Do's and Don'ts only rules AGENTS.md still has", () => {
-    const titles = new Set([...files['public/llms-guidelines.txt'].matchAll(/^\*\*([^*]+?)\.?\*\*/gm)].map(match => match[1]))
-    for (const [rule, text] of [...DESIGN_RULES.do, ...DESIGN_RULES.dont]) {
-      expect(titles.has(rule), `${rule}: ${text}`).toBe(true)
-      expect(files['public/DESIGN.md']).toContain(`- ${text}`)
+  it("list every AGENTS.md rule, with its level and address, in llms-guidelines.txt, the skill and DESIGN.md's Do's and Don'ts", () => {
+    const { rules } = JSON.parse(files['public/manifest/rules.json']) as { rules: { address: string; level: string; statement: string }[] }
+    expect(rules.length).toBeGreaterThan(50)
+    const skill = Object.entries(files).filter(([path]) => path.startsWith('skills/division-ds/')).map(([, text]) => text).join('\n')
+    const design = files['public/DESIGN.md']
+    const dont = design.indexOf("### Don't")
+    for (const rule of rules) {
+      const line = `- **${rule.level.replace('-', ' ').toUpperCase()}** · ${rule.statement} (${rule.address})`
+      expect(files['public/llms-guidelines.txt'], rule.address).toContain(line)
+      expect(skill, rule.address).toContain(line)
+      // Do holds must, should and may; Don't holds should-not and must-not.
+      expect(design.indexOf(line) > dont, rule.address).toBe(rule.level.endsWith('-not'))
     }
+  })
+
+  it('give every component page its rules, each with a level tag and an address, strongest first', () => {
+    const levels = ['MUST', 'SHOULD', 'MAY', 'SHOULD NOT', 'MUST NOT']
+    for (const [path, text] of Object.entries(files).filter(([path]) => isComponentPage(path))) {
+      const slug = path.slice('public/docs/components/'.length, -'.md'.length)
+      expect(text, path).not.toMatch(/^## Do$|^## Don't$|^## Common mistakes$/m)
+      const lines = [...text.matchAll(/^- \*\*([A-Z ]+)\*\* · .+ \(([a-z0-9-]+)#[a-z0-9-]+\)$/gm)]
+      expect(lines.length, path).toBeGreaterThan(0)
+      const order = lines.map(match => levels.indexOf(match[1]))
+      expect(order, path).toEqual([...order].sort((a, b) => a - b))
+      for (const match of lines) expect([slug, 'division-ds'], path).toContain(match[2])
+    }
+  })
+
+  // ARC MR-12: a Markdown page that names every component, so absence is a fact an agent can check.
+  it('write the component index: every component, its other names, and what is not in the system', () => {
+    const index = files['public/docs/components/README.md']
+    const { components, notInSystem } = JSON.parse(files['public/manifest/components.json']) as {
+      components: { name: string; slug: string; aliases?: string[] }[]
+      notInSystem: { name: string; aliases?: string[]; alternatives: { to: string }[] }[]
+    }
+    expect(index).toContain(`> ${components.length} components: `)
+    for (const entry of components) {
+      expect(index, entry.name).toContain(`| [${entry.name}](${entry.slug}.md) |`)
+      for (const alias of entry.aliases ?? []) expect(index, alias).toContain(`| ${alias} | [${entry.name}](${entry.slug}.md) |`)
+    }
+    // The names the task and AGENTS.md promise, and TreeView, which zeroheight ARC asked for.
+    for (const name of ['Popover', 'Combobox', 'TreeView']) expect(notInSystem.map(item => item.name)).toContain(name)
+    const missing = index.slice(index.indexOf('## Not in this system'))
+    for (const item of notInSystem) {
+      expect(missing, item.name).toContain(`| ${item.name} |`)
+      expect(files['public/llms.txt'], item.name).toContain(`- ${item.name}`)
+    }
+    // Aliases the task names, on the component they belong to.
+    const aliasOf = (alias: string) => components.find(entry => entry.aliases?.includes(alias))?.name
+    expect(aliasOf('Modal')).toBe('Dialog')
+    expect(aliasOf('Toggle')).toBe('Switch')
+    expect(aliasOf('Drawer')).toBe('Sheet')
+    // Every link on the index resolves to a generated file.
+    const links = [...index.matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/g)].map(match => match[1])
+    const resolve = (link: string) => new URL(link, 'file:///public/docs/components/').pathname.slice(1)
+    expect(links.filter(link => !(resolve(link) in files) && resolve(link) !== 'public/manifest/tokens.json')).toEqual([])
+  })
+
+  it('link the index from the top of every component page, with the count', () => {
+    const count = Object.keys(files).filter(isComponentPage).length
+    for (const [path, text] of Object.entries(files).filter(([path]) => isComponentPage(path))) {
+      const top = text.slice(0, text.indexOf('## Import'))
+      expect(top, path).toContain(`- One of ${count} components: see [the index](README.md)`)
+    }
+    expect(files['public/docs/components/dialog.md']).toContain('- **Other names:** Modal, Modal dialog')
+    expect(files['public/llms.txt']).toContain('Other names: Modal, Modal dialog.')
   })
 
   it('keep the index small enough to read whole', () => {
@@ -221,11 +313,18 @@ describe('the generated agent docs', () => {
     // SegmentedMeter, StatusChip) took it to about 27.4 kB, one line each.
     // 29.5 kB from 2026-11-25: SidePanel, CommentThread and Attachments added three lines (about 1.4 kB).
     // 0.17.0 adds four components; the index grows with them.
-    expect(files['public/llms.txt'].length).toBeLessThan(31_000)
+    // 32 kB from 2026-12-09: the rules in brief carry a level tag and an address each, and the
+    // index links manifest/rules.json.
+    // 37 kB from 2026-12-09 (ARC MR-12), from 31.7 kB: each line names the component's other
+    // names (Modal for Dialog), about 2.3 kB in all, and "Not in this system" lists 21 names with
+    // what to use instead, one short line each (about 2 kB); their reasons are on the index page.
+    expect(files['public/llms.txt'].length).toBeLessThan(37_000)
     // 8 kB until the Assistant copy rule (2026-10-26) took it just over, trimmed to three lines.
     // 8.8 kB from 2026-12-04: the one-primary-button rule joined the Buttons paragraph.
     // 8.9 kB from 0.18.0: the text-size rule names the dense type roles.
     // 9 kB from 0.18.0: the loading and arrival rules name useDelayedLoading and the arrival classes.
-    expect(files['public/llms-guidelines.txt'].length).toBeLessThan(9_000)
+    // 14 kB from 2026-12-09: every rule is its own bullet with a level tag and an address, 67
+    // rules where the paragraphs held about 45, and each reason is written into its sentence.
+    expect(files['public/llms-guidelines.txt'].length).toBeLessThan(14_000)
   })
 })

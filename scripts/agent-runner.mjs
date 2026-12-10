@@ -9,6 +9,11 @@
 //        -> { kind, label, message } for the public issue after a failed run
 //   node scripts/agent-runner.mjs screens-md <manifest.json> <raw-url-base>
 //        -> the PR body's "Screenshots" section, from scripts/agent-screens.mjs's manifest
+//   node scripts/agent-runner.mjs battery plan|run|report ...
+//        -> the ARC-style job battery (scripts/agent-battery.mjs): eight ARC jobs and a screen
+//           built from the docs, over every component, graded against the manifest. Run by a
+//           person before a release, never by the workflow: it spends the Claude plan.
+import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
@@ -179,6 +184,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       change: e.CHANGE, changeKind: e.CHANGE_KIND, verify: e.VERIFY, build: e.BUILD, commit: e.COMMIT, commitKind: e.COMMIT_KIND,
     })) + '\n')
   }
+  else if (cmd === 'battery') {
+    const run = spawnSync(process.execPath, [fileURLToPath(new URL('./agent-battery.mjs', import.meta.url)), ...args], { stdio: 'inherit' })
+    process.exit(run.status ?? 1)
+  }
   else if (cmd === 'screens-md') process.stdout.write(screensMarkdown(JSON.parse(readFileSync(args[0], 'utf8')), args[1]))
-  else { console.error('usage: agent-runner.mjs slug|approver|files|outcome|screens-md ...'); process.exit(2) }
+  else { console.error('usage: agent-runner.mjs slug|approver|files|outcome|screens-md|battery ...'); process.exit(2) }
 }

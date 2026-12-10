@@ -1,0 +1,795 @@
+{
+  "generatedBy": "scripts/build-agent-docs.mjs",
+  "source": "AGENTS.md",
+  "levels": [
+    "must",
+    "should",
+    "may",
+    "should-not",
+    "must-not"
+  ],
+  "rules": [
+    {
+      "id": "import-own-file",
+      "address": "division-ds#import-own-file",
+      "level": "must",
+      "statement": "Import a component or a helper from its own file by relative path, since there is no path alias: from `src/pages/Screen.tsx`, Button is `'../components/atoms/button/Button'` and `src/lib/money` is `'../lib/money'`.",
+      "topic": "core",
+      "title": "Imports",
+      "checks": [
+        {
+          "kind": "programmatic",
+          "href": "tsconfig.app.json",
+          "note": "the system declares no path alias, so an aliased import does not resolve and `tsc` fails; a barrel import still compiles"
+        }
+      ]
+    },
+    {
+      "id": "icons-aria-hidden",
+      "address": "division-ds#icons-aria-hidden",
+      "level": "must",
+      "statement": "Take icons from `lucide-react` with `aria-hidden=\"true\"` unless the icon is the only content, so a screen reader does not read a picture name beside the label.",
+      "topic": "core",
+      "title": "Imports"
+    },
+    {
+      "id": "no-tier-barrels",
+      "address": "division-ds#no-tier-barrels",
+      "level": "should-not",
+      "statement": "Import a screen's components from the tier barrels (`components/atoms`, `/molecules`, `/organisms`), because they are for the system's own composition and the organisms barrel pulls the chart library into whatever imports it.",
+      "topic": "core",
+      "title": "Imports"
+    },
+    {
+      "id": "colour-tokens-only",
+      "address": "division-ds#colour-tokens-only",
+      "level": "must",
+      "statement": "Write every colour as a semantic token inside a Tailwind arbitrary value, such as `text-[var(--color-text-primary)]` or `bg-[var(--color-surface-base)]`.",
+      "topic": "core",
+      "title": "Colour",
+      "checks": [
+        {
+          "kind": "programmatic",
+          "href": "scripts/check-token-discipline.mjs",
+          "role": "lint-rule",
+          "note": "`primitive-in-component`: a ramp step where a semantic token belongs, in a component"
+        },
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Tokens only\" line"
+        },
+        {
+          "kind": "generative",
+          "href": "scripts/agent-battery.mjs",
+          "role": "agent-test",
+          "note": "job S1, before a release: agents build nine screens from the docs alone, and it fails on any hex, palette class or primitive ramp step that `validate_code` finds in them"
+        }
+      ]
+    },
+    {
+      "id": "no-literal-colours",
+      "address": "division-ds#no-literal-colours",
+      "level": "must-not",
+      "statement": "Write a hex, `rgb()`, a Tailwind palette class (`bg-red-500`, `text-white`) or a token name you have not seen in `llms-tokens.txt`, because an invented name fails silently in the browser and loudly in `npm run verify`.",
+      "topic": "core",
+      "title": "Colour",
+      "checks": [
+        {
+          "kind": "programmatic",
+          "href": "scripts/check-token-discipline.mjs",
+          "role": "lint-rule",
+          "note": "`raw-colour`, `palette-class` and `unknown-token`: a hex, a colour function (RGB, HSL, OKLCH), a Tailwind palette class, or a token name that does not exist"
+        },
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Tokens only\" line, for a colour the gate cannot see, such as one built in a variable"
+        },
+        {
+          "kind": "generative",
+          "href": "scripts/agent-battery.mjs",
+          "role": "agent-test",
+          "note": "job S1, before a release: agents build nine screens from the docs alone, and it fails on any hex, colour function, palette class or invented token that `validate_code` finds in them"
+        }
+      ]
+    },
+    {
+      "id": "assume-providers",
+      "address": "division-ds#assume-providers",
+      "level": "should",
+      "statement": "Assume both providers and keep a screen's toasts and tooltips, even when the screen is not mounted anywhere yet, because it will be mounted under one of the two shells.",
+      "topic": "core",
+      "title": "Providers"
+    },
+    {
+      "id": "use-toast-freely",
+      "address": "division-ds#use-toast-freely",
+      "level": "may",
+      "statement": "Call `useToast()` from any screen or component under the root.",
+      "topic": "core",
+      "title": "Providers"
+    },
+    {
+      "id": "one-provider-each",
+      "address": "division-ds#one-provider-each",
+      "level": "must-not",
+      "statement": "Mount a second `Toaster` or `TooltipProvider`.",
+      "topic": "core",
+      "title": "Providers"
+    },
+    {
+      "id": "focus-ring",
+      "address": "division-ds#focus-ring",
+      "level": "must",
+      "statement": "Give anything focusable that you style yourself `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]`, so a keyboard user can see where focus is.",
+      "topic": "core",
+      "title": "Focus",
+      "checks": [
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Focus\" line"
+        }
+      ]
+    },
+    {
+      "id": "page-title",
+      "address": "division-ds#page-title",
+      "level": "should",
+      "statement": "Give a page its title with `PageHeader`, which renders the `h1`.",
+      "topic": "core",
+      "title": "Page title, empty, loading",
+      "checks": [
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Headings\" line"
+        }
+      ]
+    },
+    {
+      "id": "empty-state",
+      "address": "division-ds#empty-state",
+      "level": "should",
+      "statement": "Show an empty list or result with `EmptyState`, passed as `emptyMessage` inside a `DataTable`.",
+      "topic": "core",
+      "title": "Page title, empty, loading"
+    },
+    {
+      "id": "loading-skeleton",
+      "address": "division-ds#loading-skeleton",
+      "level": "should",
+      "statement": "Show a loading region as `Skeleton` shapes inside a `SkeletonGroup`, shown through `useDelayedLoading`.",
+      "topic": "core",
+      "title": "Page title, empty, loading"
+    },
+    {
+      "id": "no-popover-combobox",
+      "address": "division-ds#no-popover-combobox",
+      "level": "must-not",
+      "statement": "Build your own Popover or Combobox, because a single value is `Select` and several are `MultiSelect`.",
+      "topic": "core",
+      "title": "What the system does not have",
+      "checks": [
+        {
+          "kind": "generative",
+          "href": "scripts/agent-battery.mjs",
+          "role": "agent-test",
+          "note": "job E1, before a release: it fails when an agent reading the component index says Popover, Combobox or one of their other names exists, or names a component that does not exist in its place"
+        }
+      ]
+    },
+    {
+      "id": "no-demo-imports",
+      "address": "division-ds#no-demo-imports",
+      "level": "must-not",
+      "statement": "Reach into `src/demo/` from a component.",
+      "topic": "core",
+      "title": "What the system does not have"
+    },
+    {
+      "id": "vocabulary-sample-copy",
+      "address": "division-ds#vocabulary-sample-copy",
+      "level": "should",
+      "statement": "Run `npm run check:vocabulary` on sample copy too, because an ordinary phrase can match.",
+      "topic": "core",
+      "title": "Vocabulary",
+      "checks": [
+        {
+          "kind": "programmatic",
+          "href": "scripts/check-vocabulary.mjs",
+          "role": "lint-rule",
+          "note": "in this repository, over src/, scripts/ and e2e/, sample copy included"
+        }
+      ]
+    },
+    {
+      "id": "sample-replicas",
+      "address": "division-ds#sample-replicas",
+      "level": "should",
+      "statement": "Call the products in sample data \"replicas\".",
+      "topic": "core",
+      "title": "Vocabulary",
+      "checks": [
+        {
+          "kind": "programmatic",
+          "href": "scripts/check-vocabulary.mjs",
+          "role": "lint-rule",
+          "note": "in this repository: the replica group of the banned words names what a product is never called"
+        }
+      ]
+    },
+    {
+      "id": "ink-on-fill",
+      "address": "division-ds#ink-on-fill",
+      "level": "must",
+      "statement": "Put `accent.<state>.ink` on `accent.<state>.fill`, and `accent.<state>.text` only on a normal surface.",
+      "topic": "colour",
+      "title": "Fill, text, ink"
+    },
+    {
+      "id": "no-primary-text-on-fill",
+      "address": "division-ds#no-primary-text-on-fill",
+      "level": "must-not",
+      "statement": "Put `text.primary` on a fill.",
+      "topic": "colour",
+      "title": "Fill, text, ink"
+    },
+    {
+      "id": "status-with-word",
+      "address": "division-ds#status-with-word",
+      "level": "must",
+      "statement": "Pair every status colour with a word, because colour alone is not a status.",
+      "topic": "colour",
+      "title": "Status tones",
+      "checks": [
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Status\" line"
+        }
+      ]
+    },
+    {
+      "id": "tone-by-meaning",
+      "address": "division-ds#tone-by-meaning",
+      "level": "should",
+      "statement": "Pick a status tone by what it means, not by the colour you want.",
+      "topic": "colour",
+      "title": "Status tones"
+    },
+    {
+      "id": "form-paints-surface",
+      "address": "division-ds#form-paints-surface",
+      "level": "must",
+      "statement": "Paint `surface.base` on a form or an overlay itself, so its field colours never depend on what is behind it.",
+      "topic": "layout",
+      "title": "Themes"
+    },
+    {
+      "id": "screen-sets-width",
+      "address": "division-ds#screen-sets-width",
+      "level": "should",
+      "statement": "Give a screen its own `max-w-*` and vertical spacing.",
+      "topic": "layout",
+      "title": "Themes"
+    },
+    {
+      "id": "set-theme",
+      "address": "division-ds#set-theme",
+      "level": "should",
+      "statement": "Switch the theme with `setTheme()` from `src/lib/theme.ts`.",
+      "topic": "layout",
+      "title": "Themes"
+    },
+    {
+      "id": "no-theme-logic",
+      "address": "division-ds#no-theme-logic",
+      "level": "should-not",
+      "statement": "Write theme logic in a screen, because a screen built from tokens follows the theme on its own.",
+      "topic": "layout",
+      "title": "Themes"
+    },
+    {
+      "id": "no-page-background",
+      "address": "division-ds#no-page-background",
+      "level": "should-not",
+      "statement": "Paint a page background on a screen, because the shell already paints `surface.base`.",
+      "topic": "layout",
+      "title": "Themes"
+    },
+    {
+      "id": "navbar-or-sidebar",
+      "address": "division-ds#navbar-or-sidebar",
+      "level": "should",
+      "statement": "Use `Navbar` for a few views, with `current: true` on the open one, and `Sidebar` for many.",
+      "topic": "layout",
+      "title": "App navigation"
+    },
+    {
+      "id": "type-recipes",
+      "address": "division-ds#type-recipes",
+      "level": "should",
+      "statement": "Write a page title as `<h1 className=\"font-display font-semibold text-2xl\">`, body as `text-base` or `text-sm`, and a label as `font-mono text-xs font-semibold uppercase tracking-[0.18em]`.",
+      "topic": "layout",
+      "title": "Type"
+    },
+    {
+      "id": "tailwind-utilities",
+      "address": "division-ds#tailwind-utilities",
+      "level": "may",
+      "statement": "Use Tailwind's own size, weight and spacing utilities, since only colour is restricted to tokens.",
+      "topic": "layout",
+      "title": "Type"
+    },
+    {
+      "id": "text-size-floor",
+      "address": "division-ds#text-size-floor",
+      "level": "must",
+      "statement": "Set secondary text at 14px or larger, except uppercase mono labels at 11 to 12px, NavRail item labels at 12px body in sentence case, and the `label`, `caption` and `micro` roles (13, 12 and 11px) for dense data and metadata (table cells, chips, counts, timestamps), never prose.",
+      "topic": "layout",
+      "title": "Text size",
+      "checks": [
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Text size\" line"
+        }
+      ]
+    },
+    {
+      "id": "card-border-inline",
+      "address": "division-ds#card-border-inline",
+      "level": "must",
+      "statement": "Highlight or select a `Card` by setting its border inline with a token, as `style={{ border: '2px solid var(--color-accent-signal-fill)' }}`, because a border utility class does not win against the panel's own border.",
+      "topic": "layout",
+      "title": "Cards"
+    },
+    {
+      "id": "card-link-class",
+      "address": "division-ds#card-link-class",
+      "level": "should",
+      "statement": "Give the one link in an `interactive` card `className={cardLinkClass}` (from `Card`), so it stretches over the card.",
+      "topic": "layout",
+      "title": "Cards"
+    },
+    {
+      "id": "interactive-card-one-action",
+      "address": "division-ds#interactive-card-one-action",
+      "level": "must-not",
+      "statement": "Set `interactive` on a card that holds more than one link or button.",
+      "topic": "layout",
+      "title": "Cards"
+    },
+    {
+      "id": "render-link",
+      "address": "division-ds#render-link",
+      "level": "must",
+      "statement": "Pass `renderLink` to a component that renders links when the app has a router, as `({ href, ...rest }) => <Link to={href} {...rest} />`, because no component imports a router and the default is a plain `<a>`.",
+      "topic": "layout",
+      "title": "Links"
+    },
+    {
+      "id": "lazy-charts",
+      "address": "division-ds#lazy-charts",
+      "level": "should",
+      "statement": "Load a route or screen that uses a chart with `React.lazy` and a `<Suspense>` fallback, so recharts lands in its own chunk and screens without a chart never download it.",
+      "topic": "layout",
+      "title": "Charts and bundle size"
+    },
+    {
+      "id": "live-chart-data",
+      "address": "division-ds#live-chart-data",
+      "level": "may",
+      "statement": "Change a live chart's data as often as you like, because a chart animates its first draw only.",
+      "topic": "layout",
+      "title": "Charts and bundle size"
+    },
+    {
+      "id": "formfield-wraps-controls",
+      "address": "division-ds#formfield-wraps-controls",
+      "level": "must",
+      "statement": "Put `Input`, `Textarea`, `Select`, `MultiSelect` and `QuantityStepper` inside a `FormField` in a form.",
+      "topic": "forms",
+      "title": "Forms",
+      "checks": [
+        {
+          "kind": "programmatic",
+          "href": "scripts/lib/props-validator.mjs",
+          "role": "lint-rule",
+          "note": "`missing-label` in `division-ds check` and `validate_code`: a Select, MultiSelect, QuantityStepper or date or time field with no `label` and no FormField around it; an Input or a Textarea is not caught"
+        },
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Forms\" line, for an Input or a Textarea outside a FormField"
+        },
+        {
+          "kind": "generative",
+          "href": "scripts/agent-battery.mjs",
+          "role": "agent-test",
+          "note": "job S1, before a release: agents build nine screens from the docs alone, and it fails on any `missing-label` that `validate_code` finds in them"
+        }
+      ]
+    },
+    {
+      "id": "label-toggles",
+      "address": "division-ds#label-toggles",
+      "level": "must",
+      "statement": "Give `Switch`, `Checkbox` and `Radio` an `id` and a `<label htmlFor>`, because they are not `FormField` children.",
+      "topic": "forms",
+      "title": "Forms",
+      "checks": [
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Forms\" line"
+        }
+      ]
+    },
+    {
+      "id": "error-summary",
+      "address": "division-ds#error-summary",
+      "level": "must",
+      "statement": "Render `ErrorSummary` at the top of a form after a failed submit and move focus to it.",
+      "topic": "forms",
+      "title": "Forms",
+      "checks": [
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Forms\" line"
+        }
+      ]
+    },
+    {
+      "id": "radio-fieldset",
+      "address": "division-ds#radio-fieldset",
+      "level": "must",
+      "statement": "Put a `RadioGroup` in a form inside a `<fieldset>` whose `<legend>` names it, as on the Radio page.",
+      "topic": "forms",
+      "title": "Forms"
+    },
+    {
+      "id": "date-picker",
+      "address": "division-ds#date-picker",
+      "level": "should",
+      "statement": "Take a date with `DatePicker` in a `FormField`, whose value is 'YYYY-MM-DD'.",
+      "topic": "forms",
+      "title": "Forms"
+    },
+    {
+      "id": "row-control-label",
+      "address": "division-ds#row-control-label",
+      "level": "may",
+      "statement": "Leave a control repeated on every row of a list out of a `FormField`, named through its own `label` prop (\"Role for Ilse Varga\").",
+      "topic": "forms",
+      "title": "Forms"
+    },
+    {
+      "id": "button-gap",
+      "address": "division-ds#button-gap",
+      "level": "must",
+      "statement": "Give two or more buttons side by side a parent with a gap (`flex flex-wrap gap-3`), because buttons render inline-flex and touch without one; `DialogFooter` and `CardFooter` already are one.",
+      "topic": "forms",
+      "title": "Buttons",
+      "checks": [
+        {
+          "kind": "programmatic",
+          "href": "scripts/check-button-spacing.mjs",
+          "role": "lint-rule",
+          "note": "`touching-buttons`, in this repository and through `division-ds check` and `validate_code`; buttons rendered from a map or by another component are invisible to it"
+        },
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Buttons\" line, for the rows the gate cannot see"
+        },
+        {
+          "kind": "generative",
+          "href": "scripts/agent-battery.mjs",
+          "role": "agent-test",
+          "note": "job S1, before a release: agents build nine screens from the docs alone, and it fails on any pair of touching buttons that `validate_code` finds in them"
+        }
+      ]
+    },
+    {
+      "id": "submit-type",
+      "address": "division-ds#submit-type",
+      "level": "must",
+      "statement": "Set `type=\"submit\"` on the button that submits a form, because a `Button` is `type=\"button\"` unless you say otherwise.",
+      "topic": "forms",
+      "title": "Buttons"
+    },
+    {
+      "id": "busy-loading",
+      "address": "division-ds#busy-loading",
+      "level": "must",
+      "statement": "Give a busy button `loading`, not `disabled`, so it stays focusable and says it is busy.",
+      "topic": "forms",
+      "title": "Buttons",
+      "checks": [
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Buttons\" line"
+        }
+      ]
+    },
+    {
+      "id": "say-why-disabled",
+      "address": "division-ds#say-why-disabled",
+      "level": "should",
+      "statement": "Say in text near a disabled button why its action is not available.",
+      "topic": "forms",
+      "title": "Buttons",
+      "checks": [
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Buttons\" line"
+        }
+      ]
+    },
+    {
+      "id": "one-primary",
+      "address": "division-ds#one-primary",
+      "level": "must-not",
+      "statement": "Put more than one primary (filled orange) button on a page, because the signal colour only means something when it is rare.",
+      "topic": "forms",
+      "title": "Buttons",
+      "checks": [
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Buttons\" line"
+        }
+      ]
+    },
+    {
+      "id": "selected-not-orange",
+      "address": "division-ds#selected-not-orange",
+      "level": "must-not",
+      "statement": "Show a selected or current item in orange, because those use the neutral selected surface (`surface.selected`).",
+      "topic": "forms",
+      "title": "Buttons"
+    },
+    {
+      "id": "icon-button-label",
+      "address": "division-ds#icon-button-label",
+      "level": "must",
+      "statement": "Make a button that is only an icon an `IconButton` with its required `label`.",
+      "topic": "forms",
+      "title": "Icon-only buttons",
+      "checks": [
+        {
+          "kind": "programmatic",
+          "href": "src/components/atoms/icon-button/IconButton.tsx",
+          "note": "TypeScript rejects an IconButton without `label`; a plain button holding only an icon still compiles"
+        },
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Buttons\" line, for an icon-only action that is not an IconButton"
+        }
+      ]
+    },
+    {
+      "id": "tooltip-not-label",
+      "address": "division-ds#tooltip-not-label",
+      "level": "must-not",
+      "statement": "Use a `Tooltip` in place of that label, because a tooltip adds detail and does not name the button.",
+      "topic": "forms",
+      "title": "Icon-only buttons",
+      "checks": [
+        {
+          "kind": "programmatic",
+          "href": "src/components/atoms/icon-button/IconButton.tsx",
+          "note": "TypeScript rejects an IconButton without `label`, so a Tooltip cannot stand in for it"
+        }
+      ]
+    },
+    {
+      "id": "destructive-alert-dialog",
+      "address": "division-ds#destructive-alert-dialog",
+      "level": "must",
+      "statement": "Confirm a destructive action in an `AlertDialog`, not a `Dialog`.",
+      "topic": "overlays",
+      "title": "Overlays"
+    },
+    {
+      "id": "dialog-or-sheet",
+      "address": "division-ds#dialog-or-sheet",
+      "level": "should",
+      "statement": "Use a `Dialog` for a task on top of the page, and a `Sheet` for filters, navigation on a narrow screen or one item's detail beside a list.",
+      "topic": "overlays",
+      "title": "Overlays"
+    },
+    {
+      "id": "dialog-footer",
+      "address": "division-ds#dialog-footer",
+      "level": "should",
+      "statement": "Put a dialog's actions in `DialogFooter`.",
+      "topic": "overlays",
+      "title": "Overlays"
+    },
+    {
+      "id": "no-stacked-overlays",
+      "address": "division-ds#no-stacked-overlays",
+      "level": "must-not",
+      "statement": "Open a dialog from a dialog or a sheet from a sheet.",
+      "topic": "overlays",
+      "title": "Overlays"
+    },
+    {
+      "id": "no-overlay-from-menu",
+      "address": "division-ds#no-overlay-from-menu",
+      "level": "must-not",
+      "statement": "Open a dialog or a sheet from a `DropdownMenu` item, because the item is gone by the time the overlay closes, so focus has nowhere to go.",
+      "topic": "overlays",
+      "title": "Overlays"
+    },
+    {
+      "id": "failed-load-alert",
+      "address": "division-ds#failed-load-alert",
+      "level": "must",
+      "statement": "Show a failed load as an `Alert` in the `hostile` tone with a retry, not as an `EmptyState`.",
+      "topic": "feedback",
+      "title": "Feedback"
+    },
+    {
+      "id": "wait-indicators",
+      "address": "division-ds#wait-indicators",
+      "level": "should",
+      "statement": "Show measurable work with `Progress`, a short wait inside a control or a line of text with `Spinner`, and a busy `Button` with `loading`.",
+      "topic": "feedback",
+      "title": "Feedback"
+    },
+    {
+      "id": "toast-not-only-copy",
+      "address": "division-ds#toast-not-only-copy",
+      "level": "must-not",
+      "statement": "Put the only copy of anything in a `Toast`, because it leaves; a message that has to stay is an `Alert` in the page.",
+      "topic": "feedback",
+      "title": "Feedback"
+    },
+    {
+      "id": "reduced-motion",
+      "address": "division-ds#reduced-motion",
+      "level": "must",
+      "statement": "Stop anything you animate yourself under `prefers-reduced-motion` (`motion-reduce:` in Tailwind).",
+      "topic": "motion",
+      "title": "Motion",
+      "checks": [
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Motion\" line"
+        }
+      ]
+    },
+    {
+      "id": "motion-classes",
+      "address": "division-ds#motion-classes",
+      "level": "should",
+      "statement": "Animate a screen with the classes and tokens above.",
+      "topic": "motion",
+      "title": "Motion"
+    },
+    {
+      "id": "no-own-keyframes",
+      "address": "division-ds#no-own-keyframes",
+      "level": "should-not",
+      "statement": "Add keyframes of your own to a screen.",
+      "topic": "motion",
+      "title": "Motion"
+    },
+    {
+      "id": "no-autoplay",
+      "address": "division-ds#no-autoplay",
+      "level": "must-not",
+      "statement": "Make anything move on its own, such as autoplay.",
+      "topic": "motion",
+      "title": "Motion",
+      "checks": [
+        {
+          "kind": "manual",
+          "href": "skills/division-ds/commands/review.md",
+          "note": "the review checklist's \"Motion\" line"
+        }
+      ]
+    },
+    {
+      "id": "ai-name-action",
+      "address": "division-ds#ai-name-action",
+      "level": "should",
+      "statement": "Name an assistant button by its action, such as \"Summarize\".",
+      "topic": "ai",
+      "title": "Assistant copy"
+    },
+    {
+      "id": "say-response",
+      "address": "division-ds#say-response",
+      "level": "should",
+      "statement": "Say \"response\", not \"answer\".",
+      "topic": "ai",
+      "title": "Assistant copy",
+      "checks": [
+        {
+          "kind": "programmatic",
+          "href": "scripts/lib/ai-copy.mjs",
+          "role": "lint-rule",
+          "note": "`assistant-copy` in `division-ds check` and `validate_code`: \"answer\" in the interface text of an assistant component"
+        },
+        {
+          "kind": "generative",
+          "href": "scripts/agent-battery.mjs",
+          "role": "agent-test",
+          "note": "job S1, before a release: agents build nine screens from the docs alone, and it fails on any \"answer\" in assistant copy (the AssistantPanel screen) that `validate_code` finds in them"
+        }
+      ]
+    },
+    {
+      "id": "response-feedback",
+      "address": "division-ds#response-feedback",
+      "level": "should",
+      "statement": "Collect response feedback with `ResponseFeedback` in `actions`.",
+      "topic": "ai",
+      "title": "Assistant copy"
+    },
+    {
+      "id": "ai-value",
+      "address": "division-ds#ai-value",
+      "level": "should",
+      "statement": "Mark a value the assistant filled with `aiValue` on that `Input` or `Textarea` only, where leaving it unchanged accepts it.",
+      "topic": "ai",
+      "title": "Assistant copy"
+    },
+    {
+      "id": "no-ai-label",
+      "address": "division-ds#no-ai-label",
+      "level": "must-not",
+      "statement": "Label a button \"AI\".",
+      "topic": "ai",
+      "title": "Assistant copy",
+      "checks": [
+        {
+          "kind": "programmatic",
+          "href": "scripts/lib/ai-copy.mjs",
+          "role": "lint-rule",
+          "note": "`ai-in-cta` in `division-ds check` and `validate_code`: \"AI\" in the label or `aria-label` of any button"
+        },
+        {
+          "kind": "generative",
+          "href": "scripts/agent-battery.mjs",
+          "role": "agent-test",
+          "note": "job S1, before a release: agents build nine screens from the docs alone, and it fails on any button labelled \"AI\" that `validate_code` finds in them"
+        }
+      ]
+    },
+    {
+      "id": "no-please",
+      "address": "division-ds#no-please",
+      "level": "must-not",
+      "statement": "Write \"please\" or \"!\" in an assistant label.",
+      "topic": "ai",
+      "title": "Assistant copy",
+      "checks": [
+        {
+          "kind": "programmatic",
+          "href": "scripts/lib/ai-copy.mjs",
+          "role": "lint-rule",
+          "note": "`assistant-copy` in `division-ds check` and `validate_code`: \"please\" or \"!\" in the interface text of an assistant component"
+        },
+        {
+          "kind": "generative",
+          "href": "scripts/agent-battery.mjs",
+          "role": "agent-test",
+          "note": "job S1, before a release: agents build nine screens from the docs alone, and it fails on any \"please\" or \"!\" in assistant copy (the AssistantPanel screen) that `validate_code` finds in them"
+        }
+      ]
+    }
+  ],
+  "retired": []
+}

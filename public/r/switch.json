@@ -3,7 +3,7 @@
   "name": "switch",
   "type": "registry:item",
   "title": "Switch",
-  "description": "Switch. Best for: An on/off setting that takes effect the moment it's flipped.",
+  "description": "Switch. Best for: An on-or-off setting that takes effect the moment it is flipped, such as turning notifications on.",
   "dependencies": [
     "radix-ui@^1.6.7",
     "react@^19.2.8"

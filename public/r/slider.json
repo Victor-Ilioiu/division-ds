@@ -3,7 +3,7 @@
   "name": "slider",
   "type": "registry:item",
   "title": "Slider",
-  "description": "Slider. Best for: A value or range on a track, where the rough position matters and the value is shown.",
+  "description": "Slider. Best for: A value or a range on a track, where the rough position matters and the value is shown.",
   "dependencies": [
     "radix-ui@^1.6.7",
     "react@^19.2.8"

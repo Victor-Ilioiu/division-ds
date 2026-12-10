@@ -2,10 +2,22 @@
 
 > A short list of actions behind a button. It uses the same background as Select, so the system's two pop-ups look like one family. The highlighted item gets a fill, as it does everywhere else.
 
-- **Best for:** A short list of actions, under about eight, behind a button.
-- **Not for:** Picking a value for a form: use Select.
+- **Other names:** Menu, Action menu, Overflow menu, Kebab menu
 - Molecule. Source: `src/components/molecules/dropdown-menu/DropdownMenu.tsx`
 - Rendered docs page: `/components/dropdown-menu`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A short list of actions, under about eight, behind a button.
+- **SHOULD NOT** · Picking a value for a form. Use [Select](select.md) instead when the choice is a value the form keeps, not an action to run.
+- **SHOULD NOT** · Every action in the app, found by typing. Use [CommandPalette](command-palette.md) instead when the actions span the whole app and people find them by name.
+
+### Similar components
+
+- Use [Button](button.md) instead when there are only one or two actions and room to show them.
 
 ## Import
 
@@ -42,6 +54,46 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `alignOffset (SubContent)` | `number` | `-5` | Shifts the submenu so its first row lines up with its trigger. |
 | `className` | `string` |  | Extra CSS classes, merged with the part's own. When two Tailwind classes clash, the later one wins. Every part takes it. |
 | `ref` | `Ref<HTMLDivElement>` |  | Passed through to the rendered element (the DOM node). On Content, Item, Checkbox item, Radio item, Sub trigger and Sub content. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `tone` on `DropdownMenuItem`
+
+Whether the item destroys something. A hostile item has hostile-coloured text and icon, and a hostile fill when highlighted.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `default` (default) | An ordinary action, drawn the same way as the actions beside it. | Anything that can be undone or changes nothing permanent. |
+| `hostile` | A destructive action that cannot be undone, drawn in the hostile colour. | Delete, remove, revoke: the item or the data is gone afterwards. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `disabled` on `DropdownMenuItem` (boolean): The item can not be chosen: its text turns to the disabled colour and typing letters to jump through the menu skips it. Say why nearby, or leave the item out.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to the trigger in page order. While the menu is open it does nothing: focus stays in the menu until you pick an item or press Escape. |
+| `Shift+Tab` | Moves focus from the trigger back to the previous control in page order. While the menu is open it does nothing, the same as Tab: focus stays in the menu. |
+| `Enter` | On the trigger: opens the menu with focus on the first item that is not disabled. On an item: runs onSelect, closes the menu and returns focus to the trigger (unless onSelect calls preventDefault, which keeps it open); a checkbox item toggles and a radio item is chosen first, and an item that renders a link follows it. On a sub trigger: opens the submenu with focus on its first item. |
+| `Space` | Does what Enter does on the trigger, an item or a sub trigger, with focus ending in the same place. While you are typing ahead, Space is part of the search instead of a pick. |
+| `ArrowDown` | On the trigger: opens the menu with focus on the first item. In the menu: moves focus to the next item, skipping disabled ones, and stops at the last (it does not wrap). |
+| `ArrowUp` | In the menu: moves focus to the previous item, skipping disabled ones, and stops at the first (it does not wrap). On the trigger it does nothing. |
+| `ArrowRight` | On a sub trigger: opens the submenu with focus on its first item. |
+| `ArrowLeft` | In a submenu: closes it and returns focus to the sub trigger that opened it. The menu above stays open. |
+| `Home` | In the menu: moves focus to the first item that is not disabled. |
+| `End` | In the menu: moves focus to the last item that is not disabled. |
+| `PageUp` | In the menu: moves focus to the first item that is not disabled, the same as Home. |
+| `PageDown` | In the menu: moves focus to the last item that is not disabled, the same as End. |
+| `Escape` | Closes the whole menu, from the main menu or any submenu, and returns focus to the trigger. |
+| `A–Z` | In the menu: typing a letter moves focus to the next item whose text starts with the letters typed in the last second. Keep typing to narrow it down. |
 
 ## Examples
 
@@ -180,33 +232,19 @@ function IconButtonTriggerExample() {
 <IconButtonTriggerExample />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Enter` `Space` `ArrowDown` | On the trigger: opens, highlighting the first item. |
-| `ArrowUp` `ArrowDown` | Moves the highlight. |
-| `Home` `End` | Jumps to the first or last item. |
-| `Enter` `Space` | Runs the highlighted item. |
-| `Escape` | Closes the menu and puts focus back on the trigger. |
-| `ArrowRight` | On a sub trigger: opens the submenu, highlighting its first item. |
-| `ArrowLeft` | In a submenu: closes it, and you're back on its trigger. |
-| `A–Z` | Typeahead: jumps to the next item that starts with the letters you type. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Keep menus under about eight items.
-- Put the destructive item last, after a separator, with the hostile tone.
-- Name an icon-only trigger for what the menu holds: 'Manifest actions', not 'More'.
-- Use a radio group for a setting the menu shows the current value of: sort order, density.
-- Name a sub trigger for what it holds: 'Move to', 'Export as'.
-
-## Don't
-
-- Don't use a menu to pick a value for a form. That's what Select is for.
-- Don't put a submenu inside a submenu. One level at most.
-- Don't use radio items to run actions. A radio item sets a value, and the menu keeps showing it.
-- Don't make every item hostile to add weight. Hostile means it destroys something.
+- **SHOULD** · Keep menus under about eight items. (dropdown-menu#under-eight-items)
+- **SHOULD** · Put the destructive item last, after a separator, with the hostile tone. (dropdown-menu#destructive-last)
+- **SHOULD** · Name an icon-only trigger for what the menu holds, ‘Manifest actions’ rather than ‘More’. (dropdown-menu#name-icon-trigger)
+- **SHOULD** · Use a radio group for a setting the menu shows the current value of, such as sort order or density. (dropdown-menu#radio-for-settings)
+- **SHOULD** · Name a sub trigger for what it holds, such as ‘Move to’ or ‘Export as’. (dropdown-menu#name-sub-trigger)
+- **SHOULD NOT** · Use a menu to pick a value for a form, because that is what `Select` is for. (dropdown-menu#no-menu-for-form-values)
+- **SHOULD NOT** · Put a submenu inside a submenu, because a menu goes one level deep at most. (dropdown-menu#no-nested-submenu)
+- **SHOULD NOT** · Make every item hostile to add weight, because hostile means it destroys something. (dropdown-menu#no-hostile-for-weight)
+- **MUST NOT** · Use radio items to run actions, because a radio item sets a value and the menu keeps showing it. (dropdown-menu#no-radio-for-actions)
 
 ## Anatomy
 

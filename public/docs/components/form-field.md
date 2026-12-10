@@ -2,11 +2,19 @@
 
 > The label, help text and error text for one form control. They're connected so a screen reader reads all three, in that order, when the control gets focus. The atoms (the smallest components) never label themselves. This is where it happens.
 
-- **Best for:** The label, help and error for an Input, Textarea, Select, MultiSelect or QuantityStepper.
-- **Not for:** Search or RatingInput, which name themselves. Switch, Checkbox and Radio take an id and a label with htmlFor instead.
+- **Other names:** Field, Form control
 - **Also on this page:** `ErrorSummary`
 - Molecule. Source: `src/components/molecules/form-field/FormField.tsx`
 - Rendered docs page: `/components/form-field`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · The label, help and error for an Input, Textarea, Select, MultiSelect or QuantityStepper.
+- **SHOULD NOT** · Search or RatingInput, which name themselves.
+- **SHOULD NOT** · A Switch, a Checkbox or a Radio, which take an `id` and a `<label htmlFor>` instead.
 
 ## Import
 
@@ -33,6 +41,35 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `headingLevel (ErrorSummary)` | `2 \| 3 \| 4` | `2` | The heading level, so the summary fits the outline of headings on its page. |
 | `className (ErrorSummary)` | `string` |  | Extra CSS classes, merged with the outer element's own. When two Tailwind classes clash, the later one wins. |
 | `ref (ErrorSummary)` | `Ref<HTMLDivElement>` |  | The summary itself. A form moves focus to it after a submit that failed. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `headingLevel` on `ErrorSummary`
+
+Which heading element the error summary’s title renders, so it fits the page’s outline. The look stays the same.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `2` (default) | Renders an h2 element, so the outline a screen reader lists puts it at level 2. | It sits directly under the page title. |
+| `3` | Renders an h3 element, so the outline a screen reader lists puts it at level 3. | It sits inside a section that has an h2. |
+| `4` | Renders an h4 element, so the outline a screen reader lists puts it at level 4. | It sits inside a subsection that has an h3. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `required` (boolean): The form can not be sent without a value: adds an asterisk after the label, hidden from screen readers, and passes required to the control, which is what assistive tech announces.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to the control, which then has the label, help and error read with it; FormField adds no stops of its own. In an ErrorSummary, Tab moves through the error links in order; the summary box is not a stop, though a form can move focus to it after a submit that failed. |
+| `Enter` | On an ErrorSummary link: moves focus to that field and scrolls it to the middle of the screen, without changing the URL. FormField itself does nothing with Enter; the control keeps its own keys. |
 
 ## Types and helpers
 
@@ -186,26 +223,21 @@ function ReserveExample() {
 <ReserveExample />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves to the control. FormField adds no keyboard stops of its own. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Pass an id to the control when something else has to point at it (an ErrorSummary entry, a link). FormField keeps an id you give it and only makes one up when you don't.
-- Keep help text to the one thing people get wrong.
-- Write the error as what to do next: 'Use four to eight letters', not 'Invalid'.
-- Check the value when someone leaves the field (on blur) or submits, not on every keystroke.
-- Wrap a Select or a QuantityStepper: FormField hands it the id, the description, the invalid state and its own label.
-
-## Don't
-
-- Don't wrap Search or RatingInput. Each is named by its own label and takes no help or error text.
-- Don't hide the help text when an error appears. That's when people need the instruction most.
-- Don't use placeholder text as the label. It disappears the moment someone types.
-- Don't show a field error on a raised panel. Field errors sit on surface.base.
+- **MUST** · Pass an `id` to the control when something else has to point at it (an `ErrorSummary` entry, a link), because `FormField` keeps an id you give it and only makes one up when you don't. (form-field#id-for-pointers)
+- **MUST** · Put `Input`, `Textarea`, `Select`, `MultiSelect` and `QuantityStepper` inside a `FormField` in a form. (division-ds#formfield-wraps-controls)
+  - Checked by: lint rule `scripts/lib/props-validator.mjs` (`missing-label` in `division-ds check` and `validate_code`: a Select, MultiSelect, QuantityStepper or date or time field with no `label` and no FormField around it; an Input or a Textarea is not caught); then a person, with `skills/division-ds/commands/review.md` (the review checklist's "Forms" line, for an Input or a Textarea outside a FormField); then a model, with `scripts/agent-battery.mjs` (job S1, before a release: agents build nine screens from the docs alone, and it fails on any `missing-label` that `validate_code` finds in them).
+- **SHOULD** · Keep help text to the one thing people get wrong. (form-field#short-help)
+- **SHOULD** · Write the error as what to do next: 'Use four to eight letters', not 'Invalid'. (form-field#error-says-next-step)
+- **SHOULD** · Check the value when someone leaves the field (on blur) or submits, not on every keystroke. (form-field#validate-on-blur)
+- **SHOULD NOT** · Wrap `Search` or `RatingInput`, because each is named by its own label and takes no help or error text. (form-field#no-wrap-search-or-rating)
+- **SHOULD NOT** · Hide the help text when an error appears, because that's when people need the instruction most. (form-field#no-hide-help-on-error)
+- **SHOULD NOT** · Show a field error on a raised panel, because field errors sit on `surface.base`. (form-field#no-error-on-raised-panel)
+- **MUST NOT** · Use placeholder text as the label, because it disappears the moment someone types. (form-field#no-placeholder-as-label)
+  - Checked by: lint rule `scripts/lib/props-validator.mjs` (`missing-label` in `division-ds check` and `validate_code`: a Select, MultiSelect, QuantityStepper or date or time field with no `label` and no FormField, placeholder or not; an Input or a Textarea is not caught); then a person, with `skills/division-ds/commands/review.md` (the review checklist's "Forms" line, for an Input or a Textarea outside a FormField, whose `label` is required).
 
 ## Anatomy
 

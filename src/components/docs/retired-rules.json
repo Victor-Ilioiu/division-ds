@@ -1,0 +1,4 @@
+{
+  "about": "Addresses of rules that were removed. An address here is never given to a new rule, so a link or a citation to it can never come to mean something else. Add one when you remove a rule: { \"address\": \"button#old-id\", \"retired\": \"YYYY-MM-DD\", \"reason\": \"...\" }. scripts/check-rules.mjs fails when a published address is gone and is not listed here.",
+  "retired": []
+}

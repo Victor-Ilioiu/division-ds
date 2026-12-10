@@ -3,12 +3,34 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'SidePanel',
   title: 'Side panel',
+  aliases: ['Detail panel', 'Inspector'],
   tier: 'organisms',
   slug: 'side-panel',
   summary:
     "A wide panel docked beside the page's content, for reading or editing one item while the list or board it came from stays in view. It is not modal: there is no scrim (the dimmed layer a Sheet puts over the page), the page keeps working, and opening another item swaps what the panel shows. Its leading edge can be dragged, or moved with the arrow keys, to make it wider or narrower.",
-  useWhen: 'The details of one item from a board, list or table, read and edited while that board or list stays visible and usable beside it.',
-  notFor: 'A task that must be finished or cancelled before anything else: use Dialog. Filters or navigation on a narrow screen: use Sheet.',
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'The details of one item from a board, list or table, read and edited while that board or list stays visible and usable beside it.',
+    },
+    {
+      level: 'should-not',
+      statement: 'A task that must be finished or cancelled before anything else.',
+      alternatives: [
+        { to: 'Dialog', note: 'the task must be finished or cancelled before the person goes on.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'Filters or navigation on a narrow screen.',
+      alternatives: [
+        { to: 'Sheet', note: 'the panel holds filters or navigation and may cover the page.' },
+      ],
+    },
+  ],
+  alternatives: [
+    { to: 'AlertDialog', note: 'the person must confirm a destructive action before anything else.' },
+  ],
   requires: [
     'A flex row: put the page content (with min-w-0 flex-1) and the panel side by side, so the panel pushes the content aside instead of covering it. With minPageWidth the row must get its width from outside (a block or flex row that fills its container, not a shrink-to-fit one) and must not clip overflow where the panel paints.',
     'A height when the page scrolls inside a container: it is sticky at the top and h-dvh by default. In a padded scroll area, pass className="md:h-[calc(100dvh-4rem)]" or whatever fits.',
@@ -46,23 +68,88 @@ export const meta: ComponentMeta = {
     { name: 'aria-labelledby / aria-describedby', type: '—', description: 'Left out on purpose. The title and description are the only source of the name and description.' },
     { name: '...rest', type: "Omit<HTMLAttributes<HTMLElement>, 'title'>", description: 'Every other native attribute, onto the aside.' },
   ],
+  traits: [
+    {
+      id: 'open',
+      traitType: 'state',
+      kind: 'boolean',
+      description: 'Whether the panel is shown. Closed, it renders nothing. Required, and paired with onOpenChange, which the close button and Escape call.',
+    },
+    {
+      id: 'headingLevel',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'heading-level',
+      description: 'Which heading element the panel title renders, so it carries on the page\'s outline. The look stays the same.',
+      values: ['2', '3'],
+    },
+  ],
   keyboard: [
-    { keys: ['Esc'], does: 'Inside the panel, closes it and sends focus back to whatever opened it.' },
-    { keys: ['←', '→'], does: 'On the resize handle: wider and narrower by 32px, by 128px with Shift.' },
-    { keys: ['Home', 'End'], does: 'On the resize handle: the narrowest and the widest.' },
-    { keys: ['Tab'], does: 'Moves through the panel and on into the page: the panel traps nothing.' },
+    { key: 'Tab', does: 'When the panel opens, focus is on its heading, so Tab goes on to the first control in its body, then the footer, then out into the page: the panel traps nothing. The resize handle, the actions you pass and Close come before the heading, so Shift+Tab reaches them.' },
+    { key: 'Shift+Tab', does: 'From the heading, moves focus back to Close, then the actions you pass, then the resize handle on the panel edge, then out into the page before the panel.' },
+    { key: 'Enter', does: 'On Close, closes the panel and returns focus to whatever opened it. On the actions and the controls in the body and footer, does what that control does.' },
+    { key: 'Space', does: 'On Close, closes the panel when the key is released and returns focus to whatever opened it, as Enter does. On the other controls, does what that control does.' },
+    { key: 'Escape', does: 'With focus anywhere inside the panel, closes it and returns focus to whatever opened it. An Escape that closes a menu or list opened from inside the panel closes only that, and with closeOnEscape set to false Escape leaves the panel open and focus where it is.' },
+    { key: 'ArrowLeft', does: 'On the resize handle, widens the panel by 32 pixels, or 128 with Shift, up to maxWidth (960 by default). Focus stays on the handle, whose value gives the new width. In a right-to-left page it narrows the panel instead.' },
+    { key: 'ArrowRight', does: 'On the resize handle, narrows the panel by 32 pixels, or 128 with Shift, down to minWidth (360 by default). Focus stays on the handle, whose value gives the new width. In a right-to-left page it widens the panel instead.' },
+    { key: 'Home', does: 'On the resize handle, sets the panel to its narrowest, minWidth (360 pixels by default). Focus stays on the handle.' },
+    { key: 'End', does: 'On the resize handle, sets the panel to its widest, maxWidth (960 pixels by default). Focus stays on the handle.' },
   ],
-  dos: [
-    'Open it from the item itself (a card title, a row) and swap its content when another item is opened, without closing it first.',
-    "Mark the open item in the list: KanbanBoard's selectedItemId does it for a board.",
-    'Save a field as it is changed or left, as an issue tracker does, so closing the panel never loses work.',
-    'Remember the width people drag it to.',
-    'Pass minPageWidth (480, say) next to a board or a table, so a wide panel never leaves the page a sliver.',
-    "Give a horizontal scroller you make yourself among the row's other children padding-inline-end and scroll-padding-inline-end of var(--side-panel-overlap, 0px), so its end can scroll clear of an overlapping panel.",
-  ],
-  donts: [
-    "Don't use it for a choice the page has to wait for. That is a Dialog.",
-    "Don't open a Sheet or a second SidePanel from it. A Dialog or AlertDialog from inside it is fine.",
-    "Don't put it over the content with position fixed on a wide screen: docked beside the content is the point. minPageWidth is the one place it overlaps, and the component does that itself.",
+  rules: [
+    {
+      id: 'save-as-you-go',
+      level: 'must',
+      statement:
+        'Save a field as it is changed or left, as an issue tracker does, so closing the panel never loses work.',
+    },
+    {
+      id: 'scroller-clears-panel',
+      level: 'must',
+      statement:
+        "Give a horizontal scroller you make yourself among the row's other children `padding-inline-end` and `scroll-padding-inline-end` of `var(--side-panel-overlap, 0px)`, so its end can scroll clear of an overlapping panel.",
+    },
+    {
+      id: 'open-from-item',
+      level: 'should',
+      statement:
+        'Open it from the item itself (a card title, a row) and swap its content when another item is opened, without closing it first.',
+    },
+    {
+      id: 'mark-open-item',
+      level: 'should',
+      statement: "Mark the open item in the list; `KanbanBoard`'s `selectedItemId` does it for a board.",
+    },
+    {
+      id: 'remember-width',
+      level: 'should',
+      statement: 'Remember the width people drag it to.',
+    },
+    {
+      id: 'min-page-width',
+      level: 'should',
+      statement:
+        'Pass `minPageWidth` (480, say) next to a board or a table, so a wide panel never leaves the page a sliver.',
+    },
+    {
+      id: 'dialog-from-panel',
+      level: 'may',
+      statement: 'Open a `Dialog` or `AlertDialog` from inside it.',
+    },
+    {
+      id: 'no-blocking-choice',
+      level: 'should-not',
+      statement: 'Use it for a choice the page has to wait for, because that is a `Dialog`.',
+    },
+    {
+      id: 'no-fixed-overlay',
+      level: 'should-not',
+      statement:
+        'Put it over the content with `position: fixed` on a wide screen, because docked beside the content is the point; `minPageWidth` is the one place it overlaps, and the component does that itself.',
+    },
+    {
+      id: 'no-sheet-or-second-panel',
+      level: 'must-not',
+      statement: 'Open a `Sheet` or a second `SidePanel` from it.',
+    },
   ],
 }

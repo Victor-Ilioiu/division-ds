@@ -3,7 +3,7 @@
   "name": "link",
   "type": "registry:item",
   "title": "Link",
-  "description": "Link. Best for: Text that takes you somewhere: another page, a section or another site.",
+  "description": "Link. Best for: Text that takes the person somewhere: another page, a section or another site.",
   "dependencies": [
     "class-variance-authority@^0.7.1",
     "lucide-react@^1.47.0",

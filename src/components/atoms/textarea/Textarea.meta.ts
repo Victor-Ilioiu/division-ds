@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Textarea',
   title: 'Textarea',
+  aliases: ['Multiline text field'],
   tier: 'atoms',
   slug: 'textarea',
   summary:
@@ -33,21 +34,85 @@ export const meta: ComponentMeta = {
         "Every native textarea prop except aria-invalid, spread onto the element. aria-invalid is removed from the type instead of being quietly overridden at runtime. invalid is the only source of both the attribute and the border, so letting a caller set one directly would let what people see and what screen readers hear drift apart.",
     },
   ],
+  traits: [
+    {
+      id: 'invalid',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'invalid',
+      description: 'The value has a problem: sets aria-invalid and shows the invalid border, with no error text of its own. FormField sets it from its error.',
+    },
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+    },
+    {
+      id: 'readOnly',
+      traitType: 'state',
+      kind: 'boolean',
+      description: 'The text can be read, selected and copied but not changed: it turns secondary, and a value the assistant filled (aiValue) shows no revert button.',
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves focus to it.' },
-    { keys: ['Enter'], does: "Starts a new line. It doesn't submit the form." },
+    { key: 'Tab', does: 'Moves focus into the text area, and the next Tab leaves it: Tab never types a tab character here. With aiValue, once you change the AI text, the Revert to suggestion button is the next stop. A disabled text area is skipped.' },
+    { key: 'Enter', does: 'In the text area, starts a new line and never submits the form. On the Revert to suggestion button, puts the AI text back as the key goes down and returns focus to the text area.' },
+    { key: 'Space', does: 'In the text area, types a space. On the Revert to suggestion button, puts the AI text back when the key is released and returns focus to the text area.' },
   ],
-  useWhen: 'Free text over several lines, inside a FormField.',
-  notFor: 'A single line. Use Input.',
-  dos: [
-    'Size rows to the answer you expect.',
-    "Leave vertical resize on. Taking it away doesn't help anyone.",
-    "Show a character counter as text the field points to with aria-describedby, not as a colour change.",
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'Free text over several lines, such as a description or a note, inside a FormField.',
+    },
+    {
+      level: 'should-not',
+      statement: 'A single line, such as a name.',
+      alternatives: [
+        { to: 'Input', note: 'the answer fits on one line.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't allow horizontal resize. It breaks the layout around it.",
-    "Don't bevel it. The cut would land exactly where the resize grip is, and clip-path (the CSS, or Cascading Style Sheets, property that cuts the corner) would take the focus ring with it. Input's page states the general rule.",
-    "Don't reach for inputVariants here. The shared heights are wrong for a box with several lines, and the small duplication is on purpose.",
-    "Don't trap Enter to submit unless there's another way to add a line.",
+  alternatives: [
+    { to: 'PromptInput', note: 'the text is a message to the assistant, under a ChatThread.' },
+  ],
+  rules: [
+    {
+      id: 'counter-as-described-text',
+      level: 'must',
+      statement: 'Show a character counter as text the field points to with `aria-describedby`, not as a colour change.',
+    },
+    {
+      id: 'rows-fit-the-answer',
+      level: 'should',
+      statement: 'Size `rows` to the answer you expect.',
+    },
+    {
+      id: 'keep-vertical-resize',
+      level: 'should',
+      statement: "Leave vertical resize on, because taking it away doesn't help anyone.",
+    },
+    {
+      id: 'no-horizontal-resize',
+      level: 'should-not',
+      statement: 'Allow horizontal resize, because it breaks the layout around it.',
+    },
+    {
+      id: 'no-input-variants',
+      level: 'should-not',
+      statement:
+        'Reach for `inputVariants` here, because the shared heights are wrong for a box with several lines and the small duplication is on purpose.',
+    },
+    {
+      id: 'no-bevel',
+      level: 'must-not',
+      statement:
+        'Bevel it, because the cut would land exactly where the resize grip is and `clip-path` would take the focus ring with it.',
+    },
+    {
+      id: 'no-enter-trap',
+      level: 'must-not',
+      statement: "Trap `Enter` to submit unless there's another way to add a line.",
+    },
   ],
 }

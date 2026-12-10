@@ -2,10 +2,17 @@
 
 > An email field, a line saying what you're agreeing to, and a button. It checks input the same way every form here does, is honest about waiting while it sends, and tells you when it worked.
 
-- **Best for:** Collecting one email address for a newsletter, with a consent line.
-- **Not for:** Creating an account: use AuthForm.
+- **Other names:** Subscribe form, Email signup
 - Organism. Source: `src/components/organisms/newsletter-form/NewsletterForm.tsx`
 - Rendered docs page: `/components/newsletter-form`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Collecting one email address for a newsletter, with a consent line.
+- **SHOULD NOT** · Creating an account. Use [AuthForm](auth-form.md) instead when the person signs up for an account, with a password or a code.
 
 ## Import
 
@@ -30,6 +37,30 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `headingLevel` | `2 \| 3 \| 4` | `3` | The level of the error summary heading and the success heading. Make it one below the heading of the section the form sits in. |
 | `className` | `string` |  | Added to the root element. |
 | `ref` | `Ref<HTMLDivElement>` |  | Passed to the root element, which stays on the page when the success message replaces the form. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `headingLevel`
+
+Which heading element the error summary heading and the success heading render. Make it one below the heading of the section the form sits in. The look stays the same.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `3` (default) | Renders an h3 element, so the outline a screen reader lists puts it at level 3. | It sits inside a section that has an h2. |
+| `2` | Renders an h2 element, so the outline a screen reader lists puts it at level 2. | It sits directly under the page title. |
+| `4` | Renders an h4 element, so the outline a screen reader lists puts it at level 4. | It sits inside a subsection that has an h3. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves to the error summary entry, once a failed submit shows it, then the email field, then the submit button, which a screen reader reads with the consent line as its description. Once subscribed, the form is replaced by a message with no stops. |
+| `Enter` | In the field or on the submit button, submits the address. A failed check moves focus to the error summary; success replaces the form and moves focus to the success heading, unless focus had already left the form, when it stays where it is and the success is announced instead. While a submit is pending, nothing happens. On the error summary entry, focus moves to the field. |
+| `Space` | On the submit button, submits as Enter does, when the key is released. On the error summary entry, which is a link, Space scrolls the page instead. In the field it types a space. |
 
 ## Examples
 
@@ -79,26 +110,19 @@ async function refuse() {
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves to the field, then the button. Screen readers read the consent line with the button. |
-| `Enter` | In the field or on the button, it submits, and it does nothing while a submit is pending. On the error summary entry, it moves focus to the field. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Say in the consent line how often you write and how to stop.
-- Start the section it sits in with a heading that says what the emails are about.
-- Reject onSubmit when the request fails. The form shows the alert and keeps the address.
-- Set headingLevel to one below the section heading above it.
-
-## Don't
-
-- Don't pre-tick anything, or sign people up as a side effect of another form.
-- Don't put network code in it. onSubmit belongs to you; the form handles busy, failure and success.
-- Don't place it on a raised panel and remove its fill. Field errors sit on surface.base.
-- Don't ask for a name. Having just one field is the point.
+- **MUST** · Reject `onSubmit` when the request fails, so the form shows the alert and keeps the address. (newsletter-form#reject-on-failure)
+- **MUST** · Set `headingLevel` to one below the section heading above it. (newsletter-form#heading-level-below-section)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Headings" line).
+- **MUST** · Paint `surface.base` on a form or an overlay itself, so its field colours never depend on what is behind it. (division-ds#form-paints-surface)
+- **SHOULD** · Say in the consent line how often you write and how to stop. (newsletter-form#consent-says-how-often)
+- **SHOULD** · Start the section it sits in with a heading that says what the emails are about. (newsletter-form#section-heading-says-topic)
+- **SHOULD NOT** · Put network code in it, because `onSubmit` belongs to you and the form handles busy, failure and success. (newsletter-form#no-network-code)
+- **SHOULD NOT** · Ask for a name, because having just one field is the point. (newsletter-form#no-name-field)
+- **MUST NOT** · Pre-tick anything, or sign people up as a side effect of another form. (newsletter-form#no-pre-ticked-consent)
 
 ## Anatomy
 

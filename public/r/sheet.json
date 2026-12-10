@@ -3,7 +3,7 @@
   "name": "sheet",
   "type": "registry:item",
   "title": "Sheet",
-  "description": "Sheet. Best for: Filters, navigation on a narrow screen, or one item's details next to a list, sliding in from the side.",
+  "description": "Sheet. Best for: Filters, navigation on a narrow screen, or one item’s details next to a list, sliding in from the side.",
   "dependencies": [
     "radix-ui@^1.6.7",
     "react@^19.2.8"

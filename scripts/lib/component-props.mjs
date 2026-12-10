@@ -115,6 +115,88 @@ export function exportsOfFolder(program, root, sourceFiles) {
   return { components, types }
 }
 
+/** The shape of one type, as far as a trait cares: `{ kind: 'boolean' }`, `{ kind: 'enum', values }`
+ *  for a union of string or number literals (values as strings, in declaration order), or
+ *  `{ kind: 'other' }`. `undefined` and `null` are dropped first, so an optional prop reads the same
+ *  as a required one. A union that mixes literals with anything else (`'auto' | number`) is other:
+ *  its values cannot be listed. */
+export function literalShape(checker, type) {
+  const members = (type.isUnion() ? type.types : [type]).filter(
+    member => !(member.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null | ts.TypeFlags.Never))
+  )
+  if (members.length === 0) return { kind: 'other' }
+  if (members.every(member => member.flags & (ts.TypeFlags.BooleanLiteral | ts.TypeFlags.Boolean))) {
+    return { kind: 'boolean' }
+  }
+  if (members.every(member => member.isStringLiteral() || member.isNumberLiteral())) {
+    return { kind: 'enum', values: members.map(member => String(member.value)) }
+  }
+  // `boolean | 'indeterminate'` (Checkbox's checked): true and false become values beside the rest.
+  if (members.every(member => member.isStringLiteral() || member.isNumberLiteral() || member.flags & ts.TypeFlags.BooleanLiteral)) {
+    return {
+      kind: 'enum',
+      values: members.map(member => (member.flags & ts.TypeFlags.BooleanLiteral ? checker.typeToString(member) : String(member.value))),
+    }
+  }
+  return { kind: 'other' }
+}
+
+/** Every prop of each component a folder exports, with its shape and whether this repository
+ *  declares it: `{ [component]: { [prop]: { ...shape, own } } }` (see `literalShape`). A prop that a discriminated union
+ *  declares in several members (Badge's `tone`, typed `never` where `color` is passed) is the
+ *  union of what those members accept, so the values are everything a caller can write. Values
+ *  keep their declaration order, which the docs compare as a set. */
+export function propShapesOfFolder(program, root, sourceFiles) {
+  const checker = program.getTypeChecker()
+  const shapes = {}
+  for (const file of sourceFiles) {
+    const source = program.getSourceFile(file)
+    const moduleSymbol = source && checker.getSymbolAtLocation(source)
+    if (!moduleSymbol) continue
+    for (const exported of checker.getExportsOfModule(moduleSymbol)) {
+      const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported
+      if (!/^[A-Z]/.test(exported.name)) continue
+      // An exported object type (ToastOptions, StatusTrackerItem): its members, so a trait can
+      // name the type in appliesTo. `<Name>Props` is the component's own props, read below.
+      if (symbol.flags & (ts.SymbolFlags.TypeAlias | ts.SymbolFlags.Interface)) {
+        if (exported.name.endsWith('Props')) continue
+        const declared = checker.getDeclaredTypeOfSymbol(symbol)
+        const location = symbol.declarations?.[0]
+        if (location && checker.getPropertiesOfType(declared).length > 0) {
+          shapes[exported.name] = propShapes(checker, root, declared, location)
+        }
+        continue
+      }
+      const declaration = symbol.valueDeclaration
+      if (!declaration) continue
+      const signature = checker.getTypeOfSymbolAtLocation(symbol, declaration).getCallSignatures()[0]
+      if (!signature || signature.parameters.length === 0) continue
+      const propsType = checker.getTypeOfSymbolAtLocation(signature.parameters[0], declaration)
+      shapes[exported.name] = propShapes(checker, root, propsType, declaration)
+    }
+  }
+  return shapes
+}
+
+/** The members of one props or object type, each with its shape (see `propShapesOfFolder`). */
+function propShapes(checker, root, propsType, location) {
+  const byProp = {}
+  for (const member of propsType.isUnion() ? propsType.types : [propsType]) {
+    for (const prop of checker.getPropertiesOfType(member)) {
+      const own = (prop.declarations ?? []).some(d => isOwn(d, root))
+      const type = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(prop, location))
+      if (type.flags & ts.TypeFlags.Never) continue
+      const shape = { ...literalShape(checker, type), own }
+      const seen = byProp[prop.name]
+      if (!seen) byProp[prop.name] = shape
+      else if (seen.kind === 'enum' && shape.kind === 'enum') {
+        seen.values = [...new Set([...seen.values, ...shape.values])]
+      } else if (seen.kind !== shape.kind) byProp[prop.name] = { kind: 'other', own: seen.own || own }
+    }
+  }
+  return byProp
+}
+
 /** One docs row name, in the forms the tables use:
  *  `'...rest'` -> `{ rest: true }`; `'useToast()'` -> `{ call: 'useToast' }`;
  *  `'side (Content)'` -> `{ props: ['side'], part: 'Content' }`;
@@ -183,6 +265,130 @@ export function checkPropsTable(meta, folderExports, publicNames) {
     for (const prop of components[name].own) {
       if (prop !== 'children' && !listed.has(`${name}.${prop}`)) {
         problems.push(`${name} takes "${prop}", which the props table does not list. Add a row.`)
+      }
+    }
+  }
+  return problems
+}
+
+/** Boolean props that change what a component does, not how it looks or which state it is in, so
+ *  they are not traits. Every other boolean declared in this repository must have one. A new
+ *  name here needs its reason. */
+export const BEHAVIOUR_ONLY = {
+  asChild: 'renders the child element in place of its own; the look is the same',
+  defaultChecked: 'the starting value of an uncontrolled checkbox; checked is the state',
+  defaultOpen: 'where an uncontrolled overlay starts; open is the state',
+  autoFocus: 'where focus lands on mount',
+  live: 'whether a screen reader announces it on arrival; nothing on screen changes',
+  announceOutput: 'whether a screen reader announces new output; nothing on screen changes',
+  creatable: 'whether typing can add a value that is not in the list',
+  editableSuggestions: 'whether a suggestion fills the field instead of sending at once',
+  shortcut: 'whether a keyboard shortcut opens it',
+  closeOnEscape: 'whether Escape closes it',
+}
+
+const quoteList = values => values.map(value => `'${value}'`).join(' | ')
+
+/** Every disagreement between one meta's `traits` and the real props, as sentences that say what
+ *  to change. An empty array is a pass.
+ *
+ *  - every union prop declared here, on every public component, has a trait, and every boolean
+ *    declared here has one or is in BEHAVIOUR_ONLY; so does every union member of a public object
+ *    type the barrel exports (ToastOptions.tone, StatusTrackerItem.status), named in appliesTo;
+ *  - a trait's prop exists on each component it applies to, with the trait's kind;
+ *  - an enum trait lists exactly the union's values, and its first value is the props table's
+ *    default when the table gives one;
+ *  - every trait and every value has a description (its own or its vocabulary's) that says more
+ *    than the name, and a variant's values and boolean variants say when to use them.
+ *
+ *  `shapes` is `propShapesOfFolder` for the folder, `publicNames` the barrel's value exports,
+ *  `publicTypes` its type exports,
+ *  `resolveTrait` and `restatesName` come from src/components/docs/traits.ts. */
+export function checkTraits(meta, shapes, publicNames, { resolveTrait, restatesName, vocabularies, publicTypes = [] }) {
+  const problems = []
+  const traits = meta.traits ?? []
+  if (!Array.isArray(meta.traits)) return [`${meta.name} has no traits array. Add traits: [] at least.`]
+  const publicComponents = publicNames.filter(name => shapes[name])
+  const covered = new Set()
+
+  const seenIds = new Set()
+  for (const trait of traits) {
+    const where = `trait "${trait.id}"`
+    const key = `${trait.id}@${(trait.appliesTo ?? [meta.name]).join(',')}`
+    if (seenIds.has(key)) problems.push(`${where} is listed twice. Keep one.`)
+    seenIds.add(key)
+    if (trait.vocabulary && !vocabularies[trait.vocabulary]) {
+      problems.push(`${where} names the vocabulary "${trait.vocabulary}", which src/components/docs/traits.ts does not define.`)
+    }
+    const targets = trait.appliesTo ?? [meta.name]
+    for (const target of targets) {
+      const shape = shapes[target]?.[trait.id]
+      if (!shapes[target]) {
+        problems.push(`${where} applies to ${target}, which this folder does not export as a component or an object type.`)
+        continue
+      }
+      if (!shape) {
+        problems.push(`${where}: ${target} has no prop "${trait.id}". Trait ids copy the prop's name exactly.`)
+        continue
+      }
+      covered.add(`${target}.${trait.id}`)
+      if (shape.kind !== trait.kind) {
+        problems.push(`${where} is kind ${trait.kind}, but ${target}.${trait.id} is ${shape.kind === 'enum' ? `the union ${quoteList(shape.values)}` : shape.kind}.`)
+        continue
+      }
+      if (trait.kind === 'enum') {
+        const listed = (trait.values ?? []).map(value => (typeof value === 'string' ? value : value.id))
+        const missing = shape.values.filter(value => !listed.includes(value))
+        const extra = listed.filter(value => !shape.values.includes(value))
+        if (missing.length) problems.push(`${where}: ${target}.${trait.id} takes ${quoteList(missing)}, which the trait does not list. Add each with its meaning.`)
+        if (extra.length) problems.push(`${where} lists ${quoteList(extra)}, which ${target}.${trait.id} no longer takes. Remove it.`)
+        if (new Set(listed).size !== listed.length) problems.push(`${where} lists a value twice.`)
+      }
+    }
+
+    const resolved = resolveTrait(meta, trait, vocabularies)
+    if (restatesName(resolved.description, [trait.id])) {
+      problems.push(`${where} needs a description that says what it changes, not only its name${trait.vocabulary ? '' : ' (or a vocabulary that has one)'}.`)
+    }
+    if (trait.kind === 'boolean') {
+      if (trait.values) problems.push(`${where} is boolean and lists values. A boolean trait has none; its description says what true does.`)
+      if (trait.traitType === 'variant' && restatesName(resolved.useWhen, [trait.id])) {
+        problems.push(`${where} is a boolean variant and needs a useWhen: the situation that calls for it.`)
+      }
+      continue
+    }
+    if (!trait.values?.length) {
+      problems.push(`${where} is an enum with no values.`)
+      continue
+    }
+    if (resolved.default !== undefined && resolved.values[0].id !== resolved.default) {
+      problems.push(`${where}: the props table's default is '${resolved.default}', so list it first (the first value is the default).`)
+    }
+    for (const value of resolved.values) {
+      if (restatesName(value.description, [value.id, trait.id])) {
+        problems.push(`${where}, value '${value.id}': the description must say what it is for, not repeat its name. "Small" for sm repeats it; "32px tall, for dense rows" does not.`)
+      }
+      if (trait.traitType === 'variant' && restatesName(value.useWhen, [value.id, trait.id])) {
+        problems.push(`${where}, value '${value.id}': a variant's value needs a useWhen, the situation that calls for it.`)
+      }
+    }
+  }
+
+  for (const name of publicComponents) {
+    for (const [prop, shape] of Object.entries(shapes[name])) {
+      if (!shape.own || covered.has(`${name}.${prop}`)) continue
+      const target = name === meta.name ? '' : `, with appliesTo: ['${name}']`
+      if (shape.kind === 'enum') {
+        problems.push(`${name} takes "${prop}" (${quoteList(shape.values)}), which has no trait. Add { id: '${prop}'${target} } to traits, every value with its meaning.`)
+      } else if (shape.kind === 'boolean' && !(prop in BEHAVIOUR_ONLY)) {
+        problems.push(`${name} takes the boolean "${prop}", which has no trait. Add one (a variant if it changes the look, a state if it is a condition the component is in${target}), or add it to BEHAVIOUR_ONLY in scripts/lib/component-props.mjs with the reason it changes neither.`)
+      }
+    }
+  }
+  for (const name of publicTypes.filter(type => shapes[type])) {
+    for (const [prop, shape] of Object.entries(shapes[name])) {
+      if (shape.own && shape.kind === 'enum' && !covered.has(`${name}.${prop}`)) {
+        problems.push(`${name}.${prop} (${quoteList(shape.values)}) has no trait. Add { id: '${prop}', appliesTo: ['${name}'] } to traits, every value with its meaning.`)
       }
     }
   }

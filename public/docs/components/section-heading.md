@@ -2,10 +2,17 @@
 
 > The heading that opens a section of a page: a title under a hairline, with an optional description and an optional action. The page tells it which heading level to use, because only the page knows its own outline.
 
-- **Best for:** Opening a section of a page, at the level that carries on the outline.
-- **Not for:** The page title: use PageHeader.
+- **Other names:** Section title
 - Molecule. Source: `src/components/molecules/section-heading/SectionHeading.tsx`
 - Rendered docs page: `/components/section-heading`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Opening a section of a page, at the heading level that carries on the outline.
+- **SHOULD NOT** · The page title. Use [PageHeader](page-header.md) instead when the heading is the title of the page.
 
 ## Import
 
@@ -27,6 +34,28 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `id` | `string` |  | Goes on the heading element, not the wrapper, so a section can point aria-labelledby at it (that's how the section gets its name for screen readers). |
 | `className` | `string` |  | Added to the root. Where Tailwind utility classes clash, the later one wins. |
 | `ref` | `Ref<HTMLDivElement>` |  | Passed through to the root element. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `level`
+
+Which heading element the title renders. Required, with no default: only the page knows where the heading sits in its outline. The look is the same at every level.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `2` | Renders an h2 element, so the outline a screen reader lists puts it at level 2. | It sits directly under the page title. |
+| `3` | Renders an h3 element, so the outline a screen reader lists puts it at level 3. | It sits inside a section that has an h2. |
+| `4` | Renders an h4 element, so the outline a screen reader lists puts it at level 4. | It sits inside a subsection that has an h3. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves to the action you pass, after anything focusable in the description. The heading, its number and the description text are never stops, so a heading with no action is passed over. |
 
 ## Examples
 
@@ -84,25 +113,19 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 </section>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves to the action, if there is one. The heading itself isn't a Tab stop. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Pass the level that carries on the page outline: h2 under the page h1, h3 inside an h2 section.
-- Give the heading an id and point the section at it with aria-labelledby, so the region has a name.
-- Name the action after where it goes: "All replicas", not "View all" four times on one page.
-- Number every section in a run, or none of them.
-
-## Don't
-
-- Don't use it as the page title. A page has one h1, and that isn't a section opener.
-- Don't pick a level for its size. The size is the same at every level; the level is about the outline.
-- Don't put more than one control in the action slot. A second one belongs in the section body.
-- Don't stack one straight under another. A section heading opens content, not a second heading.
+- **MUST** · Pass the `level` that carries on the page outline (`h2` under the page `h1`, `h3` inside an `h2` section), not one picked for its size, because the size is the same at every level. (section-heading#level-continues-outline)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Headings" line).
+- **SHOULD** · Give the heading an `id` and point the section at it with `aria-labelledby`, so the region has a name. (section-heading#labelled-section)
+- **SHOULD** · Name the action after where it goes: "All replicas", not "View all" four times on one page. (section-heading#action-names-destination)
+- **SHOULD** · Number every section in a run, or none of them. (section-heading#number-all-or-none)
+- **SHOULD NOT** · Use it as the page title, because a page has one `h1`, and that isn't a section opener. (section-heading#no-page-title)
+  - Checked by: the type checker, on `src/components/molecules/section-heading/SectionHeading.tsx` (TypeScript rejects `level={1}`: `level` is 2, 3 or 4; a SectionHeading at the top of a page that has no `h1` still compiles); then a person, with `skills/division-ds/commands/review.md` (the review checklist's "Headings" line: one PageHeader, so one `h1`).
+- **SHOULD NOT** · Put more than one control in the action slot, because a second one belongs in the section body. (section-heading#no-second-action)
+- **SHOULD NOT** · Stack one straight under another, because a section heading opens content, not a second heading. (section-heading#no-stacked-headings)
 
 ## Anatomy
 

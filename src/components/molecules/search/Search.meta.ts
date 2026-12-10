@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Search',
   title: 'Search',
+  aliases: ['Search field', 'Search bar', 'Search input'],
   tier: 'molecules',
   slug: 'search',
   summary:
@@ -62,25 +63,75 @@ export const meta: ComponentMeta = {
     },
     { name: 'ref', type: 'Ref<HTMLInputElement>', description: 'Passed through to the input element.' },
   ],
-  keyboard: [
-    { keys: ['Enter'], does: 'Submits the query, spaces trimmed.' },
-    { keys: ['Escape'], does: 'Clears the field.' },
+  traits: [
     {
-      keys: ['/'],
-      does: "Moves focus to the field, unless another text field has focus. It works for whichever key the shortcut prop names.",
+      id: 'inputSize',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'control-size',
+      description: 'The field height, passed to the Input inside, so the search lines up with other controls in a row.',
+      values: ['md', 'sm', 'lg'],
     },
-    { keys: ['Tab'], does: 'Moves between the field and the clear button.' },
   ],
-  useWhen: 'Searching the content of the page that shows the results, inside a search landmark.',
-  notFor: 'Suggestions that appear as you type, or jumping to an action: use CommandPalette.',
-  dos: [
-    "Name what's being searched: 'Search the catalogue', not 'Search'.",
-    "Pick a shortcut that isn't a letter people type in forms; '/' is the usual one.",
-    'Keep results on the page that owns the search, not in a popup under the field.',
+  keyboard: [
+    { key: 'Tab', does: 'Moves to the search field, then to the Clear search button, which is there only while the field has text. With the field empty, the field is the one stop.' },
+    { key: 'Enter', does: 'In the field, runs onSearch with the query, spaces trimmed; a blank query sends nothing. Focus stays in the field. On the Clear search button, empties the field and moves focus back into it.' },
+    { key: 'Space', does: 'On the Clear search button, empties the field when the key is released and moves focus back into it. In the field it types a space.' },
+    { key: 'Escape', does: 'In the field with text in it, empties the field; focus stays in the field. With the field already empty, nothing happens.' },
+    { key: '/', does: 'With shortcut set to /, moves focus to the field from anywhere on the page, unless focus is in a text field, text area, select or editable text, where the key types as usual; Ctrl, Alt or Meta (Cmd on a Mac) with it does nothing here. Whichever key the shortcut prop names works the same way, and without shortcut no key does.' },
   ],
-  donts: [
-    "Don't add suggestions that appear as you type. That's the command palette's job, and it has a listbox built for it.",
-    "Don't search on every keystroke without saying so. Results that shift while someone types are hard to follow with a screen reader.",
-    "Don't put two search landmarks on one page without giving them different labels.",
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'Searching the content of the page that shows the results, inside a search landmark.',
+    },
+    {
+      level: 'should-not',
+      statement: 'Suggestions as the person types, or jumping to an action.',
+      alternatives: [
+        { to: 'CommandPalette', note: 'the person jumps to a page or an action from anywhere in the app.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'Text in a form that is not a query.',
+      alternatives: [
+        { to: 'Input', note: 'the text is a value the form saves, not a query.' },
+      ],
+    },
+  ],
+  rules: [
+    {
+      id: 'non-letter-shortcut',
+      level: 'must',
+      statement: "Pick a shortcut that isn't a letter people type in forms; '/' is the usual one.",
+    },
+    {
+      id: 'name-the-scope',
+      level: 'should',
+      statement: "Name what's being searched: 'Search the catalogue', not 'Search'.",
+    },
+    {
+      id: 'results-on-page',
+      level: 'should',
+      statement: 'Keep results on the page that owns the search, not in a popup under the field.',
+    },
+    {
+      id: 'no-type-ahead-suggestions',
+      level: 'should-not',
+      statement:
+        "Add suggestions that appear as you type, because that's the command palette's job and it has a listbox built for it.",
+    },
+    {
+      id: 'no-silent-live-search',
+      level: 'should-not',
+      statement:
+        'Search on every keystroke without saying so, because results that shift while someone types are hard to follow with a screen reader.',
+    },
+    {
+      id: 'no-unlabelled-second-landmark',
+      level: 'must-not',
+      statement: 'Put two search landmarks on one page without giving them different labels.',
+    },
   ],
 }

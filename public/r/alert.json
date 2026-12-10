@@ -3,7 +3,7 @@
   "name": "alert",
   "type": "registry:item",
   "title": "Alert",
-  "description": "Alert. Best for: A message that sits in the page and stays there: a warning about this screen, or a failed load with a retry.",
+  "description": "Alert. Best for: A message that sits in the page and stays, such as a warning about this screen.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8"

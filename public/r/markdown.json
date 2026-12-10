@@ -3,7 +3,7 @@
   "name": "markdown",
   "type": "registry:item",
   "title": "Markdown",
-  "description": "Markdown. Best for: Showing a markdown file or note: a README, a spec, a changelog.",
+  "description": "Markdown. Best for: A markdown file or note, such as a README, a spec or a changelog.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8",

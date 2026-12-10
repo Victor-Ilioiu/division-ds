@@ -3,7 +3,7 @@
   "name": "auth-form",
   "type": "registry:item",
   "title": "Auth form",
-  "description": "Auth form. Best for: Sign in, create an account, reset a password or enter a two-step code.",
+  "description": "Auth form. Best for: Signing in, creating an account, resetting a password or entering a two-step code.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8"

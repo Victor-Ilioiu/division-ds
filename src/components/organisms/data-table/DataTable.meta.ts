@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'DataTable',
   title: 'Data table',
+  aliases: ['Table', 'Data grid'],
   tier: 'organisms',
   slug: 'data-table',
   summary:
@@ -80,25 +81,144 @@ export const meta: ComponentMeta = {
     { name: 'className', type: 'string', description: 'Goes on the table element.' },
     { name: 'ref', type: 'Ref<HTMLTableElement>', description: 'Points at the table element.' },
   ],
+  traits: [
+    {
+      id: 'direction',
+      traitType: 'state',
+      kind: 'enum',
+      appliesTo: ['DataTableSort'],
+      description: 'Which way the sorted column runs, shown by the glyph in its header and by aria-sort. Equal rows keep their order either way.',
+      values: [
+        { id: 'ascending', description: 'Lowest first: A to Z, 1 to 10, with "2" before "10" in text.' },
+        { id: 'descending', description: 'Highest first: Z to A, 10 to 1, the reverse of ascending.' },
+      ],
+    },
+    {
+      id: 'density',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'How tightly the rows are set.',
+      values: [
+        {
+          id: 'default',
+          description: 'Cells at the body text size, on the everyday padding.',
+          useWhen: 'Most tables, where each row is read on its own.',
+        },
+        {
+          id: 'compact',
+          description: 'Cells in the 13px label type role, on tighter padding, so more rows fit on screen.',
+          useWhen: 'A table read like a log or a queue, scanned down many rows at once.',
+        },
+      ],
+    },
+    {
+      id: 'selectable',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Adds a checkbox column, with a select-all box in the header. Needs rowLabel to name each row\'s checkbox.',
+      useWhen: 'People act on several rows at once, such as archiving or exporting a chosen set.',
+    },
+    {
+      id: 'hideCaption',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Hides the caption from sight. It still names the table and its scroll region for screen readers.',
+      useWhen: 'A heading right above the table already says what the caption would.',
+    },
+    {
+      id: 'loading',
+      traitType: 'state',
+      kind: 'boolean',
+      description:
+        'The first load: while rows is empty, placeholder rows stand in for the data after a 200ms delay. Once rows are on screen it does nothing, so a refresh keeps them. Set it back to false when a load fails.',
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves to the scroll region, then to each sort button and checkbox in order.' },
-    { keys: ['Enter'], does: 'Sorts by that column, or flips its direction.' },
-    { keys: ['Space'], does: 'Sorts, or ticks a checkbox.' },
-    { keys: ['←', '→'], does: 'Scroll the region sideways while it has focus.' },
+    { key: 'Tab', does: 'Moves focus to the scroll region around the table first (always a stop, so a table wider than the screen can be scrolled), then through the header: Select all rows when rows are selectable, then each sortable column button, left to right; then each row checkbox, top to bottom. Plain headers and cells are not stops, though a link or button you render in a cell is.' },
+    { key: 'Enter', does: 'On a sort button, sorts the rows by that column, ascending first, and flips the direction on the next press; the new order is announced and focus stays on the button. On a checkbox, nothing happens, as on a native checkbox.' },
+    { key: 'Space', does: 'On a sort button, sorts as Enter does, when the key is released. On a row checkbox, selects or clears that row; on Select all rows, selects every row shown, or clears them all when every one is already selected. The selected count is announced and focus stays on the checkbox.' },
+    { key: 'ArrowLeft', does: 'With the scroll region focused, scrolls the table left when it is wider than the region. Focus stays on the region.' },
+    { key: 'ArrowRight', does: 'With the scroll region focused, scrolls the table right when it is wider than the region. Focus stays on the region.' },
   ],
-  useWhen: 'Records people read, compare and sort across columns, with optional bulk selection.',
-  notFor: 'A list people scan row by row: use ListItem. A form in every cell.',
-  dos: [
-    'Right-align numbers and mark their column as numeric.',
-    'Say how many rows there are near the table, and put Pagination below it.',
-    "Keep a bulk action's button a tab stop (a place the Tab key lands) while nothing is selected, and mark it aria-disabled so screen readers say it's unavailable.",
-    "Pass loading for the first load only. On a refresh, keep showing the rows you have. On a failed load, set loading to false and show the error.",
-    'Give the table a new key when a different dataset loads in the same place (another project, another filter): a table remembers it has arrived for as long as it is mounted, so only a new instance shows the placeholder and the fade-in again.',
-    "You can page or filter the rows freely. Select-all acts on the rows shown and keeps what was selected elsewhere, and the count says how many selected rows are out of view.",
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'Records people read, compare and sort across columns, with optional bulk selection.',
+    },
+    {
+      level: 'should-not',
+      statement: 'A list people scan row by row.',
+      alternatives: [
+        { to: 'ListItem', note: 'people scan rows one by one rather than compare columns.' },
+      ],
+    },
+    { level: 'should-not', statement: 'A form in every cell.' },
   ],
-  donts: [
-    "Don't make every column sortable. Sort the ones people compare.",
-    "Don't tint selected or hovered rows. The checkbox and the count already say it.",
-    "Don't put a form in every cell. That's a different component.",
+  alternatives: [
+    { to: 'DescriptionList', note: 'the fields all belong to one record.' },
+    { to: 'KanbanBoard', note: 'the items move through a few named stages and seeing every stage at once is the point.' },
+    { to: 'Timeline', note: 'the rows are the history of one thing, read in order.' },
+  ],
+  rules: [
+    {
+      id: 'bulk-action-tab-stop',
+      level: 'must',
+      statement:
+        "Keep a bulk action's button a tab stop (a place the Tab key lands) while nothing is selected, and mark it `aria-disabled` so screen readers say it is unavailable.",
+    },
+    {
+      id: 'failed-load-ends-loading',
+      level: 'must',
+      statement: 'Set `loading` to false on a failed load and show the error.',
+      checks: [
+        {
+          kind: 'manual',
+          href: 'skills/division-ds/commands/review.md',
+          note: 'the review checklist\'s "States" line: the table\'s region needs its error state, which a load stuck on `loading` never shows',
+        },
+      ],
+    },
+    {
+      id: 'right-align-numbers',
+      level: 'should',
+      statement: 'Right-align numbers and mark their column as `numeric`.',
+    },
+    {
+      id: 'row-count-and-pagination',
+      level: 'should',
+      statement: 'Say how many rows there are near the table, and put `Pagination` below it.',
+    },
+    {
+      id: 'loading-first-load-only',
+      level: 'should',
+      statement: 'Pass `loading` for the first load only, and keep showing the rows you have on a refresh.',
+    },
+    {
+      id: 'new-key-for-new-dataset',
+      level: 'should',
+      statement:
+        'Give the table a new `key` when a different dataset loads in the same place (another project, another filter), because only a new instance shows the placeholder and the fade-in again.',
+    },
+    {
+      id: 'page-and-filter-freely',
+      level: 'may',
+      statement:
+        'Page or filter the rows freely, because select-all acts on the rows shown and keeps what was selected elsewhere, and the count says how many selected rows are out of view.',
+    },
+    {
+      id: 'no-sort-everything',
+      level: 'should-not',
+      statement: 'Make every column sortable, when only the ones people compare need sorting.',
+    },
+    {
+      id: 'no-row-tint',
+      level: 'should-not',
+      statement: 'Tint selected or hovered rows, because the checkbox and the count already say it.',
+    },
+    {
+      id: 'no-form-in-cells',
+      level: 'should-not',
+      statement: 'Put a form in every cell, because that is a different component.',
+    },
   ],
 }

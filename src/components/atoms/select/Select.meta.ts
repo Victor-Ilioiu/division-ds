@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Select',
   title: 'Select',
+  aliases: ['Single select'],
   tier: 'atoms',
   slug: 'select',
   summary:
@@ -50,35 +51,163 @@ export const meta: ComponentMeta = {
         'Radix’s Root control props only. Every aria-* attribute and data-testid are typed away at the top level, because Root renders no element on the page, and anything that lands there vanishes with no error anywhere. Send them through triggerProps instead. children is typed away because this component renders its own Trigger and Portal.',
     },
   ],
+  traits: [
+    {
+      id: 'inputSize',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'control-size',
+      description: "The trigger's height and text step, the same as Input's so a select and a field line up.",
+      values: ['md', 'sm', 'lg'],
+    },
+    {
+      id: 'iconInTrigger',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: "Repeats the chosen row's icon in the trigger, before its label, still hidden from screen readers.",
+      useWhen: "People recognise the option by its icon, like a country's flag. Leave it off for decorative icons.",
+    },
+    {
+      id: 'invalid',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'invalid',
+    },
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+    },
+    {
+      id: 'required',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'required',
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves focus to the trigger.' },
-    { keys: ['Space', 'Enter'], does: 'Opens the listbox.' },
-    { keys: ['↑', '↓'], does: 'Moves the highlight.' },
-    { keys: ['Home', 'End'], does: 'Jumps to the first or last option.' },
-    { keys: ['A–Z'], does: 'Typeahead: jumps to the first option that starts with the letters you type.' },
-    { keys: ['Enter'], does: 'Selects the highlighted option and closes the list.' },
-    { keys: ['Esc'], does: 'Closes without selecting and puts focus back on the trigger.' },
+    { key: 'Tab', does: 'Moves focus to the trigger; a disabled Select is skipped. While the list is open Tab does nothing, so focus stays in the list until you pick an option or press Escape.' },
+    { key: 'Enter', does: 'On the trigger, opens the list and moves focus into it, onto the selected option, or the first enabled one when nothing is selected. In the list, selects the highlighted option, closes the list and puts focus back on the trigger.' },
+    { key: 'Space', does: 'On the trigger, opens the list, the same as Enter. In the list, selects the highlighted option, closes the list and puts focus back on the trigger. Within a second of a typed letter, Space is part of the typeahead search instead.' },
+    { key: 'ArrowDown', does: 'On the trigger, opens the list, the same as Enter. In the list, moves the highlight and focus to the next enabled option, skipping disabled ones, and stops at the last option without wrapping.' },
+    { key: 'ArrowUp', does: 'On the trigger, opens the list, the same as Enter. In the list, moves the highlight and focus to the previous enabled option, and stops at the first option without wrapping.' },
+    { key: 'Home', does: 'In the open list, moves the highlight and focus to the first enabled option.' },
+    { key: 'End', does: 'In the open list, moves the highlight and focus to the last enabled option.' },
+    { key: 'A–Z', does: 'Typeahead. On the closed trigger, selects the next enabled option whose label starts with what you type, without opening the list; in the list, moves the highlight and focus there. Letters typed within a second add up to one search, and the same letter again steps through the options that start with it. Digits work the same way.' },
+    { key: 'Escape', does: 'Closes the list without changing the value and puts focus back on the trigger.' },
   ],
-  useWhen: 'One choice from a list of about five options or more: a country, a time zone, a currency.',
-  notFor: 'Several values: use MultiSelect. Fewer than about five options: use Radio.',
-  dos: [
-    'Keep option labels short and written the same way.',
-    'Use a placeholder that says what’s being chosen.',
-    'Disable an unavailable option instead of removing it, so the list stops jumping around.',
-    'Below about five options, use radios instead.',
-    'Group rows under headings once the list mixes different kinds of thing, and keep each group to a handful.',
-    'Give every row an icon, or none of them.',
-    'Set iconInTrigger when the icon is how people recognise the option, such as a flag in a country list.',
-    'Wrap it in a FormField for a visible label, help and error. FormField hands it the label.',
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'One choice from a list of about five options or more, such as a country, a time zone or a currency.',
+    },
+    {
+      level: 'should-not',
+      statement: 'Several values at once.',
+      alternatives: [
+        { to: 'MultiSelect', note: 'the person can pick more than one value, or none.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'Fewer than about five options.',
+      alternatives: [
+        { to: 'Radio', note: 'the options are few enough to show all at once.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't build a searchable select out of this. That's the command palette's job.",
-    "Don't use it for several values. That's MultiSelect, which shows each choice as a removable tag.",
-    "Don't put more than a couple of dozen options in it without search.",
-    "Don't use emoji flags. Windows draws them as letter pairs such as RO; pass a small image or SVG as the icon instead.",
-    "Don't make a group of one. A heading over a single row is just noise.",
-    "Don't style the trigger differently from Input. A form with mismatched control heights looks broken.",
-    "Don't bevel the trigger. It shares Input's frame and draws its own focus ring (the outline that shows which control the keyboard is on), and a cut corner would clip it. The listbox carries the crosshair instead: the shape lives on the surface, not on the control.",
-    "Don't pass aria-label or aria-invalid through triggerProps. Both are typed away, not overridable, because label and invalid already decide them.",
+  alternatives: [
+    { to: 'DropdownMenu', note: 'the list holds actions to run, not a value for the form to keep.' },
+  ],
+  rules: [
+    { sameAs: 'formfield-wraps-controls', level: 'must' },
+    {
+      id: 'short-consistent-labels',
+      level: 'should',
+      statement: 'Keep option labels short and written the same way.',
+    },
+    {
+      id: 'placeholder-says-what',
+      level: 'should',
+      statement: 'Use a placeholder that says what is being chosen.',
+    },
+    {
+      id: 'disable-unavailable-options',
+      level: 'should',
+      statement: 'Disable an unavailable option instead of removing it, so the list stops jumping around.',
+    },
+    {
+      id: 'radios-below-five',
+      level: 'should',
+      statement: 'Use radios instead below about five options.',
+    },
+    {
+      id: 'group-mixed-kinds',
+      level: 'should',
+      statement:
+        'Group rows under headings once the list mixes different kinds of thing, and keep each group to a handful.',
+    },
+    {
+      id: 'icons-on-all-or-none',
+      level: 'should',
+      statement: 'Give every row an icon, or none of them.',
+    },
+    {
+      id: 'icon-in-trigger-to-recognise',
+      level: 'should',
+      statement:
+        'Set `iconInTrigger` when the icon is how people recognise the option, such as a flag in a country list.',
+    },
+    {
+      id: 'no-searchable-select',
+      level: 'should-not',
+      statement: "Build a searchable select out of this, because search is the command palette's job.",
+    },
+    {
+      id: 'no-select-for-several-values',
+      level: 'should-not',
+      statement: 'Use it for several values, because that is `MultiSelect`, which shows each choice as a removable tag.',
+    },
+    {
+      id: 'no-long-list-without-search',
+      level: 'should-not',
+      statement: 'Put more than a couple of dozen options in it without search.',
+    },
+    {
+      id: 'no-emoji-flags',
+      level: 'should-not',
+      statement:
+        'Use emoji flags, because Windows draws them as letter pairs such as RO; pass a small image or SVG as the icon instead.',
+    },
+    {
+      id: 'no-group-of-one',
+      level: 'should-not',
+      statement: 'Make a group of one, because a heading over a single row is just noise.',
+    },
+    {
+      id: 'no-trigger-restyle',
+      level: 'should-not',
+      statement: 'Style the trigger differently from `Input`, because a form with mismatched control heights looks broken.',
+    },
+    {
+      id: 'no-bevelled-trigger',
+      level: 'must-not',
+      statement:
+        "Bevel the trigger, because it shares `Input`'s frame and draws its own focus ring, and a cut corner would clip it.",
+    },
+    {
+      id: 'no-aria-through-trigger-props',
+      level: 'must-not',
+      statement:
+        'Pass `aria-label` or `aria-invalid` through `triggerProps`, because both are typed away, as `label` and `invalid` already decide them.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/atoms/select/Select.tsx',
+          note: 'TypeScript rejects it: `triggerProps` declares `aria-label` and `aria-invalid` as `never`, and the `@ts-expect-error` lines in `Select.test.tsx` fail the build if that stops',
+        },
+      ],
+    },
   ],
 }

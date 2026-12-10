@@ -36,10 +36,12 @@ const ASSISTANT_COPY = {
 const BUTTON_PROPS = { IconButton: ['label', 'aria-label'], Button: ['aria-label'], button: ['aria-label'], ApprovalRequest: ['approveLabel', 'rejectLabel'], ChatThread: ['jumpLabel'] }
 
 const AI_WORD = /\bAI\b/
+/** The AGENTS.md rule `ai-in-cta` breaks; each assistant word names its own. */
+const AI_ADDRESS = 'division-ds#no-ai-label'
 const ASSISTANT_WORDS = [
-  { pattern: /\banswer(s|ed|ing)?\b/i, fix: 'Write "response" (or "reply"), not "answer": the assistant responds; it is not always right.' },
-  { pattern: /\bplease\b/i, fix: 'Drop "please": the interface states the action plainly.' },
-  { pattern: /!/, fix: 'Drop the exclamation point: assistant copy stays calm, whatever the result.' },
+  { pattern: /\banswer(s|ed|ing)?\b/i, address: 'division-ds#say-response', fix: 'Write "response" (or "reply"), not "answer": the assistant responds; it is not always right.' },
+  { pattern: /\bplease\b/i, address: 'division-ds#no-please', fix: 'Drop "please": the interface states the action plainly.' },
+  { pattern: /!/, address: 'division-ds#no-please', fix: 'Drop the exclamation point: assistant copy stays calm, whatever the result.' },
 ]
 const AI_FIX = 'Name the action ("Summarize", "Draft a reply"), not the technology: a call to action never says "AI".'
 
@@ -57,21 +59,22 @@ function literals(initializer) {
   return collect(initializer.expression)
 }
 
-/** Every AI copy finding in one file: `{ path, line, column, rule, found, fix }`. */
+/** Every AI copy finding in one file: `{ path, line, column, rule, address, found, fix }`, where
+ *  `address` is the AGENTS.md rule it breaks. */
 export function findAiCopyViolations(text, path) {
   const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, scriptKind(path))
   const violations = []
-  const add = (node, rule, found, fix) => {
+  const add = (node, rule, address, found, fix) => {
     const at = source.getLineAndCharacterOfPosition(node.getStart(source))
-    violations.push({ path, line: at.line + 1, column: at.character + 1, rule, found, fix })
+    violations.push({ path, line: at.line + 1, column: at.character + 1, rule, address, found, fix })
   }
   // How many assistant components the walk is inside: a button in there speaks for the assistant.
   let insideAssistant = 0
   const checkCta = (node, value, where) => {
-    if (AI_WORD.test(value)) add(node, 'ai-in-cta', `${where}: "${value.trim()}"`, AI_FIX)
+    if (AI_WORD.test(value)) add(node, 'ai-in-cta', AI_ADDRESS, `${where}: "${value.trim()}"`, AI_FIX)
     if (insideAssistant > 0) {
       for (const word of ASSISTANT_WORDS) {
-        if (word.pattern.test(value)) add(node, 'assistant-copy', `${where} in an assistant component: "${value.trim()}"`, word.fix)
+        if (word.pattern.test(value)) add(node, 'assistant-copy', word.address, `${where} in an assistant component: "${value.trim()}"`, word.fix)
       }
     }
   }
@@ -90,7 +93,7 @@ export function findAiCopyViolations(text, path) {
           if (BUTTON_PROPS[tag]?.includes(prop)) checkCta(value, value.text, `<${tag} ${prop}>`)
           if (ASSISTANT_COPY[tag]?.includes(prop)) {
             for (const word of ASSISTANT_WORDS) {
-              if (word.pattern.test(value.text)) add(value, 'assistant-copy', `<${tag} ${prop}>: "${value.text}"`, word.fix)
+              if (word.pattern.test(value.text)) add(value, 'assistant-copy', word.address, `<${tag} ${prop}>: "${value.text}"`, word.fix)
             }
           }
         }
@@ -115,6 +118,6 @@ export function findAiCopyViolations(text, path) {
   return violations.sort((a, b) => a.line - b.line || a.column - b.column)
 }
 
-export function formatAiCopyViolation({ path, line, column, rule, found, fix }) {
-  return `${path}:${line}:${column}  [${rule}] ${found}\n      ${fix}`
+export function formatAiCopyViolation({ path, line, column, rule, address, found, fix }) {
+  return `${path}:${line}:${column}  [${rule}] ${found} (rule ${address})\n      ${fix}`
 }

@@ -3,12 +3,28 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'StatusTracker',
   title: 'Status tracker',
+  aliases: ['Uptime bar', 'Status history'],
   tier: 'molecules',
   slug: 'status-tracker',
   summary:
     'Health over time, drawn as a row of thin bars with one bar per period. The oldest is on the left. Each bar says its status in words and shows them in a tooltip when you hover over it or reach it with the keyboard. The whole row is a single Tab stop, and the arrow keys move along it.',
-  useWhen: 'The health history of one service or device, such as uptime over 30 or 90 days.',
-  notFor: 'A current status: use Badge. A measured value: use Sparkline.',
+  whenToUse: [
+    { level: 'should', statement: 'The health history of one service or device, such as uptime over 30 or 90 days.' },
+    {
+      level: 'should-not',
+      statement: 'A current status.',
+      alternatives: [
+        { to: 'Badge', note: 'only the status right now matters.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'A measured value over time.',
+      alternatives: [
+        { to: 'Sparkline', note: 'the values are measured, such as response time, rather than up or down.' },
+      ],
+    },
+  ],
   requires: ['The root TooltipProvider (AppShell and DemoLayout mount it).'],
   anatomy: [
     { part: 'Label row', description: 'The label in a monospaced font on the left, and the optional summary on the right.' },
@@ -48,20 +64,62 @@ export const meta: ComponentMeta = {
       description: 'Builds the text a bar uses for its name and tooltip, for example "Degraded. 12 Oct: 2 alerts".',
     },
   ],
+  traits: [
+    {
+      id: 'status',
+      traitType: 'state',
+      kind: 'enum',
+      appliesTo: ['StatusTrackerItem'],
+      vocabulary: 'status-tone',
+      description: 'How one period went, as the bar’s colour and as the word said and shown before its label (Operational, Degraded, Down, No data, unless statusLabels renames them).',
+      values: [
+        { id: 'ok', description: 'Up or healthy for the whole period: an ok-coloured bar, Operational.' },
+        { id: 'warning', description: 'Degraded for some of the period, while still working: a warning-coloured bar, Degraded.' },
+        { id: 'hostile', description: 'Down or failed during the period: a hostile-coloured bar, Down.' },
+        { id: 'neutral', description: 'Nothing recorded for the period: a quiet bar that is still visible, No data.' },
+      ],
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves into the row, landing on the last bar that had focus (the newest one the first time), and moves out again.' },
-    { keys: ['ArrowLeft', 'ArrowRight'], does: 'Moves one bar older or newer and shows its tooltip.' },
-    { keys: ['Home', 'End'], does: 'Jumps to the oldest or the newest bar.' },
-    { keys: ['Escape'], does: 'Hides the tooltip. Focus stays on the bar.' },
+    { key: 'Tab', does: 'Moves into the row as one stop, landing on the last bar that had focus (the newest, at the right, the first time) and showing its tooltip; the next Tab leaves the row.' },
+    { key: 'ArrowLeft', does: 'Moves focus one bar older, to the left, and shows its tooltip. On the oldest bar it stays put.' },
+    { key: 'ArrowRight', does: 'Moves focus one bar newer, to the right, and shows its tooltip. On the newest bar it stays put.' },
+    { key: 'Home', does: 'Moves focus to the oldest bar, at the left end, and shows its tooltip.' },
+    { key: 'End', does: 'Moves focus to the newest bar, at the right end, and shows its tooltip.' },
+    { key: 'Escape', does: 'Hides the tooltip. Focus stays on the bar.' },
   ],
-  dos: [
-    'Write each item label with its period and what happened, not just the status. The status word is added for you.',
-    'Put the headline figure in summary, so the row has a number people can read before they explore it.',
-    'Use neutral for periods with no data, so a gap looks like a gap and not like a healthy day.',
-  ],
-  donts: [
-    "Don't start an item label with the status word as well. It's already said first.",
-    "Don't use it for more than about 90 bars. At a 320px-wide screen the bars get thinner than 2px.",
-    "Don't make a bar do anything when clicked. It's a reading, not a control.",
+  rules: [
+    {
+      id: 'label-period-and-event',
+      level: 'should',
+      statement:
+        'Write each item label with its period and what happened, not just the status, because the status word is added for you.',
+    },
+    {
+      id: 'headline-in-summary',
+      level: 'should',
+      statement:
+        'Put the headline figure in `summary`, so the row has a number people can read before they explore it.',
+    },
+    {
+      id: 'neutral-for-no-data',
+      level: 'should',
+      statement: 'Use `neutral` for periods with no data, so a gap looks like a gap and not like a healthy day.',
+    },
+    {
+      id: 'no-status-word-in-label',
+      level: 'should-not',
+      statement: "Start an item label with the status word as well, because it's already said first.",
+    },
+    {
+      id: 'no-more-than-90-bars',
+      level: 'should-not',
+      statement: 'Use it for more than about 90 bars, because at a 320px-wide screen the bars get thinner than 2px.',
+    },
+    {
+      id: 'no-clickable-bars',
+      level: 'should-not',
+      statement: "Make a bar do anything when clicked, because it's a reading, not a control.",
+    },
   ],
 }

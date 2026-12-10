@@ -2,10 +2,21 @@
 
 > A start and an end date in one field, an add-on to DatePicker. Type both, or open two months side by side: the first day you pick is the start, the band follows you to the second, which sets the end and closes the calendar. Put DatePresets in `aside` for one-click periods like Last 7 days. Installs DatePicker with it.
 
-- **Best for:** A booking, a report window, a leave request.
-- **Not for:** One day: DatePicker.
+- **Other names:** Date range
 - Molecule. Source: `src/components/molecules/date-range-picker/DateRangePicker.tsx`
 - Rendered docs page: `/components/date-range-picker`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A start date and an end date, such as a booking, a report window or a leave request.
+- **SHOULD NOT** · One day. Use [DatePicker](date-picker.md) instead when the person picks a single date.
+
+### Similar components
+
+- Use [DatePresets](date-presets.md) instead when people mostly want the usual periods, such as the last 30 days, offered beside the exact range.
 
 ## Import
 
@@ -40,6 +51,41 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Combined with the field's classes. |
 | `ref` | `Ref<HTMLDivElement>` |  | The field's group element. |
 | `useDateRangePicker()` | `() => { value: DateRange; select: (range: DateRange) => void } \| null` |  | Inside the popover: the range, and a way to set it and close. For your own aside content. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `disabled` (boolean): Turned off: both dates and the calendar button can not be used, the calendar can not open, and assistive tech says it is unavailable. Say why in text nearby.
+- `invalid` (boolean): The range has a problem: sets aria-invalid on the group and shows the invalid border. FormField sets it from its error. An end date typed before the start does the same on its own.
+- `required` (boolean): The form can not be sent without both dates: each date is marked required, so a screen reader says so.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus through the start date's segments, then the end date's, then the calendar button. In the open calendar the order is the aside (presets), if any, then Previous month, Next month and the two-month grid as one stop. Tabbing out of the calendar closes it and leaves focus where Tab put it. A disabled picker has no stops. |
+| `0–9` | In a segment of either date: types the digit, and focus moves to the next segment of that date once this one is full. Typing never carries on from the start date into the end date; Tab does that. |
+| `ArrowUp` | In a segment: adds one, wrapping from the highest day or month back to 1; an empty segment takes today's value. In the calendar: moves focus to the same weekday a week earlier; after the first pick, the band follows focus. |
+| `ArrowDown` | In a segment: takes one away, wrapping from 1 to the highest day or month; an empty segment takes today's value. In the calendar: moves focus to the same weekday a week later; after the first pick, the band follows focus. |
+| `ArrowLeft` | In a segment: moves focus to the previous segment of the same date, and does nothing on that date's first segment. In the calendar: moves focus to the day before; after the first pick, the band follows focus. |
+| `ArrowRight` | In a segment: moves focus to the next segment of the same date, and does nothing on that date's last segment (it never crosses to the other date). In the calendar: moves focus to the day after; after the first pick, the band follows focus. |
+| `Backspace` | In a segment: clears it, and focus stays there. On a segment that is already empty, moves focus to the previous segment instead. |
+| `Delete` | In a segment: clears it, and focus stays there, even when it is already empty. |
+| `/` | In a segment: moves focus to the next segment, so a date can be typed with its separators (6/12/2026). |
+| `.` | In a segment: moves focus to the next segment, so a date can be typed as 06.12.2026. |
+| `-` | In a segment: moves focus to the next segment, so a date can be typed as 2026-12-06. |
+| `Space` | In a segment: moves focus to the next segment of the same date, like a separator. On the calendar button, a day or a preset: does what Enter does, when the key is released, with focus ending in the same place. |
+| `Enter` | On the calendar button: opens two months with focus on the start date, or on today when there is none. On a day: the first pick sets the start, empties the end and keeps the calendar open; the second sets the end (two days picked backwards are put in order), closes the calendar and returns focus to the calendar button. An unavailable day does nothing. On a preset in the aside: sets that range, closes the calendar and returns focus to the calendar button. |
+| `PageUp` | In the calendar: moves focus to the same day a month earlier, and the months shown follow. |
+| `PageDown` | In the calendar: moves focus to the same day a month later, and the months shown follow. |
+| `Shift+PageUp` | In the calendar: moves focus to the same day a year earlier, and the months shown follow. |
+| `Shift+PageDown` | In the calendar: moves focus to the same day a year later, and the months shown follow. |
+| `Home` | In the calendar: moves focus to the first day of the focused day's week (the week starts on the locale's first day, or weekStartsOn). |
+| `End` | In the calendar: moves focus to the last day of the focused day's week. |
+| `Escape` | With the calendar open: closes it and returns focus to the calendar button. A start picked without an end stays as the start, with the end empty. |
 
 ## Types and helpers
 
@@ -116,25 +162,14 @@ function Controlled() {
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `0–9` `↑` `↓` | Types or steps the focused segment of either date. |
-| `←` `→` | In the field: the next segment, across both dates. In the calendar: the day before or after, moving the band. |
-| `Page Up` `Page Down` | A month earlier or later. With Shift, a year. |
-| `Enter` `Space` | Picks the start, then the end, which closes the calendar. |
-| `Esc` | Closes the calendar. A start picked without an end stays as the start. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Add DatePresets in aside when people mostly want the usual periods.
-- Validate the length yourself if a range has a limit (a 30-day report), and say so in help text.
-
-## Don't
-
-- Don't use two separate DatePickers for a start and an end: nobody sees the band.
-- Don't reorder a typed range for the user; the field marks it invalid so they can see what they typed.
+- **MUST** · Validate the length yourself if a range has a limit (a 30-day report), and say so in help text. (date-range-picker#validate-range-length)
+- **SHOULD** · Add `DatePresets` in `aside` when people mostly want the usual periods. (date-range-picker#presets-in-aside)
+- **SHOULD NOT** · Use two separate `DatePicker` fields for a start and an end, because nobody sees the band. (date-range-picker#no-two-date-pickers)
+- **SHOULD NOT** · Reorder a typed range for the user, because the field marks it invalid so they can see what they typed. (date-range-picker#no-reorder-typed-range)
 
 ## Anatomy
 

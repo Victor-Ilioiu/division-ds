@@ -3,7 +3,7 @@
   "name": "toast",
   "type": "registry:item",
   "title": "Toast",
-  "description": "Toast. Best for: Confirming something the person just did, for a few seconds.",
+  "description": "Toast. Best for: Confirming something the person just did, for a few seconds, such as Saved or Copied.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "radix-ui@^1.6.7",

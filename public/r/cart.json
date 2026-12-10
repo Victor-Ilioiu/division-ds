@@ -3,7 +3,7 @@
   "name": "cart",
   "type": "registry:item",
   "title": "Cart",
-  "description": "Cart. Best for: The lines someone means to buy: quantities, line totals, a subtotal and removal that can be undone.",
+  "description": "Cart. Best for: The lines someone means to buy, with quantities, line totals, a subtotal and removal that can be undone.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8"

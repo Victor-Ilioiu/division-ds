@@ -2,10 +2,22 @@
 
 > One number that matters, and how it has moved. The number is the star of the show. The label is small, set in a monospaced font and kept quiet.
 
-- **Best for:** One headline number and how it has moved. Up to four in a row.
-- **Not for:** A value that only makes sense as a chart: use ChartPanel.
+- **Other names:** KPI, Metric, Statistic
 - Molecule. Source: `src/components/molecules/stat/Stat.tsx`
 - Rendered docs page: `/components/stat`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · One headline number and how it has moved, up to four in a row or six as kpi tiles.
+- **SHOULD NOT** · A value that only makes sense as a chart. Use [ChartPanel](chart-panel.md) instead when the shape of the data over time or across categories is the point.
+
+### Similar components
+
+- Use [ScoreRing](score-ring.md) instead when the number is a score from 0 to 100 read against good and bad bands.
+- Use [DescriptionList](description-list.md) instead when the values are the fixed fields of one record, with no change to show.
 
 ## Import
 
@@ -30,6 +42,63 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Merged with the root classes. If two Tailwind utilities clash, the later one wins. |
 | `ref` | `Ref<HTMLDivElement>` |  | Passed through to the root div. |
 | `...rest` | `HTMLAttributes<HTMLDivElement>` |  | Any standard div attribute, applied to the root div. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `variant`
+
+How large the figure is drawn, and in which typeface.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `default` (default) | The hero numeral: a 36px bold value in the display font, under a small mono label. | One to four headline numbers that lead a page or a panel. |
+| `kpi` | A compact tile with its own padding: a small uppercase label over a 24px value in the data font. | A dense row of up to six figures on a dashboard, where hero numerals would take too much room. |
+
+### On or off
+
+Boolean props, off by default unless the props table says otherwise.
+
+| Prop | When true | Use when |
+|---|---|---|
+| `accent` | kpi only: fills the tile with the signal colour and sets the label, value, unit and delta in accent.signal.ink. The delta arrow loses its sentiment colour. | One figure in a row is the one to act on. At most one per row. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `direction` on `StatDelta`: Which way the figure moved since the period it is compared with, shown as the arrow’s shape. Whether that is good is sentiment, not direction.
+  - `up`: The figure rose: an arrow pointing up and to the right.
+  - `down`: The figure fell: an arrow pointing down and to the right.
+- `sentiment` on `StatDelta`: Whether the movement is good, independent of direction: fewer failed syncs is down and positive. It colours the arrow and is spoken.
+  - `positive`: An improvement: the arrow in the ok colour, read out as an improvement.
+  - `negative`: A decline: the arrow in the hostile colour, read out as a decline.
+  - `neutral`: Neither better nor worse, such as a count that only moves with traffic: the arrow in the secondary text colour.
+
+## Combinations
+
+Props that must not be passed together, or that only work together. Under MUST NOT and SHOULD NOT, the first prop with any prop after "with" is wrong; under MUST and SHOULD, the first prop needs one of them beside it. The same list is `combos` in `manifest/components.json`, and in a project that uses the components `npx division-ds check` reports every one held by the types or by the check.
+
+### MUST · `accent` with `variant="kpi"`
+
+Only a kpi tile reads `accent`, so on the default hero numeral it changes nothing and the one figure to act on looks like the rest. Not held by the types: `npx division-ds check` and the MCP tool `validate_code` report it.
+
+Wrong:
+
+```tsx
+<Stat label="Failed syncs" value={14} accent />
+```
+
+Right:
+
+```tsx
+<Stat variant="kpi" label="Failed syncs" value={14} accent />
+```
+
+## Keyboard
+
+Takes no keyboard input. Not focusable: a number and its label, read in place, with no controls of its own.
 
 ## Types and helpers
 
@@ -120,22 +189,16 @@ function ChangingStat() {
 </div>
 ```
 
-## Keyboard
+## Rules
 
-Not focusable. No keyboard behaviour of its own.
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Lay several Stats out in a plain div grid. Each one renders its own dl (description list), so you don't need a list element around them.
-- Set sentiment by what the change means, not by its direction: fewer failed syncs is down, and that's positive.
-- Say what the delta is compared with.
-- Only pad when every value in a row has the same fixed width.
-
-## Don't
-
-- Don't pad a value whose width isn't fixed. The zeros would be made up.
-- Don't put more than four stats in a row.
-- Don't use a Stat for a value that only makes sense as a chart.
+- **SHOULD** · Lay several Stats out in a plain div grid, because each one renders its own `dl` (description list), so you don't need a list element around them. (stat#plain-div-grid)
+- **SHOULD** · Set sentiment by what the change means, not by its direction: fewer failed syncs is down, and that's positive. (stat#sentiment-by-meaning)
+- **SHOULD** · Say what the delta is compared with. (stat#say-delta-baseline)
+- **SHOULD NOT** · Put more than four default stats, or more than six kpi tiles, in a row. (stat#no-more-than-four)
+- **SHOULD NOT** · Use a `Stat` for a value that only makes sense as a chart. (stat#no-stat-for-chart)
+- **MUST NOT** · Pad a value whose width isn't fixed, because the zeros would be made up; pad only when every value in a row has the same fixed width. (stat#no-pad-unfixed-width)
 
 ## Anatomy
 

@@ -2,10 +2,26 @@
 
 > A progress bar that's either determinate (it knows how far along the task is) or indeterminate (it doesn't). The readout is real text in the DOM (the Document Object Model, the live page structure the browser builds) from the very first render. That's motion token M3's rule, and it means a screen reader, the software that reads the page aloud for blind and low-vision people, never hears a number roll.
 
-- **Best for:** Showing how far a measurable task has got, or how much of a limit is used: set allowOverMax so a budget at 112% reads as over, not as 100%.
-- **Not for:** A wait with no measurable work. Use Spinner.
+- **Other names:** Progress bar, Loading bar
 - Atom. Source: `src/components/atoms/progress/Progress.tsx`
 - Rendered docs page: `/components/progress`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · How far a measurable task has got, such as an upload or an import.
+- **SHOULD** · How much of a limit is used, with `allowOverMax` so a budget at 112% reads as over.
+- **SHOULD NOT** · A wait with no measurable work. Use [Spinner](spinner.md) instead when there is nothing to measure and the wait is short.
+
+### Similar components
+
+- Use [LoadingAnimation](loading-animation.md) instead when the wait takes over a whole panel or page and has no known end.
+- Use [Skeleton](skeleton.md) instead when content is loading into a layout that is already known.
+- Use [ScoreRing](score-ring.md) instead when the number is a score from 0 to 100 read against good and bad bands.
+- Use [SegmentedMeter](segmented-meter.md) instead when the total is small, such as 3 of 5, and each unit matters.
+- Use [MeterRow](meter-row.md) instead when several values are ranked against one max.
 
 ## Import
 
@@ -29,6 +45,43 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Merged with the outer wrapper’s classes. Later Tailwind utilities (Tailwind is the CSS framework the system is styled with) win. |
 | `ref` | `Ref<HTMLDivElement>` |  | Passed through to the Radix Progress root, which is the bar itself. Radix is the library of accessible building blocks this component sits on. |
 | `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, 'children'>` |  | Every native div prop except children, spread onto the outer wrapper, so a molecule can attach a data-testid there. children is typed away because this component draws its own label row and track, and a children prop would be thrown away without any warning. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `shape`
+
+Whether progress fills a straight track or a circle. Both take the same value and max.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `bar` (default) | A 6px sunken track that fills left to right, with the label and readout in a row above it. | Most progress: an upload, a setup step, a budget against its limit. |
+| `ring` | A 96px circle that fills clockwise, with the readout in its centre and the label beneath. allowOverMax does not apply: the value is clamped. | A countdown or a session timer that stands on its own. |
+
+### `tone`
+
+The fill colour. Say what it means in text too: the colour alone does not.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `signal` (default) | The orange signal indicator, matching Slider. On the light track it is below the 3:1 a bar needs on its own, so set showValue. | Ordinary progress with no status to report, like an upload or a sync. |
+| `ok` | Done or healthy: paid, delivered, passing, connected. | A task finished, or a system is working as it should. |
+| `warning` | Degraded or needs attention, while still working: payment due soon, slow sync, low stock. | Someone should look soon, and nothing has failed yet. |
+| `hostile` | Failed or destructive: a declined payment, a failed deploy, a delete that cannot be undone. | Something broke or was refused, or the action destroys data. |
+
+### On or off
+
+Boolean props, off by default unless the props table says otherwise.
+
+| Prop | When true | Use when |
+|---|---|---|
+| `showValue` | Adds the percentage as a large readout with tabular figures, or "In progress" when the value is null. | The number itself is useful to the reader, and always with the signal tone in the light theme. |
+| `allowOverMax` | Shows a value above max as it is instead of clamping it: the track rescales, a marker shows where max sits, the part past it and the readout turn hostile, and a screen reader hears "112%, 12% over". | The bar shows spend or use against a limit, so an overspend reads as over and not as exactly 100%. |
+
+## Keyboard
+
+Takes no keyboard input. Not focusable: a read-only bar whose value screen readers reach by reading, not by Tab.
 
 ## Examples
 
@@ -95,23 +148,19 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 </div>
 ```
 
-## Keyboard
+## Rules
 
-Not focusable. No keyboard behaviour of its own.
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Name what’s progressing, not the act of progressing.
-- Use showValue whenever the number itself is useful to the reader.
-- Switch to null the moment you stop knowing how much is left. Don’t freeze at 90%.
-
-## Don't
-
-- Don't animate the number up from zero and call that animated value the readout. The real value belongs in the DOM straight away.
-- Don't use Progress for a wait with no measurable work. That's a Spinner.
-- Don't put the padded readout into the accessible name. That's exactly why the pad is a separate aria-hidden span, and label is what Radix announces.
-- Don't leave allowOverMax off on a spend-against-limit bar. Clamped, an overspent category reads as exactly on budget.
-- Don't rely on the tone alone to say something failed. Say it in text.
+- **MUST** · Pair every status colour with a word, because colour alone is not a status. (division-ds#status-with-word)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Status" line).
+- **SHOULD** · Name what is progressing, not the act of progressing. (progress#name-what-progresses)
+- **SHOULD** · Use `showValue` whenever the number itself is useful to the reader. (progress#show-value-when-useful)
+- **SHOULD** · Switch `value` to `null` the moment you stop knowing how much is left, rather than freezing at 90%. (progress#null-when-unknown)
+- **SHOULD NOT** · Use `Progress` for a wait with no measurable work, because that is a `Spinner`. (progress#no-progress-for-unmeasured-wait)
+- **MUST NOT** · Animate the number up from zero and use that animated value as the readout, because the real value belongs in the DOM straight away. (progress#no-animated-readout)
+- **MUST NOT** · Put the padded readout into the accessible name, because the pad is a separate `aria-hidden` span for exactly that reason and `label` is what Radix announces. (progress#no-padded-readout-in-name)
+- **MUST NOT** · Leave `allowOverMax` off on a spend-against-limit bar, because clamped, an overspent category reads as exactly on budget. (progress#no-clamped-spend-bar)
 
 ## Anatomy
 

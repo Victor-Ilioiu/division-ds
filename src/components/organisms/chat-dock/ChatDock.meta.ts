@@ -3,12 +3,21 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'ChatDock',
   title: 'Chat dock',
+  aliases: ['Chat widget'],
   tier: 'organisms',
   slug: 'chat-dock',
   summary:
     'A small chat window that floats in the bottom-right corner over any page, so a person can talk to the assistant without leaving their work. Ctrl+J (Cmd+J on a Mac) opens and closes it from anywhere, a text field included. It is not modal: there is no scrim (the dimmed layer a Dialog puts over the page), and the page behind it keeps working.',
-  useWhen: 'A chat with the assistant, one keystroke away on every page of an app.',
-  notFor: 'A page whose main job is the conversation: put a ChatThread and a PromptInput in the page itself.',
+  whenToUse: [
+    { level: 'should', statement: 'A chat with the assistant, one keystroke away on every page of an app.' },
+    {
+      level: 'should-not',
+      statement: 'A page whose main job is the conversation.',
+      alternatives: [
+        { to: 'ChatThread', note: 'the conversation is the page itself, with a PromptInput below it.' },
+      ],
+    },
+  ],
   requires: [
     'A parent that holds open (and minimized, if it can be minimized) in state, mounted once near the root of the app so Ctrl+J works on every page.',
     'A ChatThread with className="min-h-0 flex-1" as the child, so the thread scrolls and the dock keeps its size.',
@@ -63,25 +72,73 @@ export const meta: ComponentMeta = {
     },
     { name: 'ref', type: 'Ref<HTMLElement>', description: 'The section element.' },
   ],
-  keyboard: [
+  traits: [
     {
-      keys: ['Ctrl', 'J'],
-      does: 'Opens the dock and puts focus in its text box; closes it again, from anywhere, a text field included. On a minimized dock, restores it. Inside a modal dialog, or in a field that handles the key itself, it does nothing. Cmd+J on a Mac.',
+      id: 'open',
+      traitType: 'state',
+      kind: 'boolean',
+      description: 'Whether the dock is shown. Closed, it renders nothing. Required, and paired with onOpenChange, which Close, Escape and Ctrl+J call.',
     },
-    { keys: ['Esc'], does: 'Inside the dock, closes it and sends focus back to where it was before it opened. While a reply is busy, Esc in the PromptInput stops the reply instead.' },
-    { keys: ['Tab'], does: 'Moves through the dock and on into the page: the dock traps nothing.' },
+    {
+      id: 'minimized',
+      traitType: 'state',
+      kind: 'boolean',
+      description:
+        'Folded down to its header bar. The body and footer stay mounted and hidden, so a draft and the scroll position survive. Pair it with onMinimizedChange, which shows the Minimize and Restore button.',
+    },
   ],
-  dos: [
-    'Mount one dock near the root of the app, so the conversation and Ctrl+J survive moving between pages.',
-    'Put a ChatThread in it with className="min-h-0 flex-1", and a PromptInput in the footer.',
-    'Show the shortcut beside whatever opens it, with Kbd.',
-    'Keep a draft in the parent, so closing and opening the dock again does not lose it.',
+  keyboard: [
+    { key: 'Tab', does: 'Moves through the dock in order: the actions you pass, Minimize (when onMinimizedChange is given), Close, the controls in the thread, then the footer. The dock is the last thing on the page, so Tab from the page reaches it last, and from its last control Tab goes on out: the dock traps nothing. While minimized, only the header controls are stops.' },
+    { key: 'Ctrl+J', does: 'Opens the dock and puts focus in its text box, or on its title when the footer has none. Pressed again while it is open, closes it: focus goes back to where it was before the dock opened if focus was in the dock, and otherwise stays where it is. On a minimized dock, restores it and puts focus in the text box. Works from anywhere, a text field included, except inside a modal dialog or in a field whose own handler already used the key; shortcut set to false turns it off. Cmd+J on a Mac.' },
+    { key: 'Escape', does: 'With focus inside the dock, closes it and returns focus to the element that had it before the dock opened. An Escape something inside already used is left to it: in a busy PromptInput it stops the reply instead, and in a menu or list opened from the dock it closes only that.' },
+    { key: 'Enter', does: 'On Minimize, folds the dock down to its header and keeps focus on the same button, now named Restore; on Restore, opens the body again and puts focus in the text box. On Close, closes the dock and returns focus to the element that had it before the dock opened. In the thread and the footer, Enter belongs to the controls you put there.' },
+    { key: 'Space', does: 'On Minimize, Restore or Close, does what Enter does, when the key is released, and focus moves the same way.' },
   ],
-  donts: [
-    "Don't use it for a task the page has to wait for. That is a Dialog.",
-    "Don't mount two docks with the shortcut on: both would toggle on one Ctrl+J.",
-    "Don't put long forms in it. Open a page or a SidePanel for that, and link to it from the conversation.",
-    "Don't pass minimized without onMinimizedChange: the dock shows only its header bar, with no Restore button, and nothing can restore it.",
-    "Don't put anything a person must read in the bottom of the dock while toasts are likely: the toast viewport sits in the same bottom-right corner and draws over the dock.",
+  rules: [
+    {
+      id: 'mount-near-root',
+      level: 'should',
+      statement:
+        'Mount one dock near the root of the app, so the conversation and Ctrl+J survive moving between pages.',
+    },
+    {
+      id: 'thread-and-prompt',
+      level: 'should',
+      statement: 'Put a `ChatThread` in it with `className="min-h-0 flex-1"`, and a `PromptInput` in the footer.',
+    },
+    { id: 'show-shortcut', level: 'should', statement: 'Show the shortcut beside whatever opens it, with `Kbd`.' },
+    {
+      id: 'draft-in-parent',
+      level: 'should',
+      statement: 'Keep a draft in the parent, so closing and opening the dock again does not lose it.',
+    },
+    {
+      id: 'no-blocking-tasks',
+      level: 'should-not',
+      statement: 'Use it for a task the page has to wait for, because that is a `Dialog`.',
+    },
+    {
+      id: 'no-long-forms',
+      level: 'should-not',
+      statement:
+        'Put long forms in it; open a page or a `SidePanel` for that, and link to it from the conversation.',
+    },
+    {
+      id: 'no-reading-under-toasts',
+      level: 'should-not',
+      statement:
+        'Put anything a person has to read in the bottom of the dock while toasts are likely, because the toast viewport sits in the same bottom-right corner and draws over the dock.',
+    },
+    {
+      id: 'no-two-docks',
+      level: 'must-not',
+      statement: 'Mount two docks with the shortcut on, because both would toggle on one Ctrl+J.',
+    },
+    {
+      id: 'no-minimized-without-handler',
+      level: 'must-not',
+      statement:
+        'Pass `minimized` without `onMinimizedChange`, because the dock shows only its header bar, with no Restore button, and nothing can restore it.',
+    },
   ],
 }

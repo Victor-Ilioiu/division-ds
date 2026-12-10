@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'AiLabel',
   title: 'AI label',
+  aliases: ['AI badge', 'AI disclosure'],
   tier: 'atoms',
   slug: 'ai-label',
   summary:
@@ -37,20 +38,69 @@ export const meta: ComponentMeta = {
     { name: 'ref', type: 'Ref<HTMLDivElement>', description: 'Passed through to the root div.' },
     { name: '...rest', type: 'HTMLAttributes<HTMLDivElement>', description: 'Every native attribute, onto the root div.' },
   ],
+  traits: [],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves focus to the mark when it has an explanation, then into any source links once open.' },
-    { keys: ['Enter', 'Space'], does: 'Opens or closes the explanation. Focus stays on the button.' },
+    { key: 'Tab', does: 'With an explanation, moves focus to the mark, which is a button; without one the mark is plain text and not a stop. Once the explanation is open, the next Tab goes into it: any links you put in the explanation, then the source links. While it is closed they are hidden and skipped.' },
+    { key: 'Enter', does: 'Opens the explanation right under the mark as the key goes down, or closes it when it is open. Focus stays on the mark, so the next Tab reaches the links inside.' },
+    { key: 'Space', does: 'Opens or closes the explanation when the key is released, with the same result as Enter. Focus stays on the mark.' },
   ],
-  useWhen: 'Marking a block of text, a value or a field that an AI wrote, so the person knows to check it.',
-  notFor: 'A status or a category: use Badge. A field the AI filled: give the field aiValue, which marks it itself.',
-  dos: [
-    'Put it right above or beside the AI content it marks, not in a page header far away.',
-    "Say in the explanation what the AI used and that the person should check it, the way GitLab's 'Verify before use' does.",
-    'Name the sources when there are any. Showing where it came from is how a reader decides whether to trust it.',
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'A block of text, a value or a summary was written by an AI, and the person should check it before relying on it.',
+    },
+    {
+      level: 'should',
+      statement: 'Generated content sits beside content people wrote, and the two must be told apart.',
+    },
+    {
+      level: 'should-not',
+      statement: 'A status or a category, such as Paid or Billing.',
+      alternatives: [
+        { to: 'Badge', note: 'the label says what state or group a thing is in, not who wrote it.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'One form field the assistant filled.',
+      alternatives: [
+        { to: 'Input', note: 'the AI filled one Input or Textarea: give the field `aiValue`, which marks it itself.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't put it inside a <label>. A button inside a label is read into the field's name; put it beside the label.",
-    "Don't mark everything. A label on every line is a label on nothing.",
-    "Don't rely on the colour. The words say AI; ai.text only helps you find them.",
+  rules: [
+    {
+      id: 'place-beside-content',
+      level: 'should',
+      statement: 'Put it right above or beside the AI content it marks, not in a page header far away.',
+    },
+    {
+      id: 'say-what-ai-used',
+      level: 'should',
+      statement:
+        "Say in the explanation what the AI used and that the person should check it, the way GitLab's 'Verify before use' does.",
+    },
+    {
+      id: 'name-sources',
+      level: 'should',
+      statement:
+        'Name the sources when there are any, because showing where it came from is how a reader decides whether to trust it.',
+    },
+    {
+      id: 'no-label-on-everything',
+      level: 'should-not',
+      statement: 'Mark everything, because a label on every line is a label on nothing.',
+    },
+    {
+      id: 'no-inside-label',
+      level: 'must-not',
+      statement:
+        "Put it inside a `<label>`, because a button inside a label is read into the field's name; put it beside the label instead.",
+    },
+    {
+      id: 'no-colour-alone',
+      level: 'must-not',
+      statement: 'Rely on the colour, because the words say AI and `ai.text` only helps you find them.',
+    },
   ],
 }

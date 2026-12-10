@@ -3,7 +3,7 @@
   "name": "navbar",
   "type": "registry:item",
   "title": "Navbar",
-  "description": "Navbar. Best for: The top of a site: the brand, up to about six main links and a few actions.",
+  "description": "Navbar. Best for: The top of a site, with the brand, up to about six main links and a few actions.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "react@^19.2.8"

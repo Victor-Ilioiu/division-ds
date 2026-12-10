@@ -2,10 +2,18 @@
 
 > A whole number between a lowest and a highest value, with a button on each side. It follows the spinbutton pattern (the standard recipe for a number you nudge up and down), so the keyboard can do everything from inside the field.
 
-- **Best for:** A whole number between real limits, such as a quantity in a cart.
-- **Not for:** A value that isn't a whole number: use Input. A range of hundreds: use Slider or Input.
+- **Other names:** Number stepper, Spin button
 - Molecule. Source: `src/components/molecules/quantity-stepper/QuantityStepper.tsx`
 - Rendered docs page: `/components/quantity-stepper`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A whole number between real limits, such as a quantity in a cart.
+- **SHOULD NOT** · A value that is not a whole number. Use [Input](input.md) instead when the value has decimals or a unit, or no real limits.
+- **SHOULD NOT** · A range of hundreds. Use [Slider](slider.md) instead when the range is wide and the rough position matters.
 
 ## Import
 
@@ -34,6 +42,42 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `aria-describedby` | `string` |  | The ids of the help and error text, set on the field so screen readers read them out. FormField sets it. |
 | `invalid` | `boolean` |  | Marks the field as invalid: aria-invalid and the invalid border. FormField sets it when there is an error. |
 | `required` | `boolean` |  | Marks the field as required. FormField sets it. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `inputSize`
+
+The height of the field and both buttons, the same steps as Input, so it lines up with other controls in a row.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `md` (default) | 40px tall with 14px text: the everyday height. | Forms, dialogs and most page content. |
+| `sm` | 32px tall with 12px text: the compact height. | Filter bars, toolbars, table rows and other dense layouts. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `disabled` (boolean): Turned off: the field and both buttons can not be used. Say why in text nearby.
+- `invalid` (boolean): The value has a problem: sets aria-invalid and shows the invalid border. FormField sets it from its error.
+- `required` (boolean): The form can not be sent without a value: sets aria-required, so a screen reader says so.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to the number field, the only stop: the Decrease and Increase buttons are skipped, since the field's own keys do what they do. Leaving the field confirms what you typed, snapped to the step and kept between min and max. A disabled stepper is skipped. |
+| `ArrowUp` | Adds one step to the number, starting from what is typed if you are typing, and stops at the largest value the step can reach under max. Focus stays in the field. |
+| `ArrowDown` | Takes one step off the number, starting from what is typed if you are typing, and stops at min. Focus stays in the field. |
+| `PageUp` | Adds ten steps at once, stopping at the largest value the step can reach under max. Focus stays in the field. |
+| `PageDown` | Takes ten steps off at once, stopping at min. Focus stays in the field. |
+| `Home` | Sets the number to min. Focus stays in the field. |
+| `End` | Sets the number to the largest value the step can reach at or under max (with min 0, max 99 and step 5, that is 95). Focus stays in the field. |
+| `Enter` | Confirms the number you typed, snapped to the step and kept between min and max. Focus stays in the field. |
 
 ## Types and helpers
 
@@ -112,27 +156,16 @@ function CartLine() {
 <CartLine />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `↑` `↓` | One step. |
-| `Page Up` `Page Down` | Ten steps. |
-| `Home` `End` | Jumps to the minimum or maximum. |
-| `Enter` | Confirms what you typed. |
-| `Tab` | Leaves the field and confirms what you typed. Tab doesn't stop on the buttons. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Set a real maximum, like the stock level or an order limit, not an arbitrary 99.
-- Name the field after the item: 'Speed loader quantity'.
-- Show the line total beside it, updating as the value changes.
-
-## Don't
-
-- Don't use it for values that aren't whole numbers; that's an Input.
-- Don't use it for a range of hundreds; that's a Slider or an Input.
-- Don't pull the value back inside the limits while someone's still typing.
+- **SHOULD** · Set a real maximum, like the stock level or an order limit, not an arbitrary 99. (quantity-stepper#real-max)
+- **SHOULD** · Name the field after the item, such as ‘Speed loader quantity’. (quantity-stepper#name-after-item)
+- **SHOULD** · Show the line total beside it, updating as the value changes. (quantity-stepper#line-total)
+- **SHOULD NOT** · Use it for values that are not whole numbers, which belong in an `Input`. (quantity-stepper#no-fractions)
+- **SHOULD NOT** · Use it for a range of hundreds, which is a `Slider` or an `Input`. (quantity-stepper#no-large-ranges)
+- **MUST NOT** · Pull the value back inside the limits while someone is still typing. (quantity-stepper#no-clamp-while-typing)
 
 ## Anatomy
 

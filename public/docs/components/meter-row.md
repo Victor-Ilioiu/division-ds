@@ -2,11 +2,19 @@
 
 > A ranked-list row: a label at the left, its value at the right in the data font, and a 2px bar under both showing the value against the list’s max. MeterBar is the bar on its own; MeterAxis puts tick labels under a list of rows.
 
-- **Best for:** A ranked list of values against one max, such as the busiest warehouses or spend per project.
-- **Not for:** A trend over time: use ChartPanel or Sparkline. Progress toward a goal: use Progress.
+- **Other names:** Bar list, Ranked list
 - **Also on this page:** `MeterAxis`, `MeterBar`
 - Molecule. Source: `src/components/molecules/meter-row/MeterRow.tsx`
 - Rendered docs page: `/components/meter-row`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A ranked list of values against one max, such as the busiest warehouses or the spend per project.
+- **SHOULD NOT** · A trend over time. Use [ChartPanel](chart-panel.md) instead when the values change over time and need axes and a table. Use [Sparkline](sparkline.md) instead when only the shape of a recent trend matters.
+- **SHOULD NOT** · Progress toward a goal. Use [Progress](progress.md) instead when one value moves toward a goal or a limit.
 
 ## Import
 
@@ -26,6 +34,7 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `display` | `ReactNode` | `String(value)` | The value as shown: "12.4K", "€1,200". |
 | `color` | `CategoryColor` | `'gray'` | The bar colour. Use about five categories at most in one view; never as an accent. |
 | `scale` | `'linear' \| 'log'` | `'linear'` | log for values that span orders of magnitude; pair it with a MeterAxis. |
+| `scale (MeterAxis)` | `'linear' \| 'log'` | `'log'` | The axis scale. Give it the same scale as the rows above it. |
 | `state` | `'active' \| 'rest' \| 'pending'` | `'rest'` | Text brightness: active for the live row, pending for one not started. |
 | `href` | `string` |  | Makes the row one link, named by the label. |
 | `renderLink` | `(props: LinkRenderProps) => ReactNode` |  | Renders the link, for a router. Defaults to a plain a element. |
@@ -33,6 +42,64 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Merged with the component's classes (on MeterRow, MeterBar or MeterAxis). |
 | `ref` | `Ref<HTMLDivElement>` |  | Passed through to the row div. |
 | `ticks (MeterAxis)` | `number[]` | `powers of ten from 1K to max` | The tick values under the rows. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `scale` on `MeterRow`, `MeterBar`
+
+How a value maps to a bar length.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `linear` (default) | Length grows in proportion to the value: twice the value, twice the bar. | The values are within one order of magnitude, so the small ones stay visible. |
+| `log` | Length grows with the logarithm: each tenfold step adds the same length. | The values span several orders of magnitude, such as 12 against 40,000 requests. Pair the rows with a MeterAxis. |
+
+### `scale` on `MeterAxis`
+
+How the ticks are spaced along the axis. It defaults to log, unlike the rows: give it the scale of the rows above it.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `log` (default) | Puts each tick where a log-scale bar of that value would end, so powers of ten sit evenly apart. | The rows above use scale="log", which is when an axis helps most. |
+| `linear` | Puts each tick where a linear-scale bar of that value would end, in proportion to the value. | The rows above use the linear scale. |
+
+### `color` on `MeterRow`, `MeterBar`
+
+The bar’s colour, from the category colours: it says which group the row belongs to, never good or bad. Use about five at most in one view, and never as an accent.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `gray` (default) | A category hue with no status meaning, and the quietest of the ten. | A catch-all group such as Other or Unsorted, or the category got gray from CATEGORY_COLORS. |
+| `brown` | A category hue with no status meaning. | The category got this hue from CATEGORY_COLORS when it was made, and keeps it on every screen. |
+| `orange` | A category hue with no status meaning: orange here is not the brand signal. | The category got this hue from CATEGORY_COLORS when it was made, and keeps it on every screen. |
+| `yellow` | A category hue with no status meaning: yellow here is not a warning. | The category got this hue from CATEGORY_COLORS when it was made, and keeps it on every screen. |
+| `green` | A category hue with no status meaning: green here is not a success. | The category got this hue from CATEGORY_COLORS when it was made, and keeps it on every screen. |
+| `teal` | A category hue with no status meaning. | The category got this hue from CATEGORY_COLORS when it was made, and keeps it on every screen. |
+| `blue` | A category hue with no status meaning: blue here is not information or progress. | The category got this hue from CATEGORY_COLORS when it was made, and keeps it on every screen. |
+| `purple` | A category hue with no status meaning. | The category got this hue from CATEGORY_COLORS when it was made, and keeps it on every screen. |
+| `pink` | A category hue with no status meaning. | The category got this hue from CATEGORY_COLORS when it was made, and keeps it on every screen. |
+| `red` | A category hue with no status meaning: red here is not an error. | The category got this hue from CATEGORY_COLORS when it was made, and keeps it on every screen. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `state`: How bright the row’s text is, for where the row stands in a running process. The bar is not changed.
+  - `rest` (default): The ordinary text colour of a row that is neither live nor waiting.
+  - `active`: The active text colour, for the row that is live now.
+  - `pending`: The pending text colour, for a row that has not started yet.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to the row when it has href or onActivate: the label is the one stop, and its focus ring is drawn round the whole row. A row with neither is plain text and is skipped, and the value and the bar are never stops. |
+| `Enter` | With href, follows the link. With onActivate, runs it as the key goes down, and focus stays on the row. |
+| `Space` | With onActivate, runs it when the key is released, and focus stays on the row. With href, Space scrolls the page instead, as on any link. |
 
 ## Types and helpers
 
@@ -90,22 +157,15 @@ const SPEND = [
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Enter` | Follows the link or presses the button when the row has href or onActivate. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Sort the rows by value.
-- Use one colour for one list unless the colours mean groups.
-- Use the log scale with a MeterAxis when the top value dwarfs the rest.
-
-## Don't
-
-- Don’t use signal orange for the bars: categories say "same group", the accent says "act here".
-- Don’t change the row size to show state; change its brightness.
+- **SHOULD** · Sort the rows by value. (meter-row#sort-by-value)
+- **SHOULD** · Use one colour for one list unless the colours mean groups. (meter-row#one-colour-per-list)
+- **SHOULD** · Use the log scale with a `MeterAxis` when the top value dwarfs the rest. (meter-row#log-scale-for-outliers)
+- **SHOULD NOT** · Use signal orange for the bars, because categories say "same group" and the accent says "act here". (meter-row#no-signal-orange-bars)
+- **SHOULD NOT** · Change the row size to show state; change its brightness instead. (meter-row#no-size-for-state)
 
 ## Anatomy
 

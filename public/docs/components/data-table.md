@@ -2,10 +2,24 @@
 
 > Rows of records that people read, compare and sort. It's a real HTML table with a caption, column and row headers, and sortable columns. When there's a job to do, each row gets a checkbox.
 
-- **Best for:** Records people read, compare and sort across columns, with optional bulk selection.
-- **Not for:** A list people scan row by row: use ListItem. A form in every cell.
+- **Other names:** Table, Data grid
 - Organism. Source: `src/components/organisms/data-table/DataTable.tsx`
 - Rendered docs page: `/components/data-table`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Records people read, compare and sort across columns, with optional bulk selection.
+- **SHOULD NOT** · A list people scan row by row. Use [ListItem](list-item.md) instead when people scan rows one by one rather than compare columns.
+- **SHOULD NOT** · A form in every cell.
+
+### Similar components
+
+- Use [DescriptionList](description-list.md) instead when the fields all belong to one record.
+- Use [KanbanBoard](kanban-board.md) instead when the items move through a few named stages and seeing every stage at once is the point.
+- Use [Timeline](timeline.md) instead when the rows are the history of one thing, read in order.
 
 ## Import
 
@@ -38,6 +52,49 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `onSelectedChange` | `(selected: Set<string>) => void` |  | Called with the next selection on every change. |
 | `className` | `string` |  | Goes on the table element. |
 | `ref` | `Ref<HTMLTableElement>` |  | Points at the table element. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `density`
+
+How tightly the rows are set.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `default` (default) | Cells at the body text size, on the everyday padding. | Most tables, where each row is read on its own. |
+| `compact` | Cells in the 13px label type role, on tighter padding, so more rows fit on screen. | A table read like a log or a queue, scanned down many rows at once. |
+
+### On or off
+
+Boolean props, off by default unless the props table says otherwise.
+
+| Prop | When true | Use when |
+|---|---|---|
+| `selectable` | Adds a checkbox column, with a select-all box in the header. Needs rowLabel to name each row's checkbox. | People act on several rows at once, such as archiving or exporting a chosen set. |
+| `hideCaption` | Hides the caption from sight. It still names the table and its scroll region for screen readers. | A heading right above the table already says what the caption would. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `direction` on `DataTableSort`: Which way the sorted column runs, shown by the glyph in its header and by aria-sort. Equal rows keep their order either way.
+  - `ascending`: Lowest first: A to Z, 1 to 10, with "2" before "10" in text.
+  - `descending`: Highest first: Z to A, 10 to 1, the reverse of ascending.
+- `loading` (boolean): The first load: while rows is empty, placeholder rows stand in for the data after a 200ms delay. Once rows are on screen it does nothing, so a refresh keeps them. Set it back to false when a load fails.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to the scroll region around the table first (always a stop, so a table wider than the screen can be scrolled), then through the header: Select all rows when rows are selectable, then each sortable column button, left to right; then each row checkbox, top to bottom. Plain headers and cells are not stops, though a link or button you render in a cell is. |
+| `Enter` | On a sort button, sorts the rows by that column, ascending first, and flips the direction on the next press; the new order is announced and focus stays on the button. On a checkbox, nothing happens, as on a native checkbox. |
+| `Space` | On a sort button, sorts as Enter does, when the key is released. On a row checkbox, selects or clears that row; on Select all rows, selects every row shown, or clears them all when every one is already selected. The selected count is announced and focus stays on the checkbox. |
+| `ArrowLeft` | With the scroll region focused, scrolls the table left when it is wider than the region. Focus stays on the region. |
+| `ArrowRight` | With the scroll region focused, scrolls the table right when it is wider than the region. Focus stays on the region. |
 
 ## Types and helpers
 
@@ -541,29 +598,21 @@ const COLUMNS: DataTableColumn<Shipment>[] = [
 <DataTable caption="Returns" columns={COLUMNS} rows={[]} getRowId={s => s.ref} rowHeader="ref" emptyMessage="No returns yet." />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves to the scroll region, then to each sort button and checkbox in order. |
-| `Enter` | Sorts by that column, or flips its direction. |
-| `Space` | Sorts, or ticks a checkbox. |
-| `←` `→` | Scroll the region sideways while it has focus. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Right-align numbers and mark their column as numeric.
-- Say how many rows there are near the table, and put Pagination below it.
-- Keep a bulk action's button a tab stop (a place the Tab key lands) while nothing is selected, and mark it aria-disabled so screen readers say it's unavailable.
-- Pass loading for the first load only. On a refresh, keep showing the rows you have. On a failed load, set loading to false and show the error.
-- Give the table a new key when a different dataset loads in the same place (another project, another filter): a table remembers it has arrived for as long as it is mounted, so only a new instance shows the placeholder and the fade-in again.
-- You can page or filter the rows freely. Select-all acts on the rows shown and keeps what was selected elsewhere, and the count says how many selected rows are out of view.
-
-## Don't
-
-- Don't make every column sortable. Sort the ones people compare.
-- Don't tint selected or hovered rows. The checkbox and the count already say it.
-- Don't put a form in every cell. That's a different component.
+- **MUST** · Keep a bulk action's button a tab stop (a place the Tab key lands) while nothing is selected, and mark it `aria-disabled` so screen readers say it is unavailable. (data-table#bulk-action-tab-stop)
+- **MUST** · Set `loading` to false on a failed load and show the error. (data-table#failed-load-ends-loading)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "States" line: the table's region needs its error state, which a load stuck on `loading` never shows).
+- **SHOULD** · Right-align numbers and mark their column as `numeric`. (data-table#right-align-numbers)
+- **SHOULD** · Say how many rows there are near the table, and put `Pagination` below it. (data-table#row-count-and-pagination)
+- **SHOULD** · Pass `loading` for the first load only, and keep showing the rows you have on a refresh. (data-table#loading-first-load-only)
+- **SHOULD** · Give the table a new `key` when a different dataset loads in the same place (another project, another filter), because only a new instance shows the placeholder and the fade-in again. (data-table#new-key-for-new-dataset)
+- **MAY** · Page or filter the rows freely, because select-all acts on the rows shown and keeps what was selected elsewhere, and the count says how many selected rows are out of view. (data-table#page-and-filter-freely)
+- **SHOULD NOT** · Make every column sortable, when only the ones people compare need sorting. (data-table#no-sort-everything)
+- **SHOULD NOT** · Tint selected or hovered rows, because the checkbox and the count already say it. (data-table#no-row-tint)
+- **SHOULD NOT** · Put a form in every cell, because that is a different component. (data-table#no-form-in-cells)
 
 ## Anatomy
 

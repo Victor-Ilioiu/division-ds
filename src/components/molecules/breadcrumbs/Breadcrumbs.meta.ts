@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Breadcrumbs',
   title: 'Breadcrumbs',
+  aliases: ['Breadcrumb', 'Breadcrumb trail'],
   tier: 'molecules',
   slug: 'breadcrumbs',
   summary:
@@ -39,19 +40,56 @@ export const meta: ComponentMeta = {
     },
     { name: 'ref', type: 'Ref<HTMLElement>', description: 'Passed through to the nav DOM element.' },
   ],
+  traits: [],
   keyboard: [
-    { keys: ['Tab'], does: "Moves through the linked levels in order. The current page isn't a stop." },
+    { key: 'Tab', does: 'Moves focus through the linked levels, first to last. The current page, a level without an href and the collapsed gap are not stops.' },
+    { key: 'Enter', does: 'On a level: follows its link, through renderLink when you pass one. Focus then goes wherever the new page puts it.' },
   ],
-  useWhen: 'Showing where a page sits in a hierarchy more than one level deep.',
-  notFor: 'Steps in a sequence: use Stepper.',
-  dos: [
-    "Start from the top of the hierarchy, not from the home page, when the site has one obvious root.",
-    "Use the page's own heading text as its crumb.",
-    'Collapse long trails on narrow layouts with maxItems.',
+  whenToUse: [
+    { level: 'should', statement: 'Showing where a page sits in a hierarchy more than one level deep.' },
+    {
+      level: 'should-not',
+      statement: 'Steps in a sequence.',
+      alternatives: [
+        { to: 'Stepper', note: 'the trail is the steps of a flow, not the levels of a hierarchy.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'A site with only one level of pages, where the trail would repeat the page title.',
+    },
   ],
-  donts: [
-    "Don't use breadcrumbs for a sequence of steps. That's Stepper.",
-    "Don't make the current page a link.",
-    "Don't put a breadcrumb trail on a page that's only one level deep.",
+  rules: [
+    {
+      id: 'start-at-root',
+      level: 'should',
+      statement:
+        'Start from the top of the hierarchy, not from the home page, when the site has one obvious root.',
+    },
+    {
+      id: 'crumb-is-heading',
+      level: 'should',
+      statement: "Use the page's own heading text as its crumb.",
+    },
+    {
+      id: 'collapse-with-max-items',
+      level: 'should',
+      statement: 'Collapse long trails on narrow layouts with `maxItems`.',
+    },
+    {
+      id: 'no-breadcrumbs-for-steps',
+      level: 'should-not',
+      statement: 'Use breadcrumbs for a sequence of steps, because that is a `Stepper`.',
+    },
+    {
+      id: 'no-trail-one-level-deep',
+      level: 'should-not',
+      statement: 'Put a breadcrumb trail on a page that is only one level deep.',
+    },
+    {
+      id: 'no-link-current-page',
+      level: 'must-not',
+      statement: 'Make the current page a link.',
+    },
   ],
 }

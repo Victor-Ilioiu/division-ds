@@ -2,10 +2,21 @@
 
 > A removable chip for filters and selections. Its dismiss button is named after the thing it removes, so a row of them doesn't sound like six identical 'Remove' buttons to a screen reader.
 
-- **Best for:** A removable chip, such as an active filter or a selected value.
-- **Not for:** A status. Use Badge.
+- **Other names:** Filter chip, Removable chip
 - Atom. Source: `src/components/atoms/tag/Tag.tsx`
 - Rendered docs page: `/components/tag`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A removable chip, such as an active filter or a selected value.
+- **SHOULD NOT** · A status. Use [Badge](badge.md) instead when the chip shows a state and cannot be removed.
+
+### Similar components
+
+- Use [StatusChip](status-chip.md) instead when the chip is one short state word in a dense row and cannot be removed.
 
 ## Import
 
@@ -25,6 +36,16 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Merged with the component's classes. Later Tailwind utilities (the small styling classes this system uses) win. |
 | `ref` | `Ref<HTMLSpanElement>` |  | Forwarded to the span element. |
 | `...rest` | `Omit<HTMLAttributes<HTMLSpanElement>, 'children'>` |  | Every native span attribute except children, spread onto the root span. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to the dismiss button, the tag’s only stop, when onDismiss is given. Without it the tag is plain text and not a stop. |
+| `Enter` | Presses the dismiss button as the key goes down: the tag fades out, then onDismiss runs. The Tag does not move focus itself, so onDismiss has to put it on the next tag, or on the container when the row is empty; otherwise focus falls to the page body. |
+| `Space` | Presses the dismiss button when the key is released, with the same result as Enter: the tag fades out, onDismiss runs, and onDismiss has to move focus to the next tag or the container. |
 
 ## Examples
 
@@ -77,26 +98,18 @@ function RemovableExample() {
 <Tag onDismiss={() => {}}>Stick battery 11.1 V, 1300 mAh, lithium polymer</Tag>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves focus to the dismiss button, if there is one. The chip itself can't take focus. |
-| `Enter` | Dismisses the tag. |
-| `Space` | Dismisses the tag. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Keep the text short enough to read as a chip.
-- Move focus somewhere sensible after a dismissal: to the next tag, or to the container if the row is now empty.
-- Override dismissLabel when 'Remove' is the wrong verb, for example 'Clear filter'.
-
-## Don't
-
-- Don't make the whole chip clickable as well as its dismiss button. Two targets in one chip leaves people guessing.
-- Don't shrink the dismiss button below 24×24.
-- Don't use a Tag for status. That's a Badge.
-- Don't move the bevel from the backing layer onto the chip. A Tag can hold a dismiss button that takes focus, and clip-path (the CSS, or Cascading Style Sheets, property that cuts the corner) on the chip would clip that button's focus ring, the outline that shows keyboard focus, off the corner it sits in.
+- **MUST** · Move focus somewhere sensible after a dismissal, to the next tag or to the container if the row is now empty. (tag#focus-after-dismiss)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Focus" line (a button that removes its own item moves focus to the next one)).
+- **SHOULD** · Keep the text short enough to read as a chip. (tag#short-text)
+- **SHOULD** · Override `dismissLabel` when ‘Remove’ is the wrong verb, for example ‘Clear filter’. (tag#dismiss-label-verb)
+- **SHOULD NOT** · Make the whole chip clickable as well as its dismiss button, because two targets in one chip leave people guessing. (tag#no-clickable-chip)
+- **SHOULD NOT** · Use a `Tag` for a status, which is a `Badge`. (tag#no-tag-for-status)
+- **MUST NOT** · Shrink the dismiss button below 24×24 pixels. (tag#no-small-dismiss)
+- **MUST NOT** · Move the bevel from the backing layer onto the chip, because `clip-path` on the chip would clip the dismiss button's focus ring off the corner it sits in. (tag#no-bevel-on-chip)
 
 ## Anatomy
 

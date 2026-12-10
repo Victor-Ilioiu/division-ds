@@ -2,10 +2,23 @@
 
 > A panel for one focused task, shown on top of the page. The page dims and goes inert, meaning it can't be clicked or focused. Keyboard focus moves inside the dialog and stays there. Escape or the close button hands focus back to whatever opened the dialog.
 
-- **Best for:** A focused task on top of the page, such as an edit form.
-- **Not for:** A destructive confirm: use AlertDialog. A message that doesn't need a decision: use Toast.
+- **Other names:** Modal, Modal dialog
 - Organism. Source: `src/components/organisms/dialog/Dialog.tsx`
 - Rendered docs page: `/components/dialog`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A focused task on top of the page, such as an edit form.
+- **SHOULD NOT** · Confirming a destructive action. Use [AlertDialog](alert-dialog.md) instead when the person must confirm a destructive action before anything else.
+- **SHOULD NOT** · A message that needs no decision. Use [Toast](toast.md) instead when the message confirms what just happened and needs no answer.
+
+### Similar components
+
+- Use [SidePanel](side-panel.md) instead when the person works on one item while the board or list it came from stays usable beside it.
+- Use [Sheet](sheet.md) instead when the overlay holds filters, navigation on a narrow screen or one item’s details, sliding in from the side.
 
 ## Import
 
@@ -32,6 +45,39 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `ref (Trigger)` | `Ref<HTMLButtonElement>` |  | The trigger button. |
 | `asChild (Close)` | `boolean` |  | Uses its single child as a control that closes the dialog. |
 | `className (Footer)` | `string` |  | Added to the root classes. Where two Tailwind utility classes clash, the later one wins. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `size` on `DialogContent`
+
+The panel's width on a wide screen, and how it behaves on a phone (below 640 pixels). Not the control heights: these are dialog widths.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `sm` (default) | Up to 32rem wide. On a phone, a floating card inside a 16-pixel margin. | A short form or a decision with a few lines of context. |
+| `xs` | Up to 20rem wide. On a phone, a floating card inside a 16-pixel margin. | A one-line confirm or a single field. |
+| `md` | Up to 42rem wide. On a phone, it fills the width inside a 16-pixel margin. | A longer form, or one with fields side by side. |
+| `lg` | 90% of the window width with no cap. On a phone, it fills the whole screen, edge to edge. | Wide content such as a table or a side-by-side comparison. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `open` (boolean): Whether it is showing, when the page controls it. Pair it with onOpenChange.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | On the trigger, the trigger takes focus like any button. Once open, focus is already inside the dialog, on its first field or button, and Tab moves to the next control in it, looping from the last back to the first; the page behind is inert and never takes focus. |
+| `Shift+Tab` | Moves focus to the previous control inside the open dialog, looping from the first to the last. |
+| `Enter` | On the trigger, opens the dialog and moves focus to its first field or button. Inside the dialog it acts on the focused control: it presses a button (the close button closes the dialog and returns focus to the opener) or, in a form field, submits the form. |
+| `Space` | On the trigger, opens the dialog and moves focus to its first field or button, as Enter does. Inside, it presses the focused button or ticks the focused checkbox; in a text field it types a space. |
+| `Escape` | Closes the dialog and returns focus to whatever opened it: the trigger, or the control that held focus when the dialog opened (a shortcut or another button). If that control is gone, focus goes to the trigger, else to the page toasts or the main region, never to the page body. |
 
 ## Examples
 
@@ -197,29 +243,21 @@ function LongContentExample() {
 <LongContentExample />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves to the next control inside the dialog, looping from the last back to the first. |
-| `Shift` `Tab` | Moves back, looping from the first to the last. |
-| `Esc` | Closes it and sends focus back to whatever opened it. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Put the actions in DialogFooter. It lays them out in a row, aligned right, with the gap between buttons already set.
-- Write the body as plain elements inside DialogContent. It adds the padding and sets the body text (14px, meaning 14 pixels, in text.primary), so a bare paragraph already looks right.
-- Write the title as the task: 'Edit depot', not 'Edit'.
-- Put the safe action first in the footer.
-- Open it from a button, a trigger or a shortcut. Focus goes back to that control when it closes.
-- For long content with no field at the top, focus the panel itself when it opens (onOpenAutoFocus, tabIndex={-1}), not whatever button happens to come first.
-
-## Don't
-
-- Don't open a dialog from a dialog. Finish or replace the first one.
-- Don't open one from a dropdown menu item. The item is gone by the time the dialog closes, so focus has nowhere to go back to.
-- Don't use one for a message that doesn't need a decision. That's a toast.
-- Don't check an untouched field on blur (when focus leaves it) in a dialog's form, and don't show ErrorSummary before a submit. The first field has focus when the dialog opens, so pressing Cancel blurs it first. An error appearing at that moment pushes the footer down mid-click, and Cancel never closes the dialog.
+- **MUST** · Open it from a button, a trigger or a shortcut, so focus goes back to that control when it closes. (dialog#open-from-a-control)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Focus" line: an overlay hands focus back to what opened it).
+- **SHOULD** · Put a dialog's actions in `DialogFooter`. (division-ds#dialog-footer)
+- **SHOULD** · Write the body as plain elements inside `DialogContent`, which adds the padding and sets the body text (14px, in `text.primary`), so a bare paragraph already looks right. (dialog#plain-body-elements)
+- **SHOULD** · Write the title as the task: 'Edit depot', not 'Edit'. (dialog#title-is-the-task)
+- **SHOULD** · Put the safe action first in the footer. (dialog#safe-action-first)
+- **SHOULD** · Focus the panel itself when it opens (`onOpenAutoFocus`, `tabIndex={-1}`) for long content with no field at the top, not whatever button happens to come first. (dialog#focus-panel-for-long-content)
+- **SHOULD NOT** · Use one for a message that doesn't need a decision, because that's a toast. (dialog#no-dialog-for-plain-message)
+- **MUST NOT** · Open a dialog from a dialog or a sheet from a sheet. (division-ds#no-stacked-overlays)
+- **MUST NOT** · Open a dialog or a sheet from a `DropdownMenu` item, because the item is gone by the time the overlay closes, so focus has nowhere to go. (division-ds#no-overlay-from-menu)
+- **MUST NOT** · Check an untouched field on blur, or show `ErrorSummary` before a submit, in a dialog's form, because pressing Cancel first blurs the field that has focus, and an error appearing then pushes the footer down mid-click so Cancel never closes the dialog. (dialog#no-early-validation)
 
 ## Anatomy
 

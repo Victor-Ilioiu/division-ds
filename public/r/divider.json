@@ -3,7 +3,7 @@
   "name": "divider",
   "type": "registry:item",
   "title": "Divider",
-  "description": "Divider. Best for: A thin line between groups of content, labelled when it starts a new section.",
+  "description": "Divider. Best for: A thin line between groups of content in one panel or menu.",
   "dependencies": [
     "radix-ui@^1.6.7",
     "react@^19.2.8"

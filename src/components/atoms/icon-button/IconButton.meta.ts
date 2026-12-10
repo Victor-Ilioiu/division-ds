@@ -7,6 +7,7 @@ const TYPE_NOT_APPLICABLE = '—'
 export const meta: ComponentMeta = {
   name: 'IconButton',
   title: 'Icon button',
+  aliases: ['Icon-only button'],
   tier: 'atoms',
   slug: 'icon-button',
   summary:
@@ -91,26 +92,187 @@ export const meta: ComponentMeta = {
         "Every native button prop except aria-label. aria-label is removed from the types rather than quietly overwritten when the page runs. label is the only source of the accessible name, and an aria-label in rest would beat it. children is its own declared prop above, not part of rest.",
     },
   ],
+  traits: [
+    {
+      id: 'variant',
+      traitType: 'variant',
+      kind: 'enum',
+      description: "The fill and border treatment, Button's variants without link.",
+      values: [
+        {
+          id: 'primary',
+          description: 'Filled with the orange signal colour, with a cut corner.',
+          useWhen: 'The icon action is the main action in its area, like the send button of a message field.',
+        },
+        {
+          id: 'secondary',
+          description: 'No fill, a 1px control border, and the icon in body text that turns primary on hover, when open or when pressed.',
+          useWhen: 'An icon action that needs a visible edge, like a toolbar control beside a field.',
+        },
+        {
+          id: 'danger',
+          description: 'Filled with the hostile colour, with a cut corner.',
+          useWhen: 'An icon action that destroys something and cannot be undone, like a delete in a row.',
+        },
+        {
+          id: 'ghost',
+          description: 'No fill and no border; the icon is body text that turns primary on hover, when open or when pressed.',
+          useWhen: 'Toolbars, table rows and panel headers, where a border on every icon would be noise.',
+        },
+      ],
+    },
+    {
+      id: 'size',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'control-size',
+      description: "The square's side, on the shared control heights so it lines up with Button and Input. There is no xs.",
+      values: [
+        { id: 'md', description: 'A 40px square with an 18px icon: the everyday size.' },
+        { id: 'sm', description: 'A 32px square with a 16px icon: the smallest size this control goes.' },
+        { id: 'lg', description: 'A 48px square with a 20px icon.' },
+      ],
+    },
+    {
+      id: 'showZero',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Keeps the corner count badge on screen, reading 0, when count is 0. Without it the badge hides at 0.',
+      useWhen: 'Zero is news in itself, like an empty queue someone is watching. Leave it off for unread counts, where no badge already means none.',
+    },
+    {
+      id: 'asChild',
+      traitType: 'variant',
+      kind: 'boolean',
+      description:
+        'Renders the one child element, such as an anchor or a router link, with the icon button’s look in place of a `<button>`, so what goes somewhere stays a real link.',
+      useWhen: 'An icon that goes to another page or address, like a settings link in a toolbar.',
+    },
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+    },
+  ],
+  combos: [
+    {
+      subject: 'asChild',
+      level: 'must-not',
+      items: ['disabled'],
+      note: 'A link cannot be disabled, so the `asChild` path removes `disabled` from the types rather than letting it do nothing.',
+      enforcedBy: 'types',
+      example: {
+        wrong: `<IconButton asChild disabled label="Settings">
+  <a href="/settings">
+    <Settings aria-hidden="true" />
+  </a>
+</IconButton>`,
+        right: `<IconButton asChild label="Settings">
+  <a href="/settings">
+    <Settings aria-hidden="true" />
+  </a>
+</IconButton>`,
+      },
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves focus to the button. The ring appears on the wrapper.' },
-    { keys: ['Enter'], does: 'Activates it.' },
-    { keys: ['Space'], does: 'Activates it.' },
+    {
+      key: 'Tab',
+      does: 'Moves focus to the button in page order, and the focus ring appears on its unclipped wrapper; screen readers announce the label, since the icon is hidden from them. A disabled button is skipped.',
+    },
+    {
+      key: 'Shift+Tab',
+      does: 'Moves focus back to the stop before the button.',
+    },
+    {
+      key: 'Enter',
+      does: 'Clicks the button as the key goes down and runs onClick; focus stays on the button, so a toggle (aria-pressed) or a menu trigger (aria-expanded) announces its new state there. With asChild around a link it follows the link instead.',
+    },
+    {
+      key: 'Space',
+      does: 'Clicks the button when the key is released, with the same result as Enter; focus stays on the button. With asChild around a link, Space scrolls the page instead, as on any link.',
+    },
   ],
-  useWhen: 'An action shown as a single icon, with a label that names the action.',
-  notFor: 'An action with a visible word (use Button), or a status (use Badge).',
-  dos: [
-    'Make the label describe the action, not the icon: ‘Dismiss alert’, not ‘X’.',
-    "Mark the icon aria-hidden so it's never announced twice.",
-    "Pair it with a Tooltip when the icon's meaning isn't obvious.",
-    'Stick to one icon. Two icons in a square is a dropdown, not a button.',
-    "Give a count a countLabel that says what's being counted, so the name reads ‘Notifications, 3 unread’ and not just a number.",
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'An action shown as a single icon, such as close, edit or more, with a `label` that names it.',
+    },
+    { level: 'should', statement: 'A row of tools in a toolbar or a table row, where words would not fit.' },
+    {
+      level: 'should-not',
+      statement: 'An action with room for a visible word.',
+      alternatives: [
+        { to: 'Button', note: 'the action has room for a word, or is the main action on the page.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'An icon that takes the person to another page.',
+      alternatives: [
+        { to: 'Link', note: 'activating it goes to another page, which makes it a link even when it shows an icon.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't ship an icon button that only regular users understand.",
-    "Don't go smaller than sm. 32px is already close to the 24px floor.",
-    "Don't use danger for a dismiss. Dismissing can be undone.",
-    "Don't put the count in the label yourself. Pass count, so the badge and the name always match.",
-    "Don't use a count for a status (online, error). A count is a number. A status is a Badge with a word.",
-    "Don't try to disable a link (asChild). Render the state you want directly instead (a plain span, or a real disabled icon button) rather than fighting the type error.",
+  rules: [
+    { sameAs: 'icons-aria-hidden', level: 'must' },
+    {
+      id: 'label-names-action',
+      level: 'should',
+      statement: 'Make the `label` describe the action, not the icon: ‘Dismiss alert’, not ‘X’.',
+    },
+    { id: 'tooltip-when-unclear', level: 'should', statement: "Pair it with a `Tooltip` when the icon's meaning is not obvious." },
+    {
+      id: 'one-icon',
+      level: 'should',
+      statement: 'Stick to one icon, because two icons in a square is a dropdown, not a button.',
+    },
+    {
+      id: 'count-label-says-what',
+      level: 'should',
+      statement:
+        'Give a count a `countLabel` that says what is being counted, so the name reads ‘Notifications, 3 unread’ and not just a number.',
+    },
+    { id: 'no-insider-icons', level: 'should-not', statement: 'Ship an icon button that only regular users understand.' },
+    {
+      id: 'no-smaller-than-sm',
+      level: 'should-not',
+      statement: 'Go smaller than `sm`, because 32px is already close to the 24px floor.',
+    },
+    {
+      id: 'no-count-for-status',
+      level: 'should-not',
+      statement: 'Use a count for a status (online, error), because a count is a number and a status is a `Badge` with a word.',
+    },
+    {
+      id: 'no-danger-for-dismiss',
+      level: 'must-not',
+      statement: 'Use `variant="danger"` for a dismiss, because dismissing can be undone.',
+    },
+    {
+      id: 'no-count-in-label',
+      level: 'must-not',
+      statement: 'Put the count in the `label` yourself, because only `count` keeps the badge and the name always matching.',
+    },
+    {
+      id: 'no-disabled-as-child-link',
+      level: 'must-not',
+      statement:
+        'Try to disable an `asChild` link, because a link cannot be disabled; render the state you want directly instead (a plain span, or a real disabled icon button) rather than fighting the type error.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/atoms/icon-button/IconButton.tsx',
+          note: 'TypeScript rejects it: the `asChild` props have no `disabled`, and `scripts/lib/combos.test.mjs` proves the wrong code does not compile',
+        },
+        {
+          kind: 'programmatic',
+          href: 'scripts/lib/props-validator.mjs',
+          role: 'lint-rule',
+          note: '`combination` in `division-ds check` and `validate_code`: `<IconButton asChild disabled>`, for plain JavaScript',
+        },
+      ],
+    },
   ],
 }

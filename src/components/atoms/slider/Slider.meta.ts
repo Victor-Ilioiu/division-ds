@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Slider',
   title: 'Slider',
+  aliases: ['Range slider'],
   tier: 'atoms',
   slug: 'slider',
   summary:
@@ -37,24 +38,81 @@ export const meta: ComponentMeta = {
         'Every Radix Slider.Root prop except those three, spread onto the root. aria-label and aria-labelledby are left out because the accessible name lives on each thumb, where label puts it. One on the root would do nothing at all, not override anything. children is typed away because this component draws its own Track/Range/Thumbs, and a children prop would be thrown away without any warning.',
     },
   ],
+  traits: [
+    {
+      id: 'showValue',
+      traitType: 'variant',
+      kind: 'boolean',
+      description:
+        'Adds the current value as a 24px readout across from the label, formatted by formatValue. A range shows both ends, joined by a dash.',
+      useWhen: 'The exact number matters to the choice, like a price limit or a volume level, and there is no field beside the slider that shows it.',
+    },
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+      description: 'Turned off: out of the tab order, the thumbs can not move and the slider fades to half opacity. Say why in text nearby.',
+    },
+  ],
   keyboard: [
-    { keys: ['→', '↑'], does: 'Goes up by one step.' },
-    { keys: ['←', '↓'], does: 'Goes down by one step.' },
-    { keys: ['Page Up'], does: 'Goes up by a bigger jump.' },
-    { keys: ['Page Down'], does: 'Goes down by a bigger jump.' },
-    { keys: ['Home'], does: 'Jumps to the minimum.' },
-    { keys: ['End'], does: 'Jumps to the maximum.' },
+    { key: 'Tab', does: 'Moves focus to the thumb. A range has two thumbs and two stops, the minimum one first, then the maximum. A disabled slider is skipped.' },
+    { key: 'ArrowRight', does: 'Raises the focused thumb by one step (step, 1 by default); with Shift held, by ten steps. Focus stays on the thumb. In a right-to-left layout, or with inverted, it lowers the value instead. In a range, a thumb moved past the other takes its place, and focus follows the value to that thumb.' },
+    { key: 'ArrowUp', does: 'Raises the focused thumb by one step, the same as ArrowRight in a left-to-right layout; with Shift held, by ten steps. Focus stays on the thumb.' },
+    { key: 'ArrowLeft', does: 'Lowers the focused thumb by one step; with Shift held, by ten steps. Focus stays on the thumb. In a right-to-left layout, or with inverted, it raises the value instead.' },
+    { key: 'ArrowDown', does: 'Lowers the focused thumb by one step, the same as ArrowLeft in a left-to-right layout; with Shift held, by ten steps. Focus stays on the thumb.' },
+    { key: 'PageUp', does: 'Raises the focused thumb by ten steps, clamped at max. Focus stays on the thumb.' },
+    { key: 'PageDown', does: 'Lowers the focused thumb by ten steps, clamped at min. Focus stays on the thumb.' },
+    { key: 'Home', does: 'Sets the lowest thumb to min (0 by default). On a single slider that is the only thumb; in a range, focus moves to the lowest thumb when its value changes.' },
+    { key: 'End', does: 'Sets the highest thumb to max (100 by default). On a single slider that is the only thumb; in a range, focus moves to the highest thumb when its value changes.' },
   ],
-  useWhen: 'A value or range on a track, where the rough position matters and the value is shown.',
-  notFor: 'A precise value with no other way to enter it. Use Input.',
-  dos: [
-    'Use formatValue whenever the number has a unit.',
-    'Show the value. A slider with no readout asks people to guess.',
-    'Put a number input beside it when the exact value matters.',
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'A value or a range on a track, where the rough position matters and the value is shown.',
+    },
+    {
+      level: 'should-not',
+      statement: 'A precise value with no other way to enter it.',
+      alternatives: [
+        { to: 'Input', note: 'the exact value matters, so the person types it.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't use a slider where a precise value is required and nothing else lets people enter one.",
-    "Don't shrink the thumb below 24×24 of hit area.",
-    "Don't rely on dragging alone. Every slider here works fully from the keyboard, and it should stay that way.",
+  alternatives: [
+    { to: 'QuantityStepper', note: 'the value is a small whole number, stepped one at a time between real limits.' },
+  ],
+  rules: [
+    { id: 'format-value-for-units', level: 'should', statement: 'Use `formatValue` whenever the number has a unit.' },
+    {
+      id: 'show-the-value',
+      level: 'should',
+      statement: 'Show the value, because a slider with no readout asks people to guess.',
+    },
+    {
+      id: 'number-input-for-exact',
+      level: 'should',
+      statement:
+        'Put a number input beside it when the exact value matters, so a slider is never the only way to enter a precise value that is required.',
+    },
+    {
+      id: 'no-small-thumb',
+      level: 'must-not',
+      statement: 'Shrink the thumb below 24×24 of hit area.',
+    },
+    {
+      id: 'no-drag-only',
+      level: 'must-not',
+      statement:
+        'Rely on dragging alone, because every slider here works fully from the keyboard, and it has to stay that way.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/atoms/slider/Slider.test.tsx',
+          role: 'test',
+          note: '"moves by step with the arrow keys" fails when the thumb cannot be reached by Tab or moved with an arrow key; Home, End and Page keys are not asserted',
+        },
+      ],
+    },
   ],
 }

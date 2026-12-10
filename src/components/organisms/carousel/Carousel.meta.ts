@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Carousel',
   title: 'Carousel',
+  aliases: ['Slideshow'],
   tier: 'organisms',
   slug: 'carousel',
   summary:
@@ -56,26 +57,58 @@ export const meta: ComponentMeta = {
     { name: 'className', type: 'string', description: 'Merged onto the region.' },
     { name: 'ref', type: 'Ref<HTMLElement>', description: 'Forwarded to the region.' },
   ],
+  traits: [],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves to Previous, then Next, then through anything focusable in each item. An item scrolls into view as it takes focus.' },
-    { keys: ['Enter', 'Space'], does: "On Previous or Next, scrolls one page of items. Does nothing (it's inert) at the matching end." },
+    { key: 'Tab', does: 'Moves focus to Previous, then Next, then through each focusable thing in the items, in order; the browser scrolls each item into view as it takes focus. When no item holds anything focusable, the track itself is the one stop after Next. Previous and Next stay stops at the ends, where they are inert.' },
+    { key: 'Enter', does: 'On Previous or Next, scrolls the track one page of items back or forward, and the new range ("4 to 6 of 8") is announced once the track comes to rest. Focus stays on the button. At the matching end the button is inert and nothing moves.' },
+    { key: 'Space', does: 'On Previous or Next, does what Enter does, when the key is released: one page back or forward, with focus staying on the button, and nothing at the matching end.' },
+    { key: 'ArrowLeft', does: 'With the track focused, scrolls it back towards the first item, and its snap points settle it on an item edge. Focus stays on the track, which is a stop only when no item holds anything focusable.' },
+    { key: 'ArrowRight', does: 'With the track focused, scrolls it on towards the last item, and its snap points settle it on an item edge. Focus stays on the track, which is a stop only when no item holds anything focusable.' },
+  ],
+  whenToUse: [
+    { level: 'should', statement: 'A sideways preview of more items than fit, with a link to the full list nearby.' },
+    { level: 'should-not', statement: 'A few items that fit, which read better as a grid.' },
+    { level: 'should-not', statement: 'The only copy of anything, since people skip past slides.' },
+  ],
+  rules: [
     {
-      keys: ['←', '→'],
-      does: "Scroll the track when the track itself has focus. The track is only a tab stop when no item holds anything focusable.",
+      id: 'name-for-contents',
+      level: 'should',
+      statement: 'Name it for what it holds, such as "Offers" or "Top-rated accessories".',
     },
-  ],
-  useWhen: 'A sideways preview of more items than fit, with a link to the full list nearby.',
-  notFor: "A few items that fit: use a grid. And it's not for the only copy of anything.",
-  dos: [
-    'Name it for what it holds: "Offers", "Top-rated accessories".',
-    'Give it enough items to scroll. Three that fit are a grid.',
-    "Link to the full list nearby. A carousel is a preview, so it shouldn't be the only way to reach the rest.",
-    'Set the gutter to the page gutter when the track should run to the edge of the page.',
-  ],
-  donts: [
-    "Don't add autoplay. Content that moves on its own needs a pause control, and it pulls attention away from whoever's reading the page.",
-    "Don't put the only copy of anything in it. What's off to the side is easy to miss.",
-    "Don't hide the buttons on touch screens. A pointer, a switch device or a screen magnifier may be all someone has.",
-    "Don't wrap it in an element with overflow hidden to tidy the edges. That clips the focus ring the gutter is there to show.",
+    {
+      id: 'enough-items',
+      level: 'should',
+      statement: 'Give it enough items to scroll, because three that fit are a grid.',
+    },
+    {
+      id: 'link-full-list',
+      level: 'should',
+      statement:
+        'Link to the full list nearby, because a carousel is a preview and should not be the only way to reach the rest.',
+    },
+    {
+      id: 'page-gutter',
+      level: 'should',
+      statement: 'Set the `gutter` to the page gutter when the track should run to the edge of the page.',
+    },
+    {
+      id: 'no-only-copy',
+      level: 'should-not',
+      statement: 'Put the only copy of anything in it, because what is off to the side is easy to miss.',
+    },
+    { sameAs: 'no-autoplay', level: 'must-not' },
+    {
+      id: 'no-hidden-buttons-on-touch',
+      level: 'must-not',
+      statement:
+        'Hide the buttons on touch screens, because a pointer, a switch device or a screen magnifier may be all someone has.',
+    },
+    {
+      id: 'no-overflow-hidden-wrapper',
+      level: 'must-not',
+      statement:
+        'Wrap it in an element with overflow hidden to tidy the edges, because that clips the focus ring the gutter is there to show.',
+    },
   ],
 }

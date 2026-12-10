@@ -3,7 +3,7 @@
   "name": "page-header",
   "type": "registry:item",
   "title": "Page header",
-  "description": "Page header. Best for: The top of every screen: its one h1, with eyebrow, description, breadcrumbs and page actions.",
+  "description": "Page header. Best for: The top of every screen, with its one h1, an eyebrow, a description, breadcrumbs and page actions.",
   "dependencies": [
     "react@^19.2.8"
   ],

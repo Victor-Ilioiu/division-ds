@@ -3,22 +3,11 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Accordion',
   title: 'Accordion',
+  aliases: ['Collapsible', 'Disclosure', 'Expander'],
   tier: 'molecules',
   slug: 'accordion',
   summary:
     'Sections that open and close in place, each under its own heading. You can allow one open at a time or several, and draw them as plain rows split by thin lines or as a panel per section.',
-  pitfalls: [
-    {
-      wrong: '<Accordion type="single">',
-      right: '<Accordion type="single" collapsible>',
-      why: "Without collapsible, a single-mode accordion can never be fully closed again once a section is open. That surprises people.",
-    },
-    {
-      wrong: '<AccordionTrigger>Shipping</AccordionTrigger> // under an h3 section title',
-      right: '<AccordionTrigger level={4}>Shipping</AccordionTrigger>',
-      why: 'Every trigger (the clickable section header) sits inside a heading, h3 (a level-3 heading) by default. Set level so the triggers nest one level below the heading they appear under.',
-    },
-  ],
   anatomy: [
     { part: 'Accordion', description: 'The root. It holds which sections are open and the variant, and every part below reads both.' },
     {
@@ -90,24 +79,133 @@ export const meta: ComponentMeta = {
     },
     { name: 'ref', type: 'Ref<HTMLElement>', description: "Passed through to the DOM element. Every part has one; the trigger’s is the button." },
   ],
+  traits: [
+    {
+      id: 'variant',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'How the sections are drawn. Set once on the root; the items, triggers and panels follow it.',
+      values: [
+        {
+          id: 'plain',
+          description: 'Hairlines between the sections and nothing else, with no surface of its own.',
+          useWhen: 'A long run of questions on a page that already has its own surface, like an FAQ.',
+        },
+        {
+          id: 'boxed',
+          description: 'Every section on its own raised panel with a cut corner, with a gap between the panels.',
+          useWhen: 'A few sections that each stand alone, such as settings groups.',
+        },
+      ],
+    },
+    {
+      id: 'level',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'heading-level',
+      appliesTo: ['AccordionTrigger'],
+      description:
+        'Which heading element wraps the trigger button. The look stays the same; pick the level one below the heading the accordion sits under.',
+      values: ['3', '2', '4', '5', '6'],
+    },
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+      appliesTo: ['AccordionItem'],
+      description: 'The section can not be opened or closed, and its trigger text turns to the disabled colour.',
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: "Moves between triggers, and into an open section’s content." },
-    { keys: ['Enter', 'Space'], does: 'Opens or closes the focused section.' },
-    { keys: ['↓', '↑'], does: 'Goes to the next or previous trigger, wrapping round at the ends and skipping disabled ones.' },
-    { keys: ['Home', 'End'], does: 'Goes to the first or last trigger.' },
+    { key: 'Tab', does: "Moves focus to each section's trigger in page order. From a trigger whose section is open, Tab goes into that section's content first, then on to the next trigger. Disabled triggers and the content of closed sections are skipped." },
+    { key: 'Enter', does: 'Opens the focused section, or closes it if it is open, as the key goes down; focus stays on the trigger. In single mode, opening one section closes the one that was open, and without collapsible the open section cannot be closed this way.' },
+    { key: 'Space', does: 'Opens or closes the focused section the same way as Enter, but when the key is released. Focus stays on the trigger.' },
+    { key: 'ArrowDown', does: 'With focus on a trigger, moves focus to the next trigger, skipping disabled ones. From the last trigger it wraps to the first. No section opens or changes.' },
+    { key: 'ArrowUp', does: 'With focus on a trigger, moves focus to the previous trigger, skipping disabled ones. From the first trigger it wraps to the last.' },
+    { key: 'Home', does: 'With focus on a trigger, moves focus to the first trigger that is not disabled.' },
+    { key: 'End', does: 'With focus on a trigger, moves focus to the last trigger that is not disabled.' },
   ],
-  useWhen: 'Sections people scan by heading and open one or two of: frequently asked questions (FAQ), grouped settings, long specifications.',
-  notFor: 'Steps in a sequence: use Stepper. Equal views of the same thing: use Tabs.',
-  dos: [
-    'Use it for content people scan by its headings and open one or two of: an FAQ, a group of settings, long specifications.',
-    'Write each trigger as the question or the section name, so the closed list reads like a table of contents.',
-    'Set collapsible in single mode.',
-    'Use boxed for a few sections that each hold controls, and plain for a long list of text answers.',
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'Sections people scan by heading and open one or two of, such as frequently asked questions, grouped settings or long specifications.',
+    },
+    {
+      level: 'should-not',
+      statement: 'Steps in a sequence.',
+      alternatives: [
+        { to: 'Stepper', note: 'the sections are steps taken in order.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'Equal views of the same thing.',
+      alternatives: [
+        { to: 'Tabs', note: 'one section shows at a time and each matters as much as the others.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't hide the one thing everyone needs inside a closed section. Show it.",
-    "Don't use it for steps in a sequence. That's Stepper.",
-    "Don't use it to switch between equal views of the same thing. That's Tabs.",
-    "Don't nest an accordion inside another accordion's content.",
+  rules: [
+    {
+      id: 'trigger-heading-level',
+      level: 'must',
+      statement:
+        'Set `level` on `AccordionTrigger` so the triggers nest one level below the heading they appear under, because every trigger sits inside a heading, `h3` by default.',
+      example: {
+        wrong: '<AccordionTrigger>Shipping</AccordionTrigger> // under an h3 section title',
+        right: '<AccordionTrigger level={4}>Shipping</AccordionTrigger>',
+      },
+      checks: [
+        {
+          kind: 'manual',
+          href: 'skills/division-ds/commands/review.md',
+          note: 'the review checklist\'s "Headings" line, which reads the triggers as part of the outline',
+        },
+      ],
+    },
+    {
+      id: 'collapsible-in-single',
+      level: 'should',
+      statement:
+        'Set `collapsible` in single mode, because without it a single-mode accordion can never be fully closed again once a section is open, which surprises people.',
+      example: {
+        wrong: '<Accordion type="single">',
+        right: '<Accordion type="single" collapsible>',
+      },
+    },
+    {
+      id: 'scan-by-heading',
+      level: 'should',
+      statement:
+        'Use it for content people scan by its headings and open one or two of: an FAQ, a group of settings, long specifications.',
+    },
+    {
+      id: 'trigger-reads-as-contents',
+      level: 'should',
+      statement:
+        'Write each trigger as the question or the section name, so the closed list reads like a table of contents.',
+    },
+    {
+      id: 'boxed-or-plain',
+      level: 'should',
+      statement: 'Use `boxed` for a few sections that each hold controls, and `plain` for a long list of text answers.',
+    },
+    {
+      id: 'no-hiding-essentials',
+      level: 'should-not',
+      statement: 'Hide the one thing everyone needs inside a closed section; show it.',
+    },
+    { id: 'no-steps', level: 'should-not', statement: 'Use it for steps in a sequence, because that is `Stepper`.' },
+    {
+      id: 'no-equal-views',
+      level: 'should-not',
+      statement: 'Use it to switch between equal views of the same thing, because that is `Tabs`.',
+    },
+    {
+      id: 'no-nested-accordion',
+      level: 'should-not',
+      statement: "Nest an accordion inside another accordion's content.",
+    },
   ],
 }

@@ -2,10 +2,17 @@
 
 > Named periods such as Last 7 days, one click each. The defaults: Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This year, or your own. An add-on: put it in a DateRangePicker's aside and it reads and sets the picker's range by itself, then closes it. On its own it is a list you give a value and an onSelect. Installs DateRangePicker and DatePicker with it.
 
-- **Best for:** Reports and logs, where people want the usual periods.
-- **Not for:** Exact dates: DateRangePicker alone.
+- **Other names:** Quick ranges, Date shortcuts
 - Molecule. Source: `src/components/molecules/date-presets/DatePresets.tsx`
 - Rendered docs page: `/components/date-presets`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · Reports and logs, where people want the usual periods, such as the last 7 days.
+- **SHOULD NOT** · Exact dates only. Use [DateRangePicker](date-range-picker.md) instead when every range is picked by hand and the usual periods do not help.
 
 ## Import
 
@@ -26,6 +33,16 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `className` | `string` |  | Combined with the list's classes. |
 | `ref` | `Ref<HTMLDivElement>` |  | The list element. |
 | `defaultPresets()` | `(today?: string) => DatePreset[]` |  | The seven usual periods counted back from today ('YYYY-MM-DD'; defaults to the reader's today). Every one includes today. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to each preset in turn, top to bottom. Every preset is its own stop; there is no arrow-key movement between them. |
+| `Enter` | Chooses the focused preset as the key goes down: onSelect gets its range, and the preset shows as pressed once the value matches it. Inside a DateRangePicker's aside, it also sets the picker's range, closes the calendar and returns focus to the calendar button; on its own, focus stays on the preset. |
+| `Space` | Makes the same choice as Enter, when the key is released, with focus ending in the same place. |
 
 ## Types and helpers
 
@@ -90,21 +107,13 @@ function OnItsOwn() {
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves through the presets. |
-| `Enter` `Space` | Chooses the focused preset. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Keep the list short, seven or fewer.
-- Name periods the way your users say them: "This quarter" if they plan in quarters.
-
-## Don't
-
-- Don't offer a preset nobody can pick, such as a future period when max is today.
+- **SHOULD** · Keep the list short, seven or fewer. (date-presets#short-list)
+- **SHOULD** · Name periods the way your users say them: "This quarter" if they plan in quarters. (date-presets#name-periods-like-users)
+- **SHOULD NOT** · Offer a preset nobody can pick, such as a future period when max is today. (date-presets#no-unpickable-preset)
 
 ## Anatomy
 

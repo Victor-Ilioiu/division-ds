@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Tabs',
   title: 'Tabs',
+  aliases: ['Tab bar'],
   tier: 'molecules',
   slug: 'tabs',
   summary:
@@ -65,26 +66,136 @@ export const meta: ComponentMeta = {
     },
     { name: 'ref', type: 'Ref<HTMLElement>', description: 'Passed through to the underlying page element. Available on every part.' },
   ],
+  traits: [
+    {
+      id: 'variant',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'How the active tab is marked. Every TabsTrigger in the row follows the root, so a trigger needs no prop of its own.',
+      values: [
+        {
+          id: 'fill',
+          description:
+            'The active tab sits on the neutral selected surface with primary text in semibold and a 2px signal underline. Inactive tabs take a signal tint on hover.',
+          useWhen: 'The tabs sit at the top of a view and switch its main sections.',
+        },
+        {
+          id: 'line',
+          description: 'No surface behind the active tab: primary text in semibold over the 2px signal bar alone, and no hover tint.',
+          useWhen: 'The row sits inside a card or a settings panel that already has plenty of fills, and must stay quiet.',
+        },
+      ],
+    },
+    {
+      id: 'orientation',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'orientation',
+      description: 'Which way the tab row runs, and which arrow keys move along it.',
+      values: [
+        {
+          id: 'horizontal',
+          description: 'A row of tabs above the panels. Left and Right move between tabs, and the row scrolls sideways when it does not fit.',
+        },
+        {
+          id: 'vertical',
+          description:
+            'A column of tabs beside the panels, with its hairline and the active line on the inline end. Up and Down move between tabs.',
+        },
+      ],
+    },
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+      appliesTo: ['TabsTrigger'],
+      description: 'This one tab is turned off: the arrow keys skip it and it can not be chosen. Say why in text nearby.',
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves into the tab row, onto the active tab. Pressing Tab again moves into the panel.' },
-    { keys: ['ArrowLeft', 'ArrowRight'], does: 'Previous or next tab. It wraps round at the ends and skips turned-off tabs.' },
-    { keys: ['ArrowUp', 'ArrowDown'], does: 'The same, when orientation is vertical.' },
-    { keys: ['Home', 'End'], does: 'First or last tab.' },
+    { key: 'Tab', does: 'Moves into the tab row as one stop, landing on the active tab. The next Tab moves onto the panel itself, which is a stop so it can be read and scrolled, then into the controls inside it. The scroll chevrons over a long row are never stops.' },
+    { key: 'Shift+Tab', does: 'From the panel, moves back into the tab row, onto the tab that last had focus (the active tab, unless activationMode is manual). From any tab, leaves the tab row in one step.' },
+    { key: 'ArrowLeft', does: 'In a horizontal row, moves focus to the previous tab and shows its panel, skipping turned-off tabs and wrapping from the first to the last. With activationMode manual, it moves focus only. In a vertical list it does nothing.' },
+    { key: 'ArrowRight', does: 'In a horizontal row, moves focus to the next tab and shows its panel, skipping turned-off tabs and wrapping from the last to the first. With activationMode manual, it moves focus only. In a vertical list it does nothing.' },
+    { key: 'ArrowUp', does: 'In a vertical list (orientation vertical), moves focus to the tab above and shows its panel, skipping turned-off tabs and wrapping from the top to the bottom. In a horizontal row it does nothing.' },
+    { key: 'ArrowDown', does: 'In a vertical list (orientation vertical), moves focus to the tab below and shows its panel, skipping turned-off tabs and wrapping from the bottom to the top. In a horizontal row it does nothing.' },
+    { key: 'Home', does: 'Moves focus to the first tab that is not turned off and shows its panel (focus only, with activationMode manual).' },
+    { key: 'End', does: 'Moves focus to the last tab that is not turned off and shows its panel (focus only, with activationMode manual).' },
+    { key: 'Enter', does: 'Shows the panel of the tab that has focus; focus stays on the tab. It matters with activationMode manual, where the arrows only move focus; by default the panel already showed when the tab took focus.' },
+    { key: 'Space', does: 'Shows the panel of the tab that has focus, the same as Enter; focus stays on the tab.' },
   ],
-  useWhen: 'Switching between equally important sections of one view.',
-  notFor: 'Steps in a sequence: use Stepper. Moving between pages: use links (Navbar, Sidebar).',
-  dos: [
-    'Keep tab labels to one or two words.',
-    'Use tabs for equals: sections a person would move between freely.',
-    'Give the tab row an aria-label that names the whole set.',
-    'Use the line variant inside a card or settings panel, and the fill variant at the top of a view.',
-    'Use a count for something a person would act on, like open orders or unread reports.',
+  whenToUse: [
+    { level: 'should', statement: 'Switching between equally important sections of one view.' },
+    {
+      level: 'should-not',
+      statement: 'Steps in a sequence.',
+      alternatives: [
+        { to: 'Stepper', note: 'the sections are steps taken in order.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'Moving between pages.',
+      alternatives: [
+        { to: 'Navbar', note: 'each section is a page of its own, with its own URL.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't use tabs for steps in a sequence. That's what Stepper is for.",
-    "Don't put a second row of tabs inside a panel.",
-    "Don't mix fill and line tabs on one page.",
-    "Don't give every tab an icon just because one has one. Icons go on all of them or none.",
-    "Don't use tabs to move between pages. A tab changes what's shown, not where you are.",
+  alternatives: [
+    { to: 'Accordion', note: 'people scan sections by heading and open one or two of them.' },
+    { to: 'SegmentedControl', note: 'the options are views of the same content, such as Board or Table.' },
+  ],
+  rules: [
+    {
+      id: 'name-the-tab-row',
+      level: 'must',
+      statement: 'Give the tab row an `aria-label` that names the whole set.',
+    },
+    {
+      id: 'short-labels',
+      level: 'should',
+      statement: 'Keep tab labels to one or two words.',
+    },
+    {
+      id: 'tabs-for-equals',
+      level: 'should',
+      statement: 'Use tabs for equals: sections a person would move between freely.',
+    },
+    {
+      id: 'line-or-fill',
+      level: 'should',
+      statement: "Use the `'line'` variant inside a card or settings panel, and the `'fill'` variant at the top of a view.",
+    },
+    {
+      id: 'count-for-actionable',
+      level: 'should',
+      statement: 'Use a count for something a person would act on, like open orders or unread reports.',
+    },
+    {
+      id: 'icons-on-all-or-none',
+      level: 'should',
+      statement: 'Put icons on all the tabs or on none of them.',
+    },
+    {
+      id: 'no-tabs-for-steps',
+      level: 'should-not',
+      statement: "Use tabs for steps in a sequence, because that's what `Stepper` is for.",
+    },
+    {
+      id: 'no-nested-tab-rows',
+      level: 'should-not',
+      statement: 'Put a second row of tabs inside a panel.',
+    },
+    {
+      id: 'no-mixed-variants',
+      level: 'should-not',
+      statement: 'Mix fill and line tabs on one page.',
+    },
+    {
+      id: 'no-tabs-for-navigation',
+      level: 'must-not',
+      statement: "Use tabs to move between pages, because a tab changes what's shown, not where you are.",
+    },
   ],
 }

@@ -2,10 +2,24 @@
 
 > Events in time order down a vertical line. Each one has a square marker with an icon, a title line, a time and an optional body. You can group them by day, or not.
 
-- **Best for:** A record of what happened to one thing, newest or oldest first: a shipment, a depot, an account.
-- **Not for:** Steps of a flow someone is going through: use Stepper. Rows people sort and compare: use DataTable.
+- **Other names:** Activity feed
 - Molecule. Source: `src/components/molecules/timeline/Timeline.tsx`
 - Rendered docs page: `/components/timeline`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A record of what happened to one thing, newest or oldest first, such as a shipment, a depot or an account.
+- **SHOULD NOT** · Steps of a flow someone is going through. Use [Stepper](stepper.md) instead when the person is in the middle of a flow of steps.
+- **SHOULD NOT** · Rows people sort and compare. Use [DataTable](data-table.md) instead when people sort and compare the entries across columns.
+
+### Similar components
+
+- Use [LogFeed](log-feed.md) instead when the events are a running stream from a system and only the last few matter.
+- Use [CommentThread](comment-thread.md) instead when people discuss the item, rather than recording what happened to it.
+- Use [ChatThread](chat-thread.md) instead when the record is a conversation with an assistant.
 
 ## Import
 
@@ -30,6 +44,43 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `time (TimelineItem)` | `string` |  | Required. An ISO datetime (a date and time written in the international standard format), used for <time dateTime>. |
 | `timeLabel (TimelineItem)` | `string` |  | Required. What people see, for example "09:40" or "Mon 12 Oct". |
 | `details (TimelineItem)` | `ReactNode` |  | Extra information, folded away behind a "Show details" button. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `level` on `TimelineGroup`
+
+Which heading element the group title renders. The look stays the same at every level; pick the one below the heading the timeline sits under.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `3` (default) | Renders an h3 element, so the outline a screen reader lists puts it at level 3. | It sits inside a section that has an h2. |
+| `2` | Renders an h2 element, so the outline a screen reader lists puts it at level 2. | It sits directly under the page title. |
+| `4` | Renders an h4 element, so the outline a screen reader lists puts it at level 4. | It sits inside a subsection that has an h3. |
+
+### `tone` on `TimelineItem`
+
+The status of one event, as the colour of its marker’s icon and outline, with Badge’s meanings. The title still says it in words.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `neutral` (default) | Inactive, or plain information with no status: a draft, an archived item, a count. | The thing has no state worth colouring, or is switched off. |
+| `signal` | Brand emphasis in orange: a sale, a new feature, the selected thing. Not good or bad news. | The eye should land on it for a reason that is neither success nor failure. |
+| `ok` | Done or healthy: paid, delivered, passing, connected. | A task finished, or a system is working as it should. |
+| `warning` | Degraded or needs attention, while still working: payment due soon, slow sync, low stock. | Someone should look soon, and nothing has failed yet. |
+| `hostile` | Failed or destructive: a declined payment, a failed deploy, a delete that cannot be undone. | Something broke or was refused, or the action destroys data. |
+| `info` | In progress, or neutral news: syncing, scheduled, a tip. | Something is happening or worth knowing, and it is neither good nor bad. |
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves through the events in time order, stopping on anything focusable you put in an event (a link in its title, meta or body) and on its "Show details" button when it has details. Hidden details are skipped until they are shown. The list, the markers and the times are never stops. |
+| `Enter` | On "Show details", opens the details under the button, which then reads "Hide details"; on "Hide details", closes them. Focus stays on the button either way. |
+| `Space` | On "Show details" or "Hide details", does the same as Enter when the key is released, and focus stays on the button. |
 
 ## Types and helpers
 
@@ -121,25 +172,19 @@ Each is compiled and rendered on the docs page. Imports are omitted; see above.
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves to each "Show details" button, and to any link inside an event. |
-| `Enter` `Space` | On "Show details": shows or hides the details. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Label the timeline for what it records, for example "Activity on Depot 4".
-- Group by day once there are more than a handful of events.
-- Keep the title to one line and put the rest in the body or details.
-- Pick a tone for what the event means (ok for done, hostile for failed), and say it in the title too.
-
-## Don't
-
-- Don't use a Timeline for a flow someone is going through. That's what Stepper is for.
-- Don't put the only copy of something important in details.
-- Don't colour every marker. Neutral is the default for a reason.
+- **MUST** · Pair every status colour with a word, because colour alone is not a status. (division-ds#status-with-word)
+  - Checked by: a person, with `skills/division-ds/commands/review.md` (the review checklist's "Status" line).
+- **SHOULD** · Label the timeline for what it records, for example "Activity on Depot 4". (timeline#label-what-it-records)
+- **SHOULD** · Group by day once there are more than a handful of events. (timeline#group-by-day)
+- **SHOULD** · Keep the title to one line, and put the rest in the body or `details`. (timeline#one-line-title)
+- **SHOULD** · Pick a status tone by what it means, not by the colour you want. (division-ds#tone-by-meaning)
+- **SHOULD NOT** · Use a `Timeline` for a flow someone is going through, because that is what `Stepper` is for. (timeline#no-flows)
+- **SHOULD NOT** · Put the only copy of something important in `details`. (timeline#no-only-copy-in-details)
+- **SHOULD NOT** · Colour every marker, because neutral is the default for a reason. (timeline#no-colour-every-marker)
 
 ## Anatomy
 

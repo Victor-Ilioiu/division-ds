@@ -28,8 +28,3 @@ export const COMPONENT_RECIPES: readonly {
   props?: Record<string, string>
   evidence: { file: string; classes: readonly string[] }
 }[]
-
-export const DESIGN_RULES: {
-  do: readonly (readonly [rule: string, text: string])[]
-  dont: readonly (readonly [rule: string, text: string])[]
-}

@@ -29,6 +29,12 @@ describe('docs search', () => {
     expect(ids('theme builder')[0]).toBe('page:/themes')
   })
 
+  it('finds a component by the name other libraries use for it, as the MCP search does', () => {
+    expect(ids('modal')[0]).toBe('component:dialog')
+    expect(ids('drawer')[0]).toBe('component:sheet')
+    expect(ids('toggle')[0]).toBe('component:switch')
+  })
+
   it('keeps at most six results per group', () => {
     const groups = rankEntries(buildEntries(index, actions()), 'variant').map(command => command.group)
     for (const group of new Set(groups)) expect(groups.filter(g => g === group).length).toBeLessThanOrEqual(6)

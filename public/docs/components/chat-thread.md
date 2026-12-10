@@ -2,10 +2,23 @@
 
 > A scrolling log of ChatMessages. It follows new text only while the reader is at the end, and it announces each finished reply to screen readers once.
 
-- **Best for:** A conversation with an assistant, above a PromptInput, where replies stream in.
-- **Not for:** A record of events on one thing: use Timeline.
+- **Other names:** Message list, Conversation
 - Organism. Source: `src/components/organisms/chat-thread/ChatThread.tsx`
 - Rendered docs page: `/components/chat-thread`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · A conversation with an assistant, above a PromptInput, where replies stream in.
+- **SHOULD NOT** · A record of events on one thing. Use [Timeline](timeline.md) instead when the entries are events that happened to one thing, not a conversation.
+
+### Similar components
+
+- Use [ChatDock](chat-dock.md) instead when the chat sits one keystroke away on every page rather than in the page.
+- Use [CommentThread](comment-thread.md) instead when people discuss one item, with or without the assistant.
+- Use [Terminal](terminal.md) instead when the session is a live process that needs real terminal behaviour.
 
 ## Import
 
@@ -29,6 +42,28 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `busyLabel` | `string` | `'Assistant is working'` | The working line's words, and what gets announced. |
 | `jumpLabel` | `string` | `'Jump to latest'` | The jump button's words. |
 | `className` | `string` |  | Goes on the root. Give the thread a height here. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `busy` (boolean): The assistant is working: a working line with busyLabel shows at the end of the thread, and a screen reader hears it once when the work starts.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus to the log first, then through any links or buttons inside the messages, then to Jump to latest while it shows (only when you have scrolled up from the end). Nothing in the thread takes focus on its own while replies stream in. |
+| `ArrowUp` | With the log focused, scrolls it up a line. Away from the end, the thread stops following new content and Jump to latest appears; focus stays on the log. |
+| `ArrowDown` | With the log focused, scrolls it down a line. Back at the end, the thread follows new content again and Jump to latest goes away; focus stays on the log. |
+| `PageUp` | With the log focused, scrolls it up by a screenful; focus stays on the log, and Jump to latest appears once you are away from the end. |
+| `PageDown` | With the log focused, scrolls it down by a screenful; focus stays on the log. |
+| `Home` | With the log focused, scrolls to the first message; focus stays on the log, and Jump to latest appears. |
+| `End` | With the log focused, scrolls to the newest message, and the thread follows new content again; focus stays on the log. |
+| `Enter` | On Jump to latest, scrolls the log to the newest message and moves focus to the log itself, since the button goes away at the end. The thread then follows new content again. |
+| `Space` | On Jump to latest, does what Enter does, when the key is released: the log scrolls to the newest message and focus moves to the log. |
 
 ## Examples
 
@@ -184,28 +219,22 @@ function LiveConversation() {
 <LiveConversation />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Tab` | Moves to the log, then into the controls inside messages, then to Jump to latest when it's shown. |
-| `ArrowUp` `ArrowDown` | With the log focused, scrolls it. |
-| `PageUp` `PageDown` | With the log focused, scrolls it a page at a time. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
+- **MUST** · Set `busy` as soon as the request starts, and clear it when the last fragment has arrived or the reply is stopped. (chat-thread#busy-for-request)
+- **SHOULD** · Give the thread a fixed or flexible height, so the thread scrolls and not the page. (chat-thread#fixed-height)
+- **SHOULD** · Add a system line ("Assistant stopped") after a Stop, so the record and the announcement both say what happened. (chat-thread#stop-system-line)
+- **SHOULD** · Keep the `PromptInput` outside the thread, directly under it. (chat-thread#prompt-input-below)
+- **MUST NOT** · Build the thread as your own polite live log, because a screen reader then reads a streaming reply aloud one fragment at a time, while the thread keeps the log quiet and announces each finished reply once. (chat-thread#no-polite-live-log)
+- **MUST NOT** · Scroll the thread yourself on new messages, because that yanks away a reader who scrolled up to read, and the thread already follows the end while the reader is there. (chat-thread#no-own-scrolling)
+- **MUST NOT** · Move focus into the thread when a reply arrives, because focus stays where the person put it. (chat-thread#no-focus-on-reply)
+- **MUST NOT** · Add a second live region (an area screen readers announce changes from) for replies or tool calls, because the thread's status is the only voice. (chat-thread#no-second-live-region)
 
-- Give the thread a fixed or flexible height so the thread scrolls, not the page.
-- Set busy as soon as the request starts. Clear it when the last fragment has arrived or the reply is stopped.
-- After a Stop, add a system line ("Assistant stopped") so the record and the announcement both say what happened.
-- Keep the PromptInput outside the thread, directly under it.
+### Example: chat-thread#no-polite-live-log
 
-## Don't
-
-- Don't scroll the thread yourself on new messages. It follows the end only while the reader is there.
-- Don't move focus into the thread when a reply arrives. Focus stays where the person put it.
-- Don't add a second live region (an area screen readers announce changes from) for replies or tool calls. The thread's status is the only voice.
-
-## Common mistakes
+MUST NOT · Build the thread as your own polite live log, because a screen reader then reads a streaming reply aloud one fragment at a time, while the thread keeps the log quiet and announces each finished reply once.
 
 Wrong:
 
@@ -219,7 +248,9 @@ Right:
 <ChatThread label="Conversation with the assistant">{messages}</ChatThread>
 ```
 
-A polite live log makes a screen reader read a streaming reply aloud one fragment at a time. The thread keeps the log quiet and announces each finished reply once.
+### Example: chat-thread#no-own-scrolling
+
+MUST NOT · Scroll the thread yourself on new messages, because that yanks away a reader who scrolled up to read, and the thread already follows the end while the reader is there.
 
 Wrong:
 
@@ -232,8 +263,6 @@ Right:
 ```tsx
 <ChatThread ...>  // follows the end only while the reader is there
 ```
-
-Scrolling on every change yanks away a reader who scrolled up to read. And smooth scrolling on every fragment means the screen never stops moving.
 
 ## Anatomy
 

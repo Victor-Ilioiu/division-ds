@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'Radio',
   title: 'Radio',
+  aliases: ['Radio button'],
   tier: 'atoms',
   slug: 'radio',
   summary:
@@ -49,32 +50,126 @@ export const meta: ComponentMeta = {
         'Every Radix RadioGroup.Item prop except aria-invalid, spread onto the item. aria-invalid is typed away instead of being quietly overridden at runtime, because invalid is the only source of both the attribute and the border. RadioGroup itself excludes nothing. It computes no value of its own that a rest prop could defeat.',
     },
   ],
-  keyboard: [
-    { keys: ['Tab'], does: 'Enters the group at the selected option, or at the first one if nothing’s selected.' },
-    { keys: ['↓', '→'], does: 'Selects the next option.' },
-    { keys: ['↑', '←'], does: 'Selects the previous option.' },
-    { keys: ['Space'], does: 'Selects the focused option.' },
-  ],
-  useWhen: 'One choice from a short set, up to about seven, all shown at once.',
-  notFor: 'A yes/no question: use Checkbox or Switch. A longer list: use Select.',
-  dos: [
-    'Name the group: in a form, a fieldset legend that the RadioGroup points at with aria-labelledby; elsewhere, aria-label.',
-    'Offer a default when one option really is the norm.',
-    'Keep the set short. Past about seven options, use a Select.',
-  ],
-  donts: [
-    "Don't use radios for a yes/no. That's a Checkbox or a Switch.",
-    "Don't put a radio outside a RadioGroup. Both the roving focus and the value come from the group.",
-    "Don't make choosing an option perform the action. Put a button after the group.",
-  ],
-  pitfalls: [
+  traits: [
     {
-      wrong: `<FormField label="Difficulty" error={error}>
+      id: 'invalid',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'invalid',
+    },
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+      description: 'This one option is turned off: it can not be selected and fades to half opacity. The rest of the group still works.',
+    },
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+      appliesTo: ['RadioGroup'],
+      description: 'Every option in the group is turned off: none can be selected, and each fades to half opacity. Say why in text nearby.',
+    },
+    {
+      id: 'required',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'required',
+      appliesTo: ['RadioGroup'],
+    },
+  ],
+  keyboard: [
+    { key: 'Tab', does: 'Moves focus into the group at the selected option, or at the first enabled option when none is selected. The whole group is one stop, so the next Tab leaves it. Disabled options are skipped.' },
+    { key: 'Shift+Tab', does: 'Moves focus out of the group to the control before it, in one step from whichever option has focus. Coming back with Shift+Tab lands on the option that last had focus.' },
+    { key: 'ArrowDown', does: 'Moves focus to the next option and selects it, wrapping from the last option to the first. Disabled options are skipped. With orientation horizontal it does nothing.' },
+    { key: 'ArrowRight', does: 'Moves focus to the next option and selects it, the same as ArrowDown; in a right-to-left layout it goes to the previous option instead. With orientation vertical it does nothing.' },
+    { key: 'ArrowUp', does: 'Moves focus to the previous option and selects it, wrapping from the first option to the last. Disabled options are skipped. With orientation horizontal it does nothing.' },
+    { key: 'ArrowLeft', does: 'Moves focus to the previous option and selects it, the same as ArrowUp; in a right-to-left layout it goes to the next option instead. With orientation vertical it does nothing.' },
+    { key: 'Home', does: 'Moves focus to the first enabled option without selecting it: only the arrow keys select as they move. Press Space to select it.' },
+    { key: 'End', does: 'Moves focus to the last enabled option without selecting it. Press Space to select it.' },
+    { key: 'PageUp', does: 'Moves focus to the first enabled option without selecting it, the same as Home.' },
+    { key: 'PageDown', does: 'Moves focus to the last enabled option without selecting it, the same as End.' },
+    { key: 'Space', does: 'Selects the option that has focus and calls onValueChange, when it is not selected already. Focus stays on it, and Space never clears a selection.' },
+    { key: 'Enter', does: 'Nothing happens and focus stays on the option: Radix cancels Enter in a radio group, so it neither selects nor submits a form. Use Space or the arrow keys.' },
+  ],
+  whenToUse: [
+    { level: 'should', statement: 'One choice from a short set, up to about seven, all shown at once.' },
+    {
+      level: 'should-not',
+      statement: 'A yes-or-no question.',
+      alternatives: [
+        { to: 'Checkbox', note: 'the answer is yes or no and applies when the form is saved.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'A longer list of options.',
+      alternatives: [
+        { to: 'Select', note: 'there are more than about seven options, or the screen is short of room.' },
+      ],
+    },
+  ],
+  alternatives: [
+    { to: 'SegmentedControl', note: 'the choice switches the view of the content in place rather than answering a form.' },
+  ],
+  rules: [
+    { sameAs: 'radio-fieldset', level: 'must' },
+    {
+      id: 'group-labelledby',
+      level: 'must',
+      statement:
+        'Point the `RadioGroup` at its fieldset legend with `aria-labelledby`, and outside a form name it with `aria-label` instead.',
+    },
+    {
+      id: 'error-describedby',
+      level: 'must',
+      statement: "Link the group's error message to the fieldset with `aria-describedby`.",
+    },
+    {
+      id: 'error-summary-first-radio',
+      level: 'must',
+      statement: 'Give `ErrorSummary` the id of the first `Radio`, so its link lands in the group.',
+    },
+    {
+      id: 'default-when-norm',
+      level: 'should',
+      statement: 'Offer a default when one option really is the norm.',
+    },
+    {
+      id: 'keep-set-short',
+      level: 'should',
+      statement: 'Keep the set short, and use a `Select` past about seven options.',
+    },
+    {
+      id: 'no-radios-for-yes-no',
+      level: 'should-not',
+      statement: 'Use radios for a yes/no, because that is a `Checkbox` or a `Switch`.',
+    },
+    {
+      id: 'no-radio-outside-group',
+      level: 'must-not',
+      statement:
+        'Put a `Radio` outside a `RadioGroup`, because both the roving focus and the value come from the group.',
+    },
+    {
+      id: 'no-action-on-choose',
+      level: 'must-not',
+      statement: 'Make choosing an option perform the action; put a button after the group instead.',
+    },
+    {
+      id: 'no-formfield-around-group',
+      level: 'must-not',
+      statement:
+        'Wrap a `RadioGroup` in a `FormField`, because `FormField` clones one control and gives it an id and a label, and a group of radios has neither.',
+      example: {
+        wrong: `<FormField label="Difficulty" error={error}>
   <RadioGroup>
     <Radio value="easy" />
   </RadioGroup>
 </FormField>`,
-      right: `<fieldset aria-describedby={error ? 'difficulty-error' : undefined}>
+        right: `<fieldset aria-describedby={error ? 'difficulty-error' : undefined}>
   <legend id="difficulty-label" className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-primary)]">
     Difficulty
   </legend>
@@ -90,7 +185,7 @@ export const meta: ComponentMeta = {
     <p id="difficulty-error" className="mt-1.5 font-body text-sm text-[var(--color-accent-hostile-text)]">{error}</p>
   ) : null}
 </fieldset>`,
-      why: 'FormField clones one control and gives it an id and a label; a group of radios has neither. The fieldset and legend name the group, the label styles match FormField, and the error is linked through aria-describedby. Give ErrorSummary the id of the first Radio so its link lands in the group.',
+      },
     },
   ],
 }

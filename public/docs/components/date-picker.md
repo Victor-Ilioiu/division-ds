@@ -2,11 +2,19 @@
 
 > One date, typed or picked. The field has a segment for the day, the month and the year, in the order your language writes them: type the digits and it moves on by itself, or use the arrow keys. The button inside it opens a calendar. The value is a plain 'YYYY-MM-DD' string with no time zone, so it means the same day for everyone. Calendar and DateField are exported too, for building your own.
 
-- **Best for:** One date: a delivery day, a deadline, a birthday.
-- **Not for:** A range: DateRangePicker. A time: TimeField.
+- **Other names:** Date input
 - **Also on this page:** `Calendar`, `DateField`
 - Molecule. Source: `src/components/molecules/date-picker/DatePicker.tsx`
 - Rendered docs page: `/components/date-picker`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · One date, such as a delivery day, a deadline or a birthday, inside a FormField.
+- **SHOULD NOT** · A range of dates. Use [DateRangePicker](date-range-picker.md) instead when the person picks a start date and an end date.
+- **SHOULD NOT** · A time of day. Use [TimeField](time-field.md) instead when the value is a time, such as a pickup slot.
 
 ## Import
 
@@ -52,6 +60,63 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `onDayEnter (Calendar)` | `(date: string) => void` |  | The keyboard or the pointer moved onto a day. A range uses it to preview the band. |
 | `numberOfMonths (Calendar)` | `1 \| 2` | `1` | Months side by side, stacked on narrow screens. |
 | `autoFocus (Calendar)` | `boolean` | `false` | Moves focus to the picked day, or today, when the calendar appears. |
+
+## Variants
+
+Chosen by the caller. Every allowed value is listed; the first is the default.
+
+### `numberOfMonths` on `Calendar`
+
+How many months the calendar shows side by side. They stack on narrow screens.
+
+| Value | Meaning | Use when |
+|---|---|---|
+| `1` (default) | A single month grid, named by the month in the header. | Picking a single date, as in DatePicker. |
+| `2` | Two consecutive months next to each other, each with its own visible month name. | Picking a range, which often crosses the end of a month. DateRangePicker shows two. |
+
+### On or off
+
+Boolean props, off by default unless the props table says otherwise.
+
+| Prop | When true | Use when |
+|---|---|---|
+| `showToday` | A Today button under the calendar, shown only when today can be picked. On by default. | Keep it on for most dates. Turn it off when today is never the answer, such as a date of birth. |
+| `bare` on `DateField` | Drops the field’s own border, fill, padding and focus ring, so a container can draw one around several fields. | Two or more dates share one border, as in DateRangePicker. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `disabled` on `DatePicker`, `DateField` (boolean): Turned off: the segments can not be typed into and the calendar button can not open, and assistive tech says it is unavailable. Say why in text nearby.
+- `invalid` on `DatePicker`, `DateField` (boolean): The date has a problem: sets aria-invalid and shows the invalid border. FormField sets it from its error. A typed date outside min and max, or one isDateDisabled rejects, does the same on its own.
+- `required` on `DatePicker`, `DateField` (boolean): The form can not be sent without a value: sets aria-required, so a screen reader says so.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves focus through the day, month and year segments, in the order the locale writes them, then to the calendar button. In the open calendar the order is Previous month, Next month, the grid (one stop, on the focused day), then Today. Tabbing out of the calendar closes it and leaves focus where Tab put it. A disabled picker has no stops. |
+| `0–9` | In a segment: types the digit. Focus moves to the next segment by itself once this one is full, or once no second digit could fit (a 4 in the day is the 4th). A whole, real date fires onValueChange. |
+| `ArrowUp` | In a segment: adds one, wrapping from the highest day or month back to 1; an empty segment takes today's value. In the calendar: moves focus to the same weekday a week earlier, never before min. |
+| `ArrowDown` | In a segment: takes one away, wrapping from 1 to the highest day or month; an empty segment takes today's value. In the calendar: moves focus to the same weekday a week later, never after max. |
+| `ArrowLeft` | In a segment: moves focus to the previous segment, and does nothing on the first. In the calendar: moves focus to the day before, turning the month when needed. |
+| `ArrowRight` | In a segment: moves focus to the next segment, and does nothing on the last. In the calendar: moves focus to the day after, turning the month when needed. |
+| `Backspace` | In a segment: clears it, and focus stays there. On a segment that is already empty, moves focus to the previous segment instead. |
+| `Delete` | In a segment: clears it, and focus stays there, even when it is already empty. |
+| `/` | In a segment: moves focus to the next segment, so a date can be typed with its separators (6/12/2026). |
+| `.` | In a segment: moves focus to the next segment, so a date can be typed as 06.12.2026. |
+| `-` | In a segment: moves focus to the next segment, so a date can be typed as 2026-12-06. |
+| `Space` | In a segment: moves focus to the next segment, like a separator. On the calendar button: opens the calendar when the key is released, like Enter. On a day or on Today: picks it when the key is released, closing the calendar and returning focus to the calendar button. |
+| `Enter` | On the calendar button: opens the calendar with focus on the picked day, or on today (kept within min and max) when the field is empty. On a day: picks it, fills the field, closes the calendar and returns focus to the calendar button; an unavailable day does nothing. On Today: picks today the same way. On Previous month or Next month: shows that month, and focus stays on the button. |
+| `PageUp` | In the calendar: moves focus to the same day a month earlier, and the months shown follow. |
+| `PageDown` | In the calendar: moves focus to the same day a month later, and the months shown follow. |
+| `Shift+PageUp` | In the calendar: moves focus to the same day a year earlier, and the months shown follow. |
+| `Shift+PageDown` | In the calendar: moves focus to the same day a year later, and the months shown follow. |
+| `Home` | In the calendar: moves focus to the first day of the focused day's week (the week starts on the locale's first day, or weekStartsOn). |
+| `End` | In the calendar: moves focus to the last day of the focused day's week. |
+| `Escape` | With the calendar open: closes it without changing the date, and returns focus to the calendar button. |
 
 ## Types and helpers
 
@@ -142,30 +207,16 @@ function InlineCalendar() {
 <InlineCalendar />
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `0–9` | Types into the focused segment and moves on once it is full. |
-| `↑` `↓` | In the field: one more or one less in the segment. In the calendar: a week earlier or later. |
-| `←` `→` | In the field: the previous or next segment. In the calendar: the day before or after. |
-| `Backspace` | Clears the segment, or moves back when it is already empty. |
-| `Page Up` `Page Down` | The same day a month earlier or later. With Shift, a year. |
-| `Home` `End` | The first or last day of the week. |
-| `Enter` `Space` | Picks the focused day and closes the calendar. |
-| `Esc` | Closes the calendar without a change. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
-
-- Store and send the 'YYYY-MM-DD' value as it is. It has no time zone, so it can't shift by a day.
-- Set min and max to the real limits, so days nobody can book are struck through rather than refused after the fact.
-- Wrap it in a FormField for a visible label, help text and errors.
-
-## Don't
-
-- Don't convert the value with new Date('2026-11-14'): that reads it as midnight UTC and can show the day before in the Americas.
-- Don't hide unavailable days. Struck through and announced, they explain themselves.
-- Don't use it for a date of birth without setting max to today.
+- **MUST** · Store and send the `'YYYY-MM-DD'` value as it is, because it has no time zone and so cannot shift by a day. (date-picker#keep-iso-value)
+- **SHOULD** · Set `min` and `max` to the real limits, so days nobody can book are struck through rather than refused after the fact. (date-picker#real-min-max)
+- **SHOULD** · Take a date with `DatePicker` in a `FormField`, whose value is 'YYYY-MM-DD'. (division-ds#date-picker)
+- **SHOULD** · Set `max` to today when the picker takes a date of birth. (date-picker#birth-date-max)
+- **SHOULD NOT** · Hide unavailable days, because struck through and announced, they explain themselves. (date-picker#no-hidden-days)
+- **MUST NOT** · Convert the value with `new Date('2026-11-14')`, because that reads it as midnight UTC and can show the day before in the Americas. (date-picker#no-new-date)
 
 ## Anatomy
 

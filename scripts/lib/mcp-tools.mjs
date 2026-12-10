@@ -5,11 +5,15 @@
 // Most design-system MCP servers stop at list / search / get docs (shadcn, Chakra, Dialtone,
 // Blade, Vibe; surveyed 2026-10-25). `validate_code` is the one they lack: it runs the same gates
 // as `division-ds check` on the code the agent has just written, before the agent says it is done.
-import { alsoExports, INSTALLED_PATHS } from './agent-docs.mjs'
+import { alsoExports, comboLines, INSTALLED_PATHS, traitValueLines } from './agent-docs.mjs'
+import { keyboardList } from './keyboard.mjs'
+import { ruleLine, ruleLines } from './rules.mjs'
+import { bestFor, notFor, whenToUseLines } from './when-to-use.mjs'
 import { checkText } from './check-text.mjs'
+import { absentAnswer, lookupName, nameTable } from './component-index.mjs'
 import { contrastRatio } from './contrast.mjs'
 import { buildIndex, closest } from './props-validator.mjs'
-import { scorer, words } from './search-score.mjs'
+import { nameBonus, scorer, words } from './search-score.mjs'
 
 export const REGISTRY_BASE = 'https://raw.githubusercontent.com/Victor-Ilioiu/division-ds/main/public/r'
 const TIERS = ['atoms', 'molecules', 'organisms']
@@ -22,6 +26,9 @@ const MINIMUMS = { normal: 4.5, large: 3, ui: 3 }
 export function createTools(context) {
   const { manifest, tokens, version } = context
   const components = manifest.components
+  // The "Not in this system" list. A manifest from before 0.19.0 has none.
+  const absent = manifest.notInSystem ?? []
+  const names = nameTable(components, absent)
   const index = buildIndex(manifest)
   const tokenNames = tokens.tokens.map(token => token.name)
   const tokenByName = new Map(tokens.tokens.map(token => [token.name, token]))
@@ -29,18 +36,26 @@ export function createTools(context) {
   // older copy of the components than the manifest this server reads (Dialtone does the same).
   const stamp = `\n\n(division-ds ${version}; data: ${components.length} components, ${tokenNames.length} tokens. It describes the current release; a project that installed the components earlier may differ.)`
 
+  /** The component for a name, slug or title, an export documented on its page (ResponseFeedback
+   *  opens ChatMessage's), or one of its other names (Modal opens Dialog). Undefined otherwise. */
   function findComponent(name) {
-    const wanted = String(name ?? '').trim().toLowerCase()
-    return (
-      components.find(c => c.name.toLowerCase() === wanted || c.slug === wanted) ??
-      // A component documented on another's page (ResponseFeedback on ChatMessage's) opens that page.
-      components.find(c => alsoExports(c).some(other => other.toLowerCase() === wanted))
-    )
+    const hit = lookupName(names, name)
+    return hit?.kind === 'component' ? hit.entry : undefined
   }
 
+  /** The answer for a name that is not a component: what to use instead when it is in the "Not
+   *  in this system" list (Popover, TreeView), else the nearest real name. */
   function unknownComponent(name) {
+    const hit = lookupName(names, name)
+    if (hit?.kind === 'absent') throw new ToolError(absentAnswer(hit.absent, String(name).trim()))
     const guess = closest(String(name), components.map(c => c.name))
-    throw new ToolError(`No component "${name}".${guess ? ` Did you mean ${guess}?` : ''} list_components gives every name.`)
+    throw new ToolError(`No component "${name}".${guess ? ` Did you mean ${guess}?` : ''} list_components gives every name; the component index (docs/components/README.md) also lists their other names and what is not in this system.`)
+  }
+
+  /** "Modal is called Dialog in Division DS.", when the name asked for is an alias. */
+  function aliasNote(name, c) {
+    const hit = lookupName(names, name)
+    return hit?.via === 'alias' ? `${hit.as} is called ${c.name} in Division DS.\n\n` : ''
   }
 
   /** A token's value in one theme, following var() references down to a colour. */
@@ -74,18 +89,21 @@ export function createTools(context) {
         return rows
           .map(c => {
             const also = alsoExports(c)
-            return `- ${c.name} (${c.tier}): ${c.useWhen}${c.notFor ? ` Not for: ${c.notFor}` : ''}${also.length ? ` Also on its page: ${also.join(', ')}.` : ''}`
+            const aliases = c.aliases?.length ? ` Other names: ${c.aliases.join(', ')}.` : ''
+            return `- ${c.name} (${c.tier}): ${bestFor(c)} Not for: ${notFor(c)}${also.length ? ` Also on its page: ${also.join(', ')}.` : ''}${aliases}`
           })
           .join('\n')
+          // Absence is a fact an agent can check, not a guess: the list says what is missing too.
+          + (tier === undefined && absent.length ? `\n\nNot in this system (get_component on one says what to use instead): ${absent.map(a => a.name).join(', ')}.` : '')
       },
     },
     {
       name: 'get_component',
-      description: 'One component: import path, props with types and defaults, keyboard behaviour, do and don\'t, and working examples. Read it before writing the component, so props and values are real.',
+      description: 'One component: import path, props with types and defaults, keyboard behaviour, its rules (each with a level from must to must-not and an address such as button#no-danger-for-undoable), and working examples. Read it before writing the component, so props and values are real. Takes other names too (Modal gives Dialog); for something the system does not have (Popover, TreeView) it says what to use instead.',
       inputSchema: {
         type: 'object',
         properties: {
-          name: { type: 'string', description: 'Component name or slug, e.g. "Button" or "icon-button".' },
+          name: { type: 'string', description: 'Component name, slug or another name for it, e.g. "Button", "icon-button" or "Modal".' },
           section: { type: 'string', enum: ['all', 'props'], description: '"props" returns only the import and the prop table. Default "all".' },
         },
         required: ['name'],
@@ -93,23 +111,31 @@ export function createTools(context) {
       },
       run({ name, section = 'all' }) {
         const c = findComponent(name) ?? unknownComponent(name)
+        const note = aliasNote(name, c)
         const imports = c.imports.map(i => `import { ${i.names.join(', ')} } from '${i.from}'`).join('\n')
         const props = c.props.map(p => `- ${p.name}: ${p.type}${p.default ? ` = ${p.default}` : ''}. ${p.description ?? ''}`.trimEnd()).join('\n')
-        const head = `# ${c.name} (${c.tier})\n\n${c.summary}\n\n${imports}\n\n${INSTALLED_PATHS}\n\n## Props\n\n${props}`
-        if (section === 'props') return head
+        // The allowed values with what each means, so a props-only answer still says which tone or
+        // size to pick, not only which strings compile.
+        const values = traitValueLines(c)
+        // And the pairings that do not work, so a props-only answer cannot lead to one.
+        const combos = comboLines(c)
+        // When to use comes first, as on the page: a props-only answer still says when not to.
+        const head = `# ${c.name} (${c.tier})\n\n${c.summary}\n\n## When to use\n\n${whenToUseLines(c).join('\n')}\n\n${imports}\n\n${INSTALLED_PATHS}\n\n## Props\n\n${props}${values.length ? `\n\n## Variants and states\n\n${values.join('\n')}` : ''}${combos.length ? `\n\n## Combinations\n\n${combos.join('\n')}` : ''}`
+        if (section === 'props') return note + head
         const page = context.readDoc?.(c.slug)
-        // The page is the full contract (examples, keyboard, do and don't, written for agents).
+        // The page is the full contract (examples, keyboard, rules, written for agents).
         // Without it, fall back to the same facts from the manifest.
-        if (page) return page
-        const list = (title, items) => (items?.length ? `\n\n## ${title}\n\n${items.map(item => `- ${item}`).join('\n')}` : '')
-        const keyboard = (c.keyboard ?? []).map(k => `${k.keys.join(' + ')}: ${k.does}`)
+        if (page) return note + page
+        // Every key with its result, or why the component takes none.
+        const keyboard = c.keyboard ? `\n\n## Keyboard\n\n${keyboardList(c.keyboard).join('\n')}` : ''
+        const rules = c.rules?.length ? `\n\n## Rules\n\n${c.rules.flatMap(ruleLines).join('\n')}` : ''
         const examples = (c.examples ?? []).map(e => `### ${e.caption}\n\n\`\`\`tsx\n${e.source}\n\`\`\``).join('\n\n')
-        return head + list('Keyboard', keyboard) + list('Do', c.dos) + list('Don\'t', c.donts) + (examples ? `\n\n## Examples\n\n${examples}` : '')
+        return note + head + keyboard + rules + (examples ? `\n\n## Examples\n\n${examples}` : '')
       },
     },
     {
       name: 'search',
-      description: 'Find components and tokens by what they are for, e.g. "confirm delete", "page background", "loading". Returns exact names to pass to get_component or to use as var(--name).',
+      description: 'Find components and tokens by what they are for, e.g. "confirm delete", "page background", "loading", or by another name ("modal"). Returns exact names to pass to get_component or to use as var(--name), and says when a name is not in the system.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -129,9 +155,13 @@ export function createTools(context) {
           ...components.map(c => {
             const also = alsoExports(c)
             const props = c.props.map(p => `${p.name} ${p.description ?? ''}`).join(' ')
-            const line = `${c.useWhen}${also.length ? ` Also on its page: ${also.join(', ')}.` : ''}`
-            return { kind: 'component', name: c.name, line, score: score(`${c.name} ${also.join(' ')}`, `${c.summary} ${c.useWhen}`, props, c.props.map(p => p.name).join(' ')) }
+            const aliases = c.aliases ?? []
+            const line = `${bestFor(c)}${also.length ? ` Also on its page: ${also.join(', ')}.` : ''}${aliases.length ? ` Other names: ${aliases.join(', ')}.` : ''}`
+            return { kind: 'component', name: c.name, line, score: score(`${c.name} ${also.join(' ')}`, `${c.summary} ${bestFor(c)}`, props, c.props.map(p => p.name).join(' ')) + nameBonus(query, aliases) }
           }),
+          // What the system does not have, matched by name only, so "popover" answers with what to
+          // use instead rather than with nothing or with a component that only mentions the word.
+          ...absent.map(a => ({ kind: 'not in this system', name: a.name, line: `Use ${a.alternatives.map(alt => alt.to).join(', ')} instead. ${a.why}`, score: nameBonus(query, [a.name, ...(a.aliases ?? [])]) })),
           // Primitives are not for screens (tokens.json's rule), so they never come up as an answer.
           ...tokens.tokens.filter(t => t.layer !== 'primitive').map(t => ({ kind: `${t.layer} token`, name: t.name, line: t.use ?? '', score: score(t.name, t.use ?? '') })),
         ]
@@ -166,7 +196,7 @@ export function createTools(context) {
     },
     {
       name: 'validate_code',
-      description: 'Checks code you wrote with Division DS components, before you say it is done: raw colours, Tailwind palette classes, token names that do not exist, two buttons with no gap, unknown props, prop values outside their union, "AI" in a button label and "answer"/"please"/"!" in assistant component labels. Props are checked only on elements imported from Division DS paths. Each finding says what to write instead. Same gates as `npx division-ds check`.',
+      description: 'Checks code you wrote with Division DS components, before you say it is done: raw colours, Tailwind palette classes, token names that do not exist, two buttons with no gap, unknown props, prop values outside their union, props that a component page lists under Combinations as not going together (or one without the prop it needs), "AI" in a button label and "answer"/"please"/"!" in assistant component labels. Props are checked only on elements imported from Division DS paths. Each finding says what to write instead and names the rule it breaks (division-ds#button-gap). Same gates as `npx division-ds check`.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -180,9 +210,9 @@ export function createTools(context) {
         if (!/\.(tsx|jsx|ts|css)$/.test(filename)) throw new ToolError('filename ends in .tsx, .jsx, .ts or .css.')
         const findings = checkText(String(code), filename, index, tokenNames)
         if (findings.length === 0) {
-          return `No findings in ${filename}: colours, tokens, button spacing, props and AI copy are clean.\nNot checked: how the screen behaves. Run get_review_checklist, in a browser.`
+          return `No findings in ${filename}: colours, tokens, button spacing, props, prop combinations and AI copy are clean.\nNot checked: how the screen behaves. Run get_review_checklist, in a browser.`
         }
-        return `${findings.length} finding(s) in ${filename}. Fix each, then validate again.\n\n${findings.map(f => `- [${f.gate}] line ${f.line}: ${f.found}\n  Fix: ${f.fix}`).join('\n')}`
+        return `${findings.length} finding(s) in ${filename}. Fix each, then validate again.\n\n${findings.map(f => `- [${f.gate}] line ${f.line}: ${f.found}${f.address ? ` (rule ${f.address})` : ''}\n  Fix: ${f.fix}`).join('\n')}`
       },
     },
     {

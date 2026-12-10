@@ -3,19 +3,13 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'MultiSelect',
   title: 'Multi-select',
+  aliases: ['Tags input', 'Multi-value combobox'],
   tier: 'molecules',
   slug: 'multi-select',
   summary:
     'Pick several choices from a list. The chosen ones sit inside the field as tags you can remove, followed by a text field that filters the list as you type. It\'s the many-values version of Select.',
   requires: [
     'A <FormField> around it. FormField supplies the visible label, the help and the error, and replaces the label prop with its own.',
-  ],
-  pitfalls: [
-    {
-      wrong: '<Select label="Kit" options={kit} /> // then a second Select for the next item',
-      right: '<MultiSelect label="Kit" options={kit} value={chosen} onValueChange={setChosen} />',
-      why: 'Select holds one value. A list of picks is one MultiSelect, whose value is a string array (a list of text values).',
-    },
   ],
   anatomy: [
     { part: 'Field', description: "Looks like Input, but grows to fit: it wraps onto more lines as tags are added. Clicking anywhere on it puts focus in the text field and opens the list." },
@@ -45,25 +39,103 @@ export const meta: ComponentMeta = {
     { name: 'id', type: 'string', description: 'The text field’s id. FormField sets it.' },
     { name: 'aria-describedby', type: 'string', description: 'The ids of the help and error text, put on the text field so screen readers read them. FormField sets it.' },
   ],
+  traits: [
+    {
+      id: 'inputSize',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'control-size',
+      description:
+        'The minimum field height, the same steps as Input and Select. It also sets the typed text and the option rows. The field grows past the minimum as tags wrap.',
+      values: [
+        { id: 'md', description: 'At least 40px tall with 14px text, and 32px option rows: the everyday height.' },
+        { id: 'sm', description: 'At least 32px tall with 12px text, and 28px option rows. One row of tags fits it snugly.' },
+        { id: 'lg', description: 'At least 48px tall with 16px text, and 40px option rows: the prominent height.' },
+      ],
+    },
+    { id: 'invalid', traitType: 'state', kind: 'boolean', vocabulary: 'invalid' },
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+      description:
+        'Turned off: the list does not open and the chosen tags stay visible without their remove buttons. Say why in text nearby.',
+    },
+    { id: 'required', traitType: 'state', kind: 'boolean', vocabulary: 'required' },
+  ],
   keyboard: [
-    { keys: ['↓', '↑'], does: 'Opens the list, then moves the highlight, skipping rows that are turned off.' },
-    { keys: ['Enter'], does: 'Adds or removes the highlighted option. The list stays open.' },
-    { keys: ['Enter'], does: 'On the create row (creatable): runs onCreate with the typed text and clears the text field.' },
-    { keys: ['Backspace'], does: 'When the text field is empty, removes the last tag.' },
-    { keys: ['Esc'], does: 'Closes the list. Press it again to clear the typed text.' },
-    { keys: ['Tab'], does: 'Moves through the tags’ remove buttons and the text field, and closes the list on the way out.' },
+    { key: 'Tab', does: 'Moves through each tag’s remove button, in the order the tags sit, then onto the text field. The options in the list are never stops: focus stays in the text field while you move through them. Tabbing out of the field closes the list. When the field is turned off, its tags have no remove buttons and nothing here is a stop.' },
+    { key: 'Shift+Tab', does: 'Moves back from the text field onto the last tag’s remove button, then the ones before it, and out of the field.' },
+    { key: 'ArrowDown', does: 'In the text field with the list closed, opens it with the first option highlighted. With the list open, moves the highlight to the next option, skipping options that are turned off and wrapping from the last to the first. Focus stays in the text field.' },
+    { key: 'ArrowUp', does: 'In the text field with the list closed, opens it with the first option highlighted. With the list open, moves the highlight to the previous option, skipping options that are turned off and wrapping from the first to the last. Focus stays in the text field.' },
+    { key: 'Enter', does: 'In the text field with the list open, adds the highlighted option as a tag, or removes it if it is already chosen, and empties the typed text; the list stays open and focus stays in the text field. On the create row (creatable), runs onCreate with the typed text, trimmed, and empties the text field. On a tag’s remove button, removes that tag and moves focus to the text field.' },
+    { key: 'Space', does: 'On a tag’s remove button, removes that tag when the key is released and moves focus to the text field. In the text field it types a space.' },
+    { key: 'Backspace', does: 'In an empty text field, removes the last tag; focus stays in the text field. With text typed, it deletes a character as usual.' },
+    { key: 'Escape', does: 'With the list open, closes it and keeps focus in the text field, with the typed text kept. With the list closed, empties the typed text; focus stays in the text field.' },
   ],
-  useWhen: 'Any number of choices, including none, from a list too long to show all at once.',
-  notFor: 'A single choice: use Select, or Radio when there are fewer than about five options. A handful that all fit: use Checkbox.',
-  dos: [
-    'Use it when someone may pick any number of options, including none.',
-    'Wrap it in a FormField, like every other form control.',
-    'Keep option labels short. They become tags, and long tags wrap the field onto many lines.',
-    'Turn off (disable) an option that isn\'t available, instead of leaving it out.',
+  whenToUse: [
+    { level: 'should', statement: 'Any number of choices, including none, from a list too long to show all at once.' },
+    {
+      level: 'should-not',
+      statement: 'A single choice.',
+      alternatives: [
+        { to: 'Select', note: 'only one value can be picked.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'A handful of options that all fit on screen.',
+      alternatives: [
+        { to: 'Checkbox', note: 'every option fits on screen as its own box.' },
+      ],
+    },
   ],
-  donts: [
-    "Don't use it for a single choice. That's Select, or radios when there are fewer than about five options.",
-    "Don't use it for a handful of options that all fit on screen. Checkboxes show every choice at once.",
-    "Don't put actions in the list. It chooses values, and a command belongs in a DropdownMenu.",
+  alternatives: [
+    { to: 'AvatarGroup', note: 'the people are shown, not picked.' },
+  ],
+  rules: [
+    { sameAs: 'formfield-wraps-controls', level: 'must' },
+    {
+      id: 'any-number-of-picks',
+      level: 'should',
+      statement: 'Use it when someone may pick any number of options, including none.',
+    },
+    {
+      id: 'short-option-labels',
+      level: 'should',
+      statement: 'Keep option labels short, because they become tags, and long tags wrap the field onto many lines.',
+    },
+    {
+      id: 'disable-unavailable',
+      level: 'should',
+      statement: "Turn off (disable) an option that isn't available, instead of leaving it out.",
+    },
+    {
+      id: 'no-select-per-pick',
+      level: 'should-not',
+      statement:
+        'Use a second `Select` for the next pick, because `Select` holds one value and a list of picks is one `MultiSelect`, whose value is a string array (a list of text values).',
+      example: {
+        wrong: '<Select label="Kit" options={kit} /> // then a second Select for the next item',
+        right: '<MultiSelect label="Kit" options={kit} value={chosen} onValueChange={setChosen} />',
+      },
+    },
+    {
+      id: 'no-single-choice',
+      level: 'should-not',
+      statement:
+        'Use it for a single choice, because that is `Select`, or radios when there are fewer than about five options.',
+    },
+    {
+      id: 'no-few-options',
+      level: 'should-not',
+      statement: 'Use it for a handful of options that all fit on screen, because checkboxes show every choice at once.',
+    },
+    {
+      id: 'no-actions-in-list',
+      level: 'should-not',
+      statement: 'Put actions in the list, because it chooses values, and a command belongs in a `DropdownMenu`.',
+    },
   ],
 }

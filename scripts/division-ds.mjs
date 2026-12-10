@@ -44,7 +44,10 @@ Usage:
                            with over 2 actions, a scroll container, or a menu/popover inside
         props              an unknown prop or an enum value outside the union, on elements
                            imported from Division DS (components/atoms|molecules|organisms, or
-                           the package name); a component of your own with the same name is skipped
+                           the package name); a component of your own with the same name is skipped.
+                           Also [combination]: props a component's combinations forbid together
+                           (<Button asChild loading>), or one without the prop it needs
+                           (<Button tone="neutral"> without variant="link")
         ai-copy            "AI" in a button label; "answer", "please" or "!" in the labels of
                            the assistant components (ChatThread, PromptInput, ApprovalRequest, ...)
       --manifest  components.json to check props against (default: the one beside this script)
@@ -155,7 +158,7 @@ async function check(options) {
     console.log(`division-ds check passed: ${files.length} file(s), ${index.size} components, ${tokenNames.length} tokens, 0 findings.`)
     // It reads code, not the running page: say so, or a pass reads as "the screen works" (the
     // 2026-10-20 outside test shipped three runtime bugs past a clean check).
-    console.log(`Checked: colours, tokens, button spacing, inline host cards, props and AI copy. Not checked: how the screen behaves; run the review checklist in a browser (commands/review.md from \`npx division-ds skill\`, or ${SKILL_SOURCE}commands/review.md).`)
+    console.log(`Checked: colours, tokens, button spacing, inline host cards, props, prop combinations and AI copy. Not checked: how the screen behaves; run the review checklist in a browser (commands/review.md from \`npx division-ds skill\`, or ${SKILL_SOURCE}commands/review.md).`)
   }
   process.exit(findings.length > 0 ? 1 : 0)
 }

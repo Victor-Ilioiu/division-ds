@@ -3,7 +3,7 @@
   "name": "progress",
   "type": "registry:item",
   "title": "Progress",
-  "description": "Progress. Best for: Showing how far a measurable task has got, or how much of a limit is used: set allowOverMax so a budget at 112% reads as over, not as 100%.",
+  "description": "Progress. Best for: How far a measurable task has got, such as an upload or an import.",
   "dependencies": [
     "radix-ui@^1.6.7",
     "react@^19.2.8"

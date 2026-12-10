@@ -2,10 +2,17 @@
 
 > The box where a person writes to an assistant. It grows to fit the text, has one Send/Stop button and can show suggestions. Enter sends, and Shift+Enter starts a new line.
 
-- **Best for:** The message box under a ChatThread.
-- **Not for:** A long field in a form: use Textarea inside a FormField.
+- **Other names:** Chat input, Composer, Message input
 - Molecule. Source: `src/components/molecules/prompt-input/PromptInput.tsx`
 - Rendered docs page: `/components/prompt-input`
+- One of 88 components: see [the index](README.md), which also maps other names and lists what is not in this system.
+
+## When to use
+
+Each line is a situation. SHOULD marks one this component is the answer to; SHOULD NOT marks one it is not, and names what to use instead and the condition that decides.
+
+- **SHOULD** · The message box under a ChatThread.
+- **SHOULD NOT** · A long field in a form. Use [Textarea](textarea.md) instead when the text is a form answer, saved with the form.
 
 ## Import
 
@@ -35,6 +42,25 @@ Paths are from the Division DS repository root. Installed with shadcn they start
 | `disabled` | `boolean` | `false` | Nothing can be typed or sent. Say why somewhere nearby. |
 | `hint` | `string` | `'Enter to send, Shift+Enter for a new line'` | The line under the box, which is also its description. |
 | `className` | `string` |  | Added to the form. |
+
+## States
+
+Conditions the component is in, set from what is happening rather than chosen for looks.
+
+- `busy` (boolean): The assistant is replying: Send becomes a secondary Stop button with a square, Enter sends nothing, Escape stops the reply, and suggestion chips that would send are turned off. The box stays open for typing.
+- `disabled` (boolean): Turned off: nothing can be typed or sent, and the suggestion chips and the Send button are off too. Say why nearby.
+
+## Keyboard
+
+Every key the component answers to, one per row, and what happens, including where focus goes. Keys are named as KeyboardEvent.key names them (`Escape`, `ArrowDown`, `PageUp`), with `Space` for the space bar and `Ctrl` for Control; a chord is joined with + (`Shift+Tab`). The same list is `keyboard` in `manifest/components.json`.
+
+| Key | What happens |
+|---|---|
+| `Tab` | Moves through the suggestion chips, then the box, then the Send button (Stop while busy). Chips are skipped while busy, unless editableSuggestions is set, and everything is skipped when disabled. |
+| `Enter` | In the box, sends the draft and keeps focus in the box. It sends nothing for a blank draft, while busy, or while someone's composing characters with an IME (Input Method Editor, the tool used to type languages like Chinese or Japanese). On Send, sends the draft; on Stop, runs onStop; either way focus goes back to the box. On a suggestion chip, sends its text (or, with editableSuggestions, puts it in the box to edit) and moves focus to the box. |
+| `Shift+Enter` | In the box, starts a new line in the draft. Nothing is sent, and focus stays in the box. |
+| `Space` | On Send, Stop or a suggestion chip, does what Enter does when the key is released, and focus goes to the box. In the box it types a space. |
+| `Escape` | In the box while busy, runs onStop to stop the reply; focus stays in the box, and the draft is kept. When not busy, nothing happens. |
 
 ## Examples
 
@@ -106,27 +132,21 @@ function BusyExample() {
 </div>
 ```
 
-## Keyboard
+## Rules
 
-| Keys | Result |
-|---|---|
-| `Enter` | Sends the draft. Does nothing while busy, or while someone's composing characters with an IME (Input Method Editor, the tool used to type languages like Chinese or Japanese). |
-| `Shift` `Enter` | Starts a new line. |
-| `Escape` | While busy, stops the reply. |
+Strongest first: MUST, SHOULD, MAY, SHOULD NOT, MUST NOT (RFC 2119). The address after a rule stays the same when its wording changes; a `division-ds#` address is a rule for every screen, from AGENTS.md. "Checked by" names what fails when code breaks the rule; a rule without one is checked by nothing, so hold it yourself.
 
-## Do
+- **SHOULD** · Clear the draft in `onSubmit`, and set `busy` as soon as the request starts. (prompt-input#clear-draft-set-busy)
+- **SHOULD** · Wire up `onStop` whenever the reply can be stopped, because a reply that streams in with no Stop is a wait with no way out. (prompt-input#wire-on-stop)
+- **SHOULD** · Offer two to four suggestions in an empty thread, and drop them once the conversation has started. (prompt-input#two-to-four-suggestions)
+- **SHOULD NOT** · Disable the box while busy, because a person may be writing the next message while the reply arrives. (prompt-input#no-disabling-while-busy)
+- **SHOULD NOT** · Wrap it in a `FormField`, because its label is hidden on purpose and it brings its own hint. (prompt-input#no-formfield)
+- **MUST NOT** · Swap a Stop button and a Send button yourself, because swapping two buttons drops keyboard focus to the page at the moment they switch, while `PromptInput` keeps one button and changes its label and what it does. (prompt-input#no-swapped-buttons)
+- **MUST NOT** · Move focus into it when the reply finishes, because it never left, unless the person moved it. (prompt-input#no-focus-move-on-reply)
 
-- Clear the draft in onSubmit, and set busy as soon as the request starts.
-- Wire up onStop whenever the reply can be stopped. A reply that streams in with no Stop is a wait with no way out.
-- Offer two to four suggestions in an empty thread, and drop them once the conversation has started.
+### Example: prompt-input#no-swapped-buttons
 
-## Don't
-
-- Don't disable the box while busy; a person may be writing the next message while the reply arrives.
-- Don't wrap it in a FormField. Its label is hidden on purpose, and it brings its own hint.
-- Don't move focus into it when the reply finishes. It never left, unless the person moved it.
-
-## Common mistakes
+MUST NOT · Swap a Stop button and a Send button yourself, because swapping two buttons drops keyboard focus to the page at the moment they switch, while `PromptInput` keeps one button and changes its label and what it does.
 
 Wrong:
 
@@ -139,8 +159,6 @@ Right:
 ```tsx
 <PromptInput busy={busy} onStop={stop} ... />
 ```
-
-Swapping two buttons drops keyboard focus to the page at the moment they switch. PromptInput keeps one button and changes its label and what it does.
 
 ## Anatomy
 

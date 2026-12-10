@@ -3,7 +3,7 @@
   "name": "date-range-picker",
   "type": "registry:item",
   "title": "Date range picker",
-  "description": "Date range picker. Best for: A booking, a report window, a leave request.",
+  "description": "Date range picker. Best for: A start date and an end date, such as a booking, a report window or a leave request.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "radix-ui@^1.6.7",

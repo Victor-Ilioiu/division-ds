@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'DropdownMenu',
   title: 'Dropdown menu',
+  aliases: ['Menu', 'Action menu', 'Overflow menu', 'Kebab menu'],
   tier: 'molecules',
   slug: 'dropdown-menu',
   summary:
@@ -99,32 +100,109 @@ export const meta: ComponentMeta = {
     { name: 'className', type: 'string', description: 'Extra CSS classes, merged with the part\'s own. When two Tailwind classes clash, the later one wins. Every part takes it.' },
     { name: 'ref', type: 'Ref<HTMLDivElement>', description: 'Passed through to the rendered element (the DOM node). On Content, Item, Checkbox item, Radio item, Sub trigger and Sub content.' },
   ],
-  keyboard: [
+  traits: [
     {
-      keys: ['Enter', 'Space', 'ArrowDown'],
-      does: 'On the trigger: opens, highlighting the first item.',
+      id: 'tone',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'action-tone',
+      appliesTo: ['DropdownMenuItem'],
+      description: 'Whether the item destroys something. A hostile item has hostile-coloured text and icon, and a hostile fill when highlighted.',
+      values: ['default', 'hostile'],
     },
-    { keys: ['ArrowUp', 'ArrowDown'], does: 'Moves the highlight.' },
-    { keys: ['Home', 'End'], does: 'Jumps to the first or last item.' },
-    { keys: ['Enter', 'Space'], does: 'Runs the highlighted item.' },
-    { keys: ['Escape'], does: 'Closes the menu and puts focus back on the trigger.' },
-    { keys: ['ArrowRight'], does: 'On a sub trigger: opens the submenu, highlighting its first item.' },
-    { keys: ['ArrowLeft'], does: 'In a submenu: closes it, and you\'re back on its trigger.' },
-    { keys: ['A–Z'], does: 'Typeahead: jumps to the next item that starts with the letters you type.' },
+    {
+      id: 'disabled',
+      traitType: 'state',
+      kind: 'boolean',
+      vocabulary: 'disabled',
+      appliesTo: ['DropdownMenuItem'],
+      description:
+        'The item can not be chosen: its text turns to the disabled colour and typing letters to jump through the menu skips it. Say why nearby, or leave the item out.',
+    },
   ],
-  useWhen: 'A short list of actions, under about eight, behind a button.',
-  notFor: 'Picking a value for a form: use Select.',
-  dos: [
-    'Keep menus under about eight items.',
-    'Put the destructive item last, after a separator, with the hostile tone.',
-    "Name an icon-only trigger for what the menu holds: 'Manifest actions', not 'More'.",
-    'Use a radio group for a setting the menu shows the current value of: sort order, density.',
-    "Name a sub trigger for what it holds: 'Move to', 'Export as'.",
+  keyboard: [
+    { key: 'Tab', does: 'Moves focus to the trigger in page order. While the menu is open it does nothing: focus stays in the menu until you pick an item or press Escape.' },
+    { key: 'Shift+Tab', does: 'Moves focus from the trigger back to the previous control in page order. While the menu is open it does nothing, the same as Tab: focus stays in the menu.' },
+    { key: 'Enter', does: 'On the trigger: opens the menu with focus on the first item that is not disabled. On an item: runs onSelect, closes the menu and returns focus to the trigger (unless onSelect calls preventDefault, which keeps it open); a checkbox item toggles and a radio item is chosen first, and an item that renders a link follows it. On a sub trigger: opens the submenu with focus on its first item.' },
+    { key: 'Space', does: 'Does what Enter does on the trigger, an item or a sub trigger, with focus ending in the same place. While you are typing ahead, Space is part of the search instead of a pick.' },
+    { key: 'ArrowDown', does: 'On the trigger: opens the menu with focus on the first item. In the menu: moves focus to the next item, skipping disabled ones, and stops at the last (it does not wrap).' },
+    { key: 'ArrowUp', does: 'In the menu: moves focus to the previous item, skipping disabled ones, and stops at the first (it does not wrap). On the trigger it does nothing.' },
+    { key: 'ArrowRight', does: 'On a sub trigger: opens the submenu with focus on its first item.' },
+    { key: 'ArrowLeft', does: 'In a submenu: closes it and returns focus to the sub trigger that opened it. The menu above stays open.' },
+    { key: 'Home', does: 'In the menu: moves focus to the first item that is not disabled.' },
+    { key: 'End', does: 'In the menu: moves focus to the last item that is not disabled.' },
+    { key: 'PageUp', does: 'In the menu: moves focus to the first item that is not disabled, the same as Home.' },
+    { key: 'PageDown', does: 'In the menu: moves focus to the last item that is not disabled, the same as End.' },
+    { key: 'Escape', does: 'Closes the whole menu, from the main menu or any submenu, and returns focus to the trigger.' },
+    { key: 'A–Z', does: 'In the menu: typing a letter moves focus to the next item whose text starts with the letters typed in the last second. Keep typing to narrow it down.' },
   ],
-  donts: [
-    "Don't use a menu to pick a value for a form. That's what Select is for.",
-    "Don't put a submenu inside a submenu. One level at most.",
-    "Don't use radio items to run actions. A radio item sets a value, and the menu keeps showing it.",
-    "Don't make every item hostile to add weight. Hostile means it destroys something.",
+  whenToUse: [
+    { level: 'should', statement: 'A short list of actions, under about eight, behind a button.' },
+    {
+      level: 'should-not',
+      statement: 'Picking a value for a form.',
+      alternatives: [
+        { to: 'Select', note: 'the choice is a value the form keeps, not an action to run.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'Every action in the app, found by typing.',
+      alternatives: [
+        { to: 'CommandPalette', note: 'the actions span the whole app and people find them by name.' },
+      ],
+    },
+  ],
+  alternatives: [
+    { to: 'Button', note: 'there are only one or two actions and room to show them.' },
+  ],
+  rules: [
+    {
+      id: 'under-eight-items',
+      level: 'should',
+      statement: 'Keep menus under about eight items.',
+    },
+    {
+      id: 'destructive-last',
+      level: 'should',
+      statement: 'Put the destructive item last, after a separator, with the hostile tone.',
+    },
+    {
+      id: 'name-icon-trigger',
+      level: 'should',
+      statement: 'Name an icon-only trigger for what the menu holds, ‘Manifest actions’ rather than ‘More’.',
+    },
+    {
+      id: 'radio-for-settings',
+      level: 'should',
+      statement:
+        'Use a radio group for a setting the menu shows the current value of, such as sort order or density.',
+    },
+    {
+      id: 'name-sub-trigger',
+      level: 'should',
+      statement: 'Name a sub trigger for what it holds, such as ‘Move to’ or ‘Export as’.',
+    },
+    {
+      id: 'no-menu-for-form-values',
+      level: 'should-not',
+      statement: 'Use a menu to pick a value for a form, because that is what `Select` is for.',
+    },
+    {
+      id: 'no-nested-submenu',
+      level: 'should-not',
+      statement: 'Put a submenu inside a submenu, because a menu goes one level deep at most.',
+    },
+    {
+      id: 'no-hostile-for-weight',
+      level: 'should-not',
+      statement: 'Make every item hostile to add weight, because hostile means it destroys something.',
+    },
+    {
+      id: 'no-radio-for-actions',
+      level: 'must-not',
+      statement:
+        'Use radio items to run actions, because a radio item sets a value and the menu keeps showing it.',
+    },
   ],
 }

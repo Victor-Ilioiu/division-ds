@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'ChartPanel',
   title: 'Chart panel',
+  aliases: ['Chart', 'Graph'],
   tier: 'organisms',
   slug: 'chart-panel',
   summary:
@@ -72,25 +73,263 @@ export const meta: ComponentMeta = {
     { name: 'className', type: 'string', description: "Merged with the Card classes. Later Tailwind utilities win." },
     { name: 'ref', type: 'Ref<HTMLElement>', description: 'Points at the section element.' },
   ],
+  traits: [
+    {
+      id: 'kind',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'Which chart draws the rows. The title, summary and "Show as table" disclosure stay the same for every kind.',
+      values: [
+        {
+          id: 'line',
+          description: 'One or two lines across the categories, with an optional area fill and a smooth curve.',
+          useWhen: 'Showing change over time, such as requests per hour or spend per month.',
+        },
+        {
+          id: 'bar',
+          description: 'A bar per category for each series, side by side when there are two.',
+          useWhen: 'Comparing separate categories, such as spend per team.',
+        },
+        {
+          id: 'donut',
+          description: 'A ring with a slice per row, from the first series only, and the total in the centre. The table adds a Share column.',
+          useWhen: 'Showing the parts of one whole, such as how a budget splits across a few groups.',
+        },
+        {
+          id: 'radar',
+          description: 'A web with an axis per row, one filled shape per series.',
+          useWhen: 'Comparing several measures of one or two things, such as scores across five qualities.',
+        },
+      ],
+    },
+    {
+      id: 'size',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'How much chart the panel draws.',
+      values: [
+        {
+          id: 'md',
+          description: 'The full chart, with axes, the grid and any limit lines.',
+          useWhen: 'The chart is the content: a dashboard panel someone reads in detail.',
+        },
+        {
+          id: 'sm',
+          description: 'The stat-card size: a short sparkline with no axes or grid, and the caption under it. Limits are not drawn.',
+          useWhen: 'A card about one figure, set in headline, where the chart only shows the trend behind it.',
+        },
+      ],
+    },
+    {
+      id: 'curve',
+      traitType: 'variant',
+      kind: 'enum',
+      description: 'How a line chart joins its points. Line only.',
+      values: [
+        {
+          id: 'linear',
+          description: 'Straight segments from point to point, so every change reads exactly as measured.',
+          useWhen: 'Most line charts, and any where the exact turn at each point matters.',
+        },
+        {
+          id: 'smooth',
+          description: 'A monotone curve through the points, which never overshoots a data point.',
+          useWhen: 'A softer trend line, such as a sparkline or a series with many points, where the overall shape matters more than each step.',
+        },
+      ],
+    },
+    {
+      id: 'area',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Fills under each line with a gradient of its colour that fades to nothing. Line only; the line on top still carries the value.',
+      useWhen: 'A line chart that should read as volume, such as traffic over a day, or a sparkline in a stat card.',
+    },
+    {
+      id: 'grid',
+      traitType: 'variant',
+      kind: 'boolean',
+      description: 'Draws the dashed horizontal grid and the axis lines (on a radar, its web). false drops both and keeps the tick labels. Line and bar charts at size sm leave it out anyway.',
+      useWhen: 'On by default. Turn it off when the panel sits among other cards and the shape of the data matters more than reading off exact values.',
+    },
+    {
+      id: 'headingLevel',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'heading-level',
+      description: 'Which heading element the panel title renders. The look stays the same at every level; pick the one that fits the page outline.',
+      values: ['3', '2', '4'],
+    },
+  ],
+  combos: [
+    {
+      subject: 'curve',
+      level: 'must',
+      items: ['kind.line'],
+      note: 'Only a line chart joins points, so `curve` on a bar, donut or radar chart changes nothing.',
+      enforcedBy: 'check',
+      example: {
+        wrong: `<ChartPanel
+  title="Returns by category"
+  summary="Parts have the most returns (26), then replicas (18)."
+  kind="bar"
+  curve="smooth"
+  data={[
+    { category: 'Parts', returns: 26 },
+    { category: 'Replicas', returns: 18 },
+  ]}
+  xKey="category"
+  xLabel="Category"
+  series={[{ key: 'returns', label: 'Returns' }]}
+/>`,
+        right: `<ChartPanel
+  title="Returns by category"
+  summary="Parts have the most returns (26), then replicas (18)."
+  kind="bar"
+  data={[
+    { category: 'Parts', returns: 26 },
+    { category: 'Replicas', returns: 18 },
+  ]}
+  xKey="category"
+  xLabel="Category"
+  series={[{ key: 'returns', label: 'Returns' }]}
+/>`,
+      },
+    },
+    {
+      subject: 'area',
+      level: 'must',
+      items: ['kind.line'],
+      note: 'Only a line chart has an area under it to fill, so `area` on a bar, donut or radar chart changes nothing.',
+      enforcedBy: 'check',
+      example: {
+        wrong: `<ChartPanel
+  title="Visits this week"
+  summary="Visits peaked on Saturday at 3,890."
+  kind="bar"
+  area
+  data={[
+    { day: 'Fri', visits: 2410 },
+    { day: 'Sat', visits: 3890 },
+    { day: 'Sun', visits: 3120 },
+  ]}
+  xKey="day"
+  xLabel="Day"
+  series={[{ key: 'visits', label: 'Visits' }]}
+/>`,
+        right: `<ChartPanel
+  title="Visits this week"
+  summary="Visits peaked on Saturday at 3,890."
+  kind="line"
+  area
+  data={[
+    { day: 'Fri', visits: 2410 },
+    { day: 'Sat', visits: 3890 },
+    { day: 'Sun', visits: 3120 },
+  ]}
+  xKey="day"
+  xLabel="Day"
+  series={[{ key: 'visits', label: 'Visits' }]}
+/>`,
+      },
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: "Skips the chart, which isn't a tab stop (a place the Tab key lands), and goes to Show as table." },
-    { keys: ['Enter', 'Space'], does: 'On Show as table, shows or hides the table.' },
+    { key: 'Tab', does: "Skips the chart, which is hidden from assistive tech and never a stop, and moves focus to Show as table. With the table shown, Tab goes on to the table's scroll region, its only stop: it has no sort buttons or checkboxes." },
+    { key: 'Enter', does: 'On Show as table, shows the table under the button, or hides it again. The button says which (expanded or collapsed), and focus stays on it either way.' },
+    { key: 'Space', does: 'On Show as table, does what Enter does, when the key is released: the table shows or hides, and focus stays on the button.' },
+    { key: 'ArrowLeft', does: 'With the table shown and its scroll region focused, scrolls the table left when it is wider than the panel. Focus stays on the region.' },
+    { key: 'ArrowRight', does: 'With the table shown and its scroll region focused, scrolls the table right when it is wider than the panel. Focus stays on the region.' },
   ],
-  useWhen: 'One chart (a line over time, bars by category, a donut of one whole, or a radar of several measures) with a summary sentence and the numbers as a table.',
-  notFor: 'One number and its change: use Stat. One score from 0 to 100: use ScoreRing. Two measures on two scales: use two panels.',
-  dos: [
-    "Write the summary as the finding. Don't just describe the axes.",
-    'Use a line for change over time and bars to compare categories.',
-    'Keep to two series. Give a third its own panel.',
-    "In print or greyscale, you can rely on the second line series being dashed. It doesn't depend on colour alone.",
-    'Use size sm with a headline for a stat card. The caption and the table stay.',
-    'Use bands for context such as night hours or a sale, and give each one a label.',
-    "Past six slices, fold a donut's smallest slices into one Other row.",
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'One chart, such as a line over time, bars by category, a donut of one whole or a radar of several measures, with a summary sentence and the numbers as a table.',
+    },
+    {
+      level: 'should-not',
+      statement: 'One number and its change.',
+      alternatives: [
+        { to: 'Stat', note: 'one number and how it has moved is the whole message.' },
+      ],
+    },
+    {
+      level: 'should-not',
+      statement: 'One score from 0 to 100.',
+      alternatives: [
+        { to: 'ScoreRing', note: 'the value is a single score read against good and bad bands.' },
+      ],
+    },
+    { level: 'should-not', statement: 'Two measures on two scales, which need two panels.' },
   ],
-  donts: [
-    "Don't give a chart two y-axes. Two measures means two panels.",
-    "Don't colour a series with a status colour. Those colours mean state.",
-    "Don't put a number on every point. The table has them all.",
-    "Don't use a donut to compare categories over time. That's a job for a line or bars.",
+  alternatives: [
+    { to: 'Sparkline', note: 'only the shape of a recent series matters, in a small space.' },
+    { to: 'MeterRow', note: 'values are ranked against one max, as a list.' },
+    { to: 'KnowledgeGraph', note: 'the data is notes and the links between them, not values.' },
+  ],
+  rules: [
+    {
+      id: 'summary-is-finding',
+      level: 'should',
+      statement: 'Write the summary as the finding, not just a description of the axes.',
+    },
+    {
+      id: 'line-or-bars',
+      level: 'should',
+      statement: 'Use a line for change over time and bars to compare categories.',
+    },
+    {
+      id: 'two-series-max',
+      level: 'should',
+      statement: 'Keep to two series, and give a third its own panel.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/organisms/chart-panel/ChartPanel.tsx',
+          note: 'TypeScript rejects a third series: `series` is a tuple of one or two',
+        },
+      ],
+    },
+    {
+      id: 'sm-for-stat-card',
+      level: 'should',
+      statement: 'Use `size="sm"` with a `headline` for a stat card; the caption and the table stay.',
+    },
+    {
+      id: 'label-each-band',
+      level: 'should',
+      statement: 'Use `bands` for context such as night hours or a sale, and give each one a label.',
+    },
+    {
+      id: 'fold-small-slices',
+      level: 'should',
+      statement: "Past six slices, fold a donut's smallest slices into one Other row.",
+    },
+    {
+      id: 'rely-on-dashed-series',
+      level: 'may',
+      statement:
+        "Rely on the second line series being dashed in print or greyscale, because it doesn't depend on colour alone.",
+    },
+    {
+      id: 'no-two-y-axes',
+      level: 'should-not',
+      statement: 'Give a chart two y-axes, because two measures means two panels.',
+    },
+    {
+      id: 'no-status-colour-series',
+      level: 'should-not',
+      statement: 'Colour a series with a status colour, because those colours mean state.',
+    },
+    {
+      id: 'no-number-on-every-point',
+      level: 'should-not',
+      statement: 'Put a number on every point, because the table has them all.',
+    },
+    {
+      id: 'no-donut-over-time',
+      level: 'should-not',
+      statement: "Use a donut to compare categories over time, because that's a job for a line or bars.",
+    },
   ],
 }

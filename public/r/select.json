@@ -3,7 +3,7 @@
   "name": "select",
   "type": "registry:item",
   "title": "Select",
-  "description": "Select. Best for: One choice from a list of about five options or more: a country, a time zone, a currency.",
+  "description": "Select. Best for: One choice from a list of about five options or more, such as a country, a time zone or a currency.",
   "dependencies": [
     "lucide-react@^1.47.0",
     "radix-ui@^1.6.7",

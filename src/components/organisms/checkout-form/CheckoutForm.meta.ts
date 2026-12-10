@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../docs/meta'
 export const meta: ComponentMeta = {
   name: 'CheckoutForm',
   title: 'Checkout form',
+  aliases: ['Checkout'],
   tier: 'organisms',
   slug: 'checkout-form',
   summary:
@@ -38,22 +39,74 @@ export const meta: ComponentMeta = {
     { name: 'className', type: 'string', description: 'Merged with the root classes. Later Tailwind utilities win.' },
     { name: 'ref', type: 'Ref<HTMLDivElement>', description: 'The root.' },
   ],
+  traits: [
+    {
+      id: 'headingLevel',
+      traitType: 'variant',
+      kind: 'enum',
+      vocabulary: 'heading-level',
+      description:
+        'Which heading element the Checkout title renders. The steps and the order summary sit one level below it, so 3 is the lowest: below that they would drop under the error summary\'s fixed h4. The look stays the same.',
+      values: ['2', '3'],
+    },
+  ],
   keyboard: [
-    { keys: ['Tab'], does: 'Moves through the fields, then Back and Continue.' },
-    { keys: ['Enter'], does: 'In a field, goes on to the next step, or places the order on the last one.' },
-    { keys: ['↑', '↓'], does: 'In the delivery options, moves and picks.' },
-    { keys: ['Space'], does: 'On the billing checkbox, toggles it.' },
+    { key: 'Tab', does: "Moves through the current step's form in order: the error summary entries after a failed Continue, the step's fields, then Back (from the second step on) and Continue, or Place order on the last step. The delivery options are one stop, on the chosen option or else the first. The step heading and the summary box take focus only when the form sends it there, and the order summary beside the form has no stops." },
+    { key: 'Enter', does: "In a text field or on Continue, checks the step's fields: if one fails, focus moves to the error summary; if they pass, the next step shows with focus on its heading, and on the last step the order is placed. On Back, the previous step shows with focus on its heading. On an error summary entry, focus moves to that field. On a country field, opens its list. On a delivery option or the billing checkbox, nothing happens, as on native radios and checkboxes. While an order is being placed, and once it is placed, Back and Place order do nothing." },
+    { key: 'Space', does: 'On Continue, Place order or Back, does what Enter does, when the key is released. On the billing checkbox, ticks or clears it: cleared, the billing address fields appear right after it; ticked again, they are taken away. Focus stays on the checkbox. On a delivery option, chooses it. On a country field, opens its list. On an error summary entry, which is a link, Space scrolls the page instead.' },
+    { key: 'ArrowDown', does: 'In the delivery options, moves focus to the next option and chooses it, wrapping from the last to the first; the total updates. On a country field, opens its list.' },
+    { key: 'ArrowUp', does: 'In the delivery options, moves focus to the previous option and chooses it, wrapping from the first to the last; the total updates. On a country field, opens its list.' },
+    { key: 'ArrowRight', does: 'In the delivery options, moves focus to the next option and chooses it, as ArrowDown does.' },
+    { key: 'ArrowLeft', does: 'In the delivery options, moves focus to the previous option and chooses it, as ArrowUp does.' },
+    { key: 'Escape', does: 'In an open country list, closes it without changing the country and returns focus to the country field.' },
   ],
-  useWhen: 'A demo checkout: shipping, delivery and payment in three steps beside the order summary.',
-  notFor: "Taking a real payment. It's a demo and never charges.",
-  dos: [
-    'Pass the cart lines, so the order summary and the total come from the same numbers.',
-    'Keep the demo notice whenever the card fields are fake.',
-    "Store prices in the currency's smallest unit (cents for EUR).",
+  whenToUse: [
+    {
+      level: 'should',
+      statement: 'A demo checkout, with shipping, delivery and payment in three steps beside the order summary.',
+    },
+    { level: 'should-not', statement: 'Taking a real payment, since it is a demo and never charges.' },
   ],
-  donts: [
-    "Don't make the Stepper clickable. Back and Continue move between steps.",
-    "Don't ask for the billing address unless it's different from shipping.",
-    "Don't validate a card number in a demo. Nothing's charged.",
+  alternatives: [
+    { to: 'Cart', note: 'the person is still choosing what to buy and how many.' },
+  ],
+  rules: [
+    {
+      id: 'pass-cart-lines',
+      level: 'must',
+      statement: 'Pass the cart lines, so the order summary and the total come from the same numbers.',
+      checks: [
+        {
+          kind: 'programmatic',
+          href: 'src/components/organisms/checkout-form/CheckoutForm.tsx',
+          note: 'TypeScript rejects a CheckoutForm without `lines`, and it takes no total of its own; that the lines are the cart\'s own is not checked',
+        },
+      ],
+    },
+    {
+      id: 'keep-demo-notice',
+      level: 'must',
+      statement: 'Keep the demo notice whenever the card fields are fake.',
+    },
+    {
+      id: 'prices-in-minor-units',
+      level: 'must',
+      statement: "Store prices in the currency's smallest unit (cents for EUR).",
+    },
+    {
+      id: 'no-clickable-stepper',
+      level: 'should-not',
+      statement: 'Make the `Stepper` clickable, because Back and Continue move between steps.',
+    },
+    {
+      id: 'no-billing-same-as-shipping',
+      level: 'should-not',
+      statement: "Ask for the billing address unless it's different from shipping.",
+    },
+    {
+      id: 'no-card-validation-in-demo',
+      level: 'should-not',
+      statement: "Validate a card number in a demo, because nothing's charged.",
+    },
   ],
 }
